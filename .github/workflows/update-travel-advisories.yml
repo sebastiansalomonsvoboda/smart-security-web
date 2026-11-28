@@ -1,0 +1,67 @@
+name: Update public travel advisories
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: smart-security-travel-feed
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Retrieve official Canadian advisory index
+        shell: bash
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, re, urllib.request
+          from pathlib import Path
+          from html import unescape
+          SOURCE = 'https://data.international.gc.ca/travel-voyage/index-alpha-eng.json'
+          req=urllib.request.Request(SOURCE, headers={'User-Agent':'SMART-SECURITY-Travel/1.0','Accept':'application/json'})
+          with urllib.request.urlopen(req, timeout=30) as response:
+              raw=json.load(response)
+          def stamp(value):
+              if isinstance(value, (int,float)) and not isinstance(value,bool):
+                  return dt.datetime.fromtimestamp(value/1000 if value>1e12 else value,dt.timezone.utc)
+              if isinstance(value,str):
+                  try:
+                      x=dt.datetime.fromisoformat(value.replace('Z','+00:00'))
+                      return x if x.tzinfo else None
+                  except ValueError: return None
+              return None
+          generated=raw['metadata']['generated']
+          generated=stamp(generated.get('timestamp') or generated.get('date'))
+          now=dt.datetime.now(dt.timezone.utc)
+          if generated is None or not dt.timedelta(hours=-1)<=now-generated<=dt.timedelta(hours=36):
+              raise ValueError('Missing or stale upstream timestamp; retaining last published file')
+          countries={}
+          for code,row in raw['data'].items():
+              level=row.get('advisory-state')
+              if not re.fullmatch('[A-Z]{2}',code) or type(level) is not int or level not in range(4) or row.get('has-content')==0: continue
+              pub=row.get('date-published') or {}
+              date=stamp(pub.get('timestamp') or pub.get('date'))
+              change=row.get('recent-updates-type')
+              change=re.sub(r'\s+',' ',unescape(re.sub(r'<[^>]*>',' ',change))).strip()[:220] if isinstance(change,str) else ''
+              eng=row.get('eng') or {}
+              url=next((v for v in (eng.get('url'),eng.get('link')) if isinstance(v,str) and re.fullmatch(r'https://travel\.gc\.ca/destinations/[a-z0-9-]+(?:\.html)?',v)), 'https://travel.gc.ca/travelling/advisories')
+              countries[code]={'level':level,'updated':date.isoformat() if date else None,'regional':str(row.get('has-regional-advisory','0'))=='1','update':change,'url':url}
+          if len(countries)<100: raise ValueError('Incomplete index; refusing to replace previous data')
+          Path('advisories.json').write_text(json.dumps({'generated':generated.isoformat(),'source':SOURCE,'countries':countries},ensure_ascii=False,indent=2)+'\n')
+          print('Validated official advisory index:',len(countries),'destinations; source timestamp:',generated)
+          PY
+      - name: Publish refreshed data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add advisories.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Refresh official travel advisory data'
+          git pull --rebase origin main
+          git push origin main
