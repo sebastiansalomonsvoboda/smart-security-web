@@ -424,6 +424,17 @@
 
 @media(min-height:601px){.compact-extra-news.extra-2{display:none}}@media(min-height:720px){.compact-extra-news.extra-3{display:none}}
 </style>
+
+<style>
+/* Compact home popular topics: two columns, full titles, original images. */
+.ss-popular-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 10px;}
+.ss-popular-card{display:grid;grid-template-columns:clamp(42px,13vw,58px) minmax(0,1fr) 9px;align-items:center;gap:7px;padding:7px;min-width:0;min-height:60px;text-align:left;border:1px solid #d7dce1;border-radius:13px;background:linear-gradient(145deg,#fff,#f2f4f6);color:#102438;box-shadow:0 2px 6px #10243809;cursor:pointer;}
+.ss-popular-card img{width:100%;height:44px;object-fit:cover;border-radius:8px;}
+.ss-popular-card b{font-size:12px;line-height:1.25;overflow-wrap:anywhere;}
+.ss-popular-card>span{font-size:18px;color:#9b7838;}
+.ss-popular-card:focus-visible{outline:2px solid #987333;outline-offset:2px;}
+.ss-home-screen .ss-popular-grid+.note{padding:8px 10px;font-size:11px;line-height:1.4;margin-top:8px;}
+</style>
 </head><body>
 <div class="shell">
 <header class="topbar"><div class="brand"><div class="brandmark">✦</div><div><div class="brand-title">SMART <span>SECURITY</span></div><div class="brand-sub">Simple Steps. Safer Life.</div></div></div><button id="langToggle" class="lang" aria-label="Sprache wechseln">EN</button></header>
@@ -555,7 +566,7 @@ function home(){
  let tiles=[['topics','▦',T('Tipps & Tricks','Tips & Tricks'),T('Alle Bereiche','Explore all chapters')],['check','☑',T('Meine Checkliste','My checklist'),T('5 Bereiche auswählen','Choose 5 categories')],['emergency','✚',T('Notrufnummern','Emergency numbers'),T('Weltweit unterwegs','For travel abroad')],['bot','✦','Safety-Bot',T('Frage zur Situation','Ask a situation question')],['travel','🌍',T('Reiseinfos & Quellen','Travel info & sources'),T('EDA & externe Nachrichten','EDA & external news')],['premium','★','SMART SECURITY Premium',T('Vorschau · bald verfügbar','Preview · coming soon')]];
  return hero('SECURITY IS <em>PREPARATION.</em>',T('Tipps und Reiseinfos für mehr Sicherheit.','Tips and travel info for everyday safety.'))+
  `<div class="section-head"><h2>${T('Schnellzugriff','Quick access')}</h2></div><div class="quickgrid">${tiles.map(t=>`<button class="quick-card" data-go="${t[0]}"><span class="glyph">${ssMenuIcons[t[0]] || t[1]}</span><strong>${t[2]}</strong><small>${t[3]}</small></button>`).join('')}</div>
- <div class="section-head"><h2>${T('Beliebte Tipps','Popular tips')}</h2><button data-go="topics">${T('Alle Tipps','View all')} →</button></div><div class="panel" style="padding:6px 12px">${['travel','hotel','digital','car'].map((id,i)=>{let t=topic(id);return `<button class="feature" data-topic="${id}"><img src="${assetSrc(t.image)}" alt=""/><span><b>${escape(val(t.title))}</b><small>${escape(val(t.subtitle))}</small></span><span class="arrow">›</span></button>${i<3?'<div class="splitline"></div>':''}`}).join('')}</div><div class="note">${T('Der Leitgedanke: Vorbereitung kann nicht jeden Vorfall verhindern, hilft aber, Risiken besser einzuschätzen und im Ernstfall handlungsfähig zu bleiben.','The central idea: preparation cannot prevent every incident, but can help you recognize risks and respond with greater clarity.')}</div>`;
+ <div class="section-head"><h2>${T('Beliebte Tipps','Popular tips')}</h2><button data-go="topics">${T('Alle Tipps','View all')} →</button></div><div class="ss-popular-grid">${['travel','hotel','digital','car'].map(id=>{let t=topic(id);return `<button class="ss-popular-card" data-topic="${id}"><img src="${assetSrc(t.image)}" alt=""/><b>${escape(val(t.title))}</b><span aria-hidden="true">›</span></button>`}).join('')}</div><div class="note">${T('Der Leitgedanke: Vorbereitung kann nicht jeden Vorfall verhindern, hilft aber, Risiken besser einzuschätzen und im Ernstfall handlungsfähig zu bleiben.','The central idea: preparation cannot prevent every incident, but can help you recognize risks and respond with greater clarity.')}</div>`;
 }
 function premium(){
  const features=[
