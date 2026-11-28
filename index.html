@@ -192,6 +192,64 @@
 @media(max-height:650px){.bottom-nav{gap:4px;padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}.nav-tab{min-height:53px;padding:3px;gap:2px}.nav-tab .ss-nav-icon,.nav-tab .ss-nav-icon svg{width:29px;height:29px}.nav-tab small{font-size:11px}.topbar{min-height:58px}}
 @media(orientation:landscape) and (max-height:500px){.bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto}.nav-tab small{font-size:10px}}
 
+
+/* SMART SECURITY — checklist visual theme, scoped to the checklist screen */
+#screen.ss-check-screen{background:linear-gradient(155deg,#142b43 0%,#0c2034 55%,#0b1c2d 100%);color:#f5f7fa;padding:0 14px 20px;}
+.ss-check-screen .top-title{color:#f8f5ef;margin:19px 0 6px;display:flex;align-items:center;gap:10px;font-size:25px;line-height:1.2;}
+.ss-check-screen .subtitle{color:#c9d5e0;font-size:13px;line-height:1.5;margin-bottom:12px;}
+.ss-check-screen .panel.check-overview,.ss-check-screen .panel.check-progress-card{background:#172f47;border:1px solid #b99a5c78;border-radius:13px;padding:13px;box-shadow:none;}
+.ss-check-screen .check-overview strong,.ss-check-screen .check-progress-card strong{color:#f2d69a;font-size:14px;}
+.ss-check-screen .progress-stats{color:#e0e9f2;}
+.ss-check-screen .progress-track{background:#30465b;}
+.ss-check-screen .progress-track div{background:linear-gradient(90deg,#c6a66c,#f1dba4);}
+.ss-check-screen .check-category-grid{gap:8px;margin:11px 0;}
+.ss-check-screen .check-category{min-height:73px;padding:10px 11px;gap:11px;border:1px solid #e6ca8c;border-radius:13px;background:linear-gradient(130deg,#f1dfb4,#d7b97c);box-shadow:0 3px 8px #0002;color:#142b43;}
+.ss-check-screen .check-category:active{background:#f4e5bf;}
+.ss-check-screen .check-category-icon{width:48px;height:48px;flex:0 0 48px;border-radius:12px;background:#142b43;color:#efcf88;border:1px solid #b89450;display:grid;place-items:center;font-size:0;}
+.ss-check-screen .check-category-icon svg{width:39px;height:39px;display:block;}
+.ss-check-screen .check-category-body{gap:3px;}
+.ss-check-screen .check-category-body b{color:#10263b;font-size:15px;line-height:1.2;}
+.ss-check-screen .check-category-body small{color:#344653;font-size:11.5px;line-height:1.3;}
+.ss-check-screen .check-category-track{height:4px;background:#152a4030;margin-top:3px;}
+.ss-check-screen .check-category-track span{background:#173650;}
+.ss-check-screen .check-category-side,.ss-check-screen .check-chevron{color:#17334b;}
+.ss-check-screen .check-ready-mini{color:#174b37;}
+.ss-check-screen .check-chevron{font-size:22px;}
+.ss-check-screen .check-heading-icon{width:38px;height:38px;flex:0 0 38px;color:#eed196;display:grid;place-items:center;}
+.ss-check-screen .check-heading-icon svg{width:38px;height:38px;}
+.ss-check-screen .check-back,.ss-check-screen .link-btn{color:#f0d59d;}
+.ss-check-screen .check-back{min-height:44px;padding-top:6px;}
+.ss-check-screen .check-detail-list{background:transparent;border:0;box-shadow:none;padding:0;display:grid;gap:7px;}
+.ss-check-screen .check-detail-list .check-item{min-height:54px;border:1px solid #d7b97c;border-radius:11px;background:linear-gradient(135deg,#f0dfb9,#dec38d);color:#112a40;padding:10px 11px;gap:10px;font-size:13px;line-height:1.42;}
+.ss-check-screen .check-detail-list .check-item input{background:#142b43;border:1px solid #8e743e;width:25px;height:25px;flex:0 0 25px;border-radius:7px;}
+.ss-check-screen .check-detail-list .check-item input:checked{background:#142b43;border-color:#142b43;}
+.ss-check-screen .check-detail-list .check-item input:checked::after{color:#f5d992;font-size:18px;}
+.ss-check-screen .check-detail-list .check-item.done{background:#243d50;border-color:#bfa16b;color:#e4d7b8;}
+.ss-check-screen .check-detail-list .check-item.done span{color:#e4d7b8;}
+.ss-check-screen .footnote{color:#c1cfdd;margin:14px 2px;font-size:11px;}
+.ss-check-screen .ready-banner,.ss-check-screen .ready-bottom{background:#203f38;color:#e9f4e9;border:1px solid #769b7d;}
+.ss-check-screen .ready-banner strong{color:#e9f4e9;}
+@media(max-width:370px){.ss-check-screen .check-category{padding:9px 8px;gap:8px;}.ss-check-screen .check-category-icon{width:43px;height:43px;flex-basis:43px;}.ss-check-screen .check-category-icon svg{width:35px;height:35px;}.ss-check-screen .check-category-body b{font-size:14px;}.ss-check-screen .check-category-side{gap:3px;}}
+
+
+/* Aware & Prepared — voluntary checklist entry */
+.ss-check-screen .ss-prepare-card{margin:12px 0 14px;padding:17px 15px;border:1px solid #bb9c637d;border-radius:16px;background:linear-gradient(145deg,#1b354d,#10263b);box-shadow:0 6px 18px #0002;}
+.ss-prepare-head{display:flex;align-items:center;gap:12px;}
+.ss-prepare-mark{flex:0 0 46px;width:46px;height:46px;color:#e8c77f;display:grid;place-items:center;border:1px solid #bfa165;border-radius:13px;background:#102436;}
+.ss-prepare-mark svg{width:30px;height:30px;}
+.ss-prepare-kicker{color:#e8c77f;font-weight:800;font-size:10px;letter-spacing:.12em;text-transform:uppercase;}
+.ss-prepare-title{font-size:21px;font-weight:850;line-height:1.2;color:#fff;margin-top:3px;}
+.ss-prepare-copy{color:#d4dfe8;font-size:13px;line-height:1.5;margin:12px 0 15px;}
+.ss-prepare-switch{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;width:100%;min-height:54px;border:1px solid #e7ca88;border-radius:12px;background:linear-gradient(130deg,#f0dfb4,#d7b97c);color:#10263b;padding:10px 12px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;}
+.ss-prepare-switch[aria-checked=true]{background:#203b51;color:#f5dba2;border-color:#bfa165;}
+.ss-prepare-toggle{display:block;position:relative;flex:0 0 46px;width:46px;height:27px;border:1px solid #344d60;border-radius:20px;background:#5e6d78;transition:background .16s;}
+.ss-prepare-toggle:after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #0003;transition:transform .16s;}
+.ss-prepare-switch[aria-checked=true] .ss-prepare-toggle{background:#d7b97c;border-color:#ebd19d;}
+.ss-prepare-switch[aria-checked=true] .ss-prepare-toggle:after{transform:translateX(19px);background:#10263b;}
+.ss-prepare-switch:focus-visible{outline:3px solid #fff;outline-offset:3px;}
+.ss-prepare-hint{font-size:11.5px;line-height:1.5;color:#c1cfdd;margin:10px 1px 0;}
+@media(prefers-reduced-motion:reduce){.ss-prepare-toggle,.ss-prepare-toggle:after{transition:none;}}
+
 </style>
 <script>window.SS_STANDALONE=true;</script>
 
@@ -311,7 +369,7 @@ const storage={
 };
 const screen=document.querySelector('#screen');
 const tabs=[...document.querySelectorAll('.nav-tab')];
-let state={lang:storage.getItem('ss-lang')||'de',tab:'home',topic:null,checkCategory:null,country:(()=>{let code=storage.getItem('ss-country')||'CH';return DATA.countries.countries.some(c=>c.code===code)?code:'CH'})(),city:storage.getItem('ss-city')||'',news:[],newsStatus:'idle',newsTime:'',newsPayload:window.SS_NEWS_BUNDLED||null,messages:[]};
+let state={lang:storage.getItem('ss-lang')||'de',tab:'home',topic:null,checkCategory:null,checkStarted:storage.getItem('ss-check-started')==='yes',country:(()=>{let code=storage.getItem('ss-country')||'CH';return DATA.countries.countries.some(c=>c.code===code)?code:'CH'})(),city:storage.getItem('ss-city')||'',news:[],newsStatus:'idle',newsTime:'',newsPayload:window.SS_NEWS_BUNDLED||null,messages:[]};
 if(storage.getItem('ss-checklist-migrated-v09')!=='yes'){for(let i=0;i<3;i++){if(storage.getItem('ss-check-digital-'+i)==='yes')storage.setItem('ss-check-before-'+(5+i),'yes');}storage.setItem('ss-checklist-migrated-v09','yes');}
 const T=(de,en)=>state.lang==='de'?de:en;
 const val=pair=>pair[state.lang==='de'?0:1];
@@ -348,23 +406,29 @@ function topics(){return intro(T('Sicherheitstipps','Safety topics'),T('Die wich
 function detail(id){let t=topic(id);if(!t)return topics();return `<button class="back" data-go="topics">← ${T('Alle Themen','All topics')}</button>`+intro(escape(val(t.title)),escape(val(t.subtitle)))+(t.image?`<img class="topic-hero-img" src="${assetSrc(t.image)}" alt="${escape(val(t.title))}"/>`:'')+
  `<div class="panel">${t.items.map((p,i)=>`<div class="tip"><span class="num">${i+1}</span><span>${escape(val(p))}</span></div>`).join('')}</div><div class="note">${T('Diese Hinweise sind persönliche Empfehlungen aus dem eBook, keine Garantie für Sicherheit. Bitte behördliche Anweisungen und lokale Regeln beachten.','These are personal recommendations from the eBook, not guarantees of safety. Follow official instructions and local law.')}</div>`+btn('check',T('☑ Checkliste öffnen','☑ Open checklist'),'soft');}
 function allTasks(){return DATA.checks.flatMap(g=>g.items.map((p,i)=>({id:g.id+'-'+i,group:g,txt:p})));}
+const ssChecklistIcons={"before":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"3\" width=\"42\" height=\"42\" rx=\"12\"/><path d=\"M24 5 Q25.5 10.5 31 12 Q25.5 13.5 24 19 Q22.5 13.5 17 12 Q22.5 10.5 24 5Z\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19\" cy=\"29\" r=\"10\"/><path d=\"M9 29h20M19 19c-6 6-6 14 0 20M19 19c6 6 6 14 0 20\"/></svg>","packing":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"3\" width=\"42\" height=\"42\" rx=\"12\"/><path d=\"M24 5 Q25.5 10.5 31 12 Q25.5 13.5 24 19 Q22.5 13.5 17 12 Q22.5 10.5 24 5Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M9 32l11-4 7-12 4 1-3 12 8 5-1 3-10-3-6 6-3-1 3-7-7 3z\"/></svg>","driving":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"3\" width=\"42\" height=\"42\" rx=\"12\"/><path d=\"M24 5 Q25.5 10.5 31 12 Q25.5 13.5 24 19 Q22.5 13.5 17 12 Q22.5 10.5 24 5Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M10 28l3-7h17l3 7M8 28h27v9H8zM12 37v3m19-3v3M12 32h4m11 0h4\"/></svg>","hotel":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"3\" width=\"42\" height=\"42\" rx=\"12\"/><path d=\"M24 5 Q25.5 10.5 31 12 Q25.5 13.5 24 19 Q22.5 13.5 17 12 Q22.5 10.5 24 5Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M10 39V18h20v21M7 39h28M15 23h3m5 0h3m-11 6h3m5 0h3M19 39v-5h3v5\"/></svg>","evening":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"3\" width=\"42\" height=\"42\" rx=\"12\"/><path d=\"M24 5 Q25.5 10.5 31 12 Q25.5 13.5 24 19 Q22.5 13.5 17 12 Q22.5 10.5 24 5Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M22 19a11 11 0 1 0 10 15 12 12 0 0 1-10-15Z\"/></svg>","overview":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"3\" width=\"42\" height=\"42\" rx=\"12\"/><path d=\"M24 9 Q26 21 39 24 Q26 27 24 39 Q22 27 9 24 Q22 21 24 9Z\" fill=\"currentColor\" stroke=\"none\"/></svg>"};
 const checklistMeta={before:{icon:'🌍',label:['Trip','Trip'],caption:['Vor der Reise gut vorbereitet','Prepare your journey']},packing:{icon:'✈️',label:['Flying','Flying'],caption:['Flughafen und Gepäck','Airport and luggage']},driving:{icon:'🚘',label:['Driving','Driving'],caption:['Sicher auf der Straße','Safer on the road']},hotel:{icon:'🏨',label:['Hotel','Hotel'],caption:['Zimmer und Fluchtwege','Room and exits']},evening:{icon:'🌙',label:['Evening / Night Walk','Evening / Night Walk'],caption:['Bei Dunkelheit unterwegs','After dark']}};
 function groupTasks(g){return g.items.map((p,i)=>({id:g.id+'-'+i,txt:p}));}
 function groupProgress(g){let tasks=groupTasks(g),done=tasks.filter(t=>storage.getItem('ss-check-'+t.id)==='yes').length;return {done,total:tasks.length,percent:Math.round(done/tasks.length*100)};}
+function preparationGate(){
+ const started=state.checkStarted;
+ return `<section class="ss-prepare-card" aria-label="Aware &amp; Prepared"><div class="ss-prepare-head"><span class="ss-prepare-mark"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 3 Q27 21 45 24 Q27 27 24 45 Q21 27 3 24 Q21 21 24 3Z" fill="currentColor"/></svg></span><div><div class="ss-prepare-kicker">SMART SECURITY</div><div class="ss-prepare-title">Aware &amp; Prepared</div></div></div><p class="ss-prepare-copy">${T('Bewusst handeln. Gut vorbereitet sein. Jeder kann etwas für seine eigene Sicherheit tun – Schritt für Schritt.','Stay aware. Be prepared. Everyone can take steps towards their own safety – one step at a time.')}</p><button type="button" class="ss-prepare-switch" role="switch" aria-label="${T('Vorbereitung aktivieren','Enable preparation')}" aria-checked="${started}" data-prepare-switch><span>${started?T('Vorbereitung aktiv','Preparation active'):T('Vorbereitung starten','Start preparation')}</span><span class="ss-prepare-toggle" aria-hidden="true"></span></button><p class="ss-prepare-hint">${started?T('Wähle die passende Checkliste. Deine Häkchen bleiben gespeichert.','Choose a checklist. Your checkmarks stay saved.'):T('Aktiviere den Schalter, um die fünf Checklisten anzuzeigen.','Turn on the switch to reveal the five checklists.')}</p></section>`;
+}
 function check(){
  const groups=DATA.checks;
+ if(!state.checkStarted){state.checkCategory=null;return intro(`<span class="check-heading-icon">${ssChecklistIcons.overview}</span>${T('Meine Checklisten','My checklists')}`,T('Sicherheit beginnt mit Vorbereitung.','Safety starts with preparation.'))+preparationGate();}
  if(!state.checkCategory){
   let taskCount=groups.reduce((n,g)=>n+g.items.length,0), completed=groups.reduce((n,g)=>n+groupProgress(g).done,0);
-  return intro(T('Meine Checklisten','My checklists'),T('Wähle einen Bereich. Die passende Checkliste öffnet sich erst danach.','Choose a category to open its checklist.'))+
+  return intro(`<span class="check-heading-icon">${ssChecklistIcons.overview}</span>${T('Meine Checklisten','My checklists')}`,T('Wähle einen Bereich. Die passende Checkliste öffnet sich erst danach.','Choose a category to open its checklist.'))+preparationGate()+
     `<div class="panel check-overview"><strong>${T('Deine Vorbereitung','Your preparation')}</strong><div class="progress-stats"><span>${completed} / ${taskCount} ${T('Punkte erledigt','tasks completed')}</span><span>${Math.round(100*completed/taskCount)}%</span></div><div class="progress-track"><div style="width:${100*completed/taskCount}%"></div></div></div>`+
-    `<div class="check-category-grid">${groups.map(g=>{const p=groupProgress(g),m=checklistMeta[g.id];return `<button class="check-category" data-checkcat="${g.id}" aria-label="${escape(val(m.label))}, ${p.done} von ${p.total} ${T('erledigt','completed')}"><span class="check-category-icon">${m.icon}</span><span class="check-category-body"><b>${escape(val(m.label))}</b><small>${escape(val(m.caption))}</small><span class="check-category-track"><span style="width:${p.percent}%"></span></span></span><span class="check-category-side">${p.done===p.total?`<span class="check-ready-mini">✓ ${T('Bereit','Ready')}</span>`:`<b>${p.done}/${p.total}</b>`}<span class="check-chevron">›</span></span></button>`}).join('')}</div>`+
+    `<div class="check-category-grid">${groups.map(g=>{const p=groupProgress(g),m=checklistMeta[g.id];return `<button class="check-category" data-checkcat="${g.id}" aria-label="${escape(val(m.label))}, ${p.done} von ${p.total} ${T('erledigt','completed')}"><span class="check-category-icon">${ssChecklistIcons[g.id]}</span><span class="check-category-body"><b>${escape(val(m.label))}</b><small>${escape(val(m.caption))}</small><span class="check-category-track"><span style="width:${p.percent}%"></span></span></span><span class="check-category-side">${p.done===p.total?`<span class="check-ready-mini">✓ ${T('Bereit','Ready')}</span>`:`<b>${p.done}/${p.total}</b>`}<span class="check-chevron">›</span></span></button>`}).join('')}</div>`+
     `<p class="footnote">${T('Deine Häkchen bleiben nur lokal auf diesem Gerät gespeichert. Vorbereitung verringert Risiken, bietet aber keine Garantie.','Your checkmarks are saved locally on this device. Preparation can reduce risks but does not guarantee safety.')}</p>`;
  }
  const g=groups.find(g=>g.id===state.checkCategory);
  if(!g){state.checkCategory=null;return check();}
  const p=groupProgress(g), meta=checklistMeta[g.id];
  return `<button class="back check-back" data-checkback>← ${T('Alle Checklisten','All checklists')}</button>`+
-  intro(`${meta.icon} ${escape(val(meta.label))}`,escape(val(g.title)))+
+  intro(`<span class="check-heading-icon">${ssChecklistIcons[g.id]}</span>${escape(val(meta.label))}`,escape(val(g.title)))+
   `<div class="panel check-progress-card"><strong>${T('Dein Fortschritt','Your progress')}</strong><div class="progress-stats"><span>${p.done} / ${p.total} ${T('erledigt','completed')}</span><b>${p.percent}%</b></div><div class="progress-track"><div style="width:${p.percent}%"></div></div>${p.done===p.total?`<div class="ready-banner" role="status"><div>✓ <strong>Ready to go!</strong></div><p>${T('Alle Punkte dieser Liste sind abgehakt. Gute Vorbereitung!','Every task in this checklist is complete. Well prepared!')}</p></div>`:''}</div>`+
   `<div class="panel check-detail-list">${groupTasks(g).map(t=>{let checked=storage.getItem('ss-check-'+t.id)==='yes';return `<label class="check-item ${checked?'done':''}"><input type="checkbox" data-check="${t.id}" ${checked?'checked':''}/><span>${escape(val(t.txt))}</span></label>`}).join('')}</div>`+
   (p.done===p.total?`<div class="ready-bottom">✨ <strong>Ready to go!</strong> · ${T('Checkliste abgeschlossen','Checklist completed')}</div>`:'')+
@@ -478,8 +542,8 @@ function bot(){let initial=state.messages.length?state.messages:[{by:'bot',txt:T
  `<p class="footnote">${T('Keine Daten werden versendet. Der Bot kann keine Live-Informationen, Orte, Identitäten oder Notfälle prüfen.','No data is transmitted. This bot cannot verify live conditions, locations, people or emergencies.')}</p>`;}
 function sendQuestion(q){q=q.trim();if(!q)return;state.messages.push({by:'me',txt:q});state.messages.push({by:'bot',txt:botAnswer(q)});render();requestAnimationFrame(()=>{let b=document.querySelector('.scrollpane');b.scrollTop=b.scrollHeight;});}
 function render(keepScroll=false){const previousScroll=keepScroll?screen.scrollTop:0;document.documentElement.lang=state.lang;document.getElementById('langToggle').textContent=state.lang==='de'?'EN':'DE';tabs.forEach(t=>{t.classList.toggle('selected',(t.dataset.tab===state.tab||(state.tab==='premium'&&t.dataset.tab==='home')));const captions={home:T('Start','Home'),travel:T('Reiselage','Travel'),topics:T('Themen','Topics'),check:T('Checkliste','Checklist'),emergency:T('Notruf','SOS'),bot:'Safety-Bot'};t.querySelector('small').textContent=captions[t.dataset.tab];if(t.classList.contains('selected'))t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
- screen.innerHTML=state.topic?detail(state.topic):({home,travel,topics,check,emergency,bot,premium}[state.tab]||home)();screen.scrollTop=keepScroll?previousScroll:0;}
- document.body.addEventListener('click',e=>{let go=e.target.closest('[data-go]');if(go){state.tab=go.dataset.go;state.topic=null;if(state.tab==='check')state.checkCategory=null;render();return;}let region=e.target.closest('[data-region]');if(region){state.city=region.dataset.region;storage.setItem('ss-city',state.city);render(true);return;}let category=e.target.closest('[data-checkcat]');if(category){state.checkCategory=category.dataset.checkcat;state.tab='check';render();return;}if(e.target.closest('[data-checkback]')){state.checkCategory=null;render();return;}let topicButton=e.target.closest('[data-topic]');if(topicButton){state.tab='topics';state.topic=topicButton.dataset.topic;render();return;}let question=e.target.closest('[data-question]');if(question){sendQuestion(question.dataset.question);return;}if(e.target.closest('#load-news')){fetchNews();return;}let resetcat=e.target.closest('[data-resetcat]');if(resetcat&&confirm(T('Nur diese Checkliste zurücksetzen?','Reset this checklist only?'))){let g=DATA.checks.find(g=>g.id===resetcat.dataset.resetcat);if(g)groupTasks(g).forEach(t=>storage.removeItem('ss-check-'+t.id));render();}});
+ screen.classList.toggle('ss-check-screen',state.tab==='check'&&!state.topic);screen.innerHTML=state.topic?detail(state.topic):({home,travel,topics,check,emergency,bot,premium}[state.tab]||home)();screen.scrollTop=keepScroll?previousScroll:0;}
+ document.body.addEventListener('click',e=>{if(e.target.closest('[data-prepare-switch]')){state.checkStarted=!state.checkStarted;storage.setItem('ss-check-started',state.checkStarted?'yes':'no');state.checkCategory=null;render(true);document.querySelector('[data-prepare-switch]')?.focus({preventScroll:true});return;}let go=e.target.closest('[data-go]');if(go){state.tab=go.dataset.go;state.topic=null;if(state.tab==='check')state.checkCategory=null;render();return;}let region=e.target.closest('[data-region]');if(region){state.city=region.dataset.region;storage.setItem('ss-city',state.city);render(true);return;}let category=e.target.closest('[data-checkcat]');if(category){state.checkCategory=category.dataset.checkcat;state.tab='check';render();return;}if(e.target.closest('[data-checkback]')){state.checkCategory=null;render();return;}let topicButton=e.target.closest('[data-topic]');if(topicButton){state.tab='topics';state.topic=topicButton.dataset.topic;render();return;}let question=e.target.closest('[data-question]');if(question){sendQuestion(question.dataset.question);return;}if(e.target.closest('#load-news')){fetchNews();return;}let resetcat=e.target.closest('[data-resetcat]');if(resetcat&&confirm(T('Nur diese Checkliste zurücksetzen?','Reset this checklist only?'))){let g=DATA.checks.find(g=>g.id===resetcat.dataset.resetcat);if(g)groupTasks(g).forEach(t=>storage.removeItem('ss-check-'+t.id));render();}});
  document.body.addEventListener('change',e=>{if(e.target.matches('[data-check]')){storage.setItem('ss-check-'+e.target.dataset.check,e.target.checked?'yes':'no');render(true);}if(['country','travel-country'].includes(e.target.id)){if(!e.target.value)return;state.country=e.target.value;storage.setItem('ss-country',state.country);state.city='';storage.removeItem('ss-city');state.news=[];state.newsStatus='idle';state.newsTime='';render();} if(e.target.id==='travel-city'){state.city=e.target.value.trim().slice(0,70);storage.setItem('ss-city',state.city);state.newsStatus='idle';state.news=[];render();}});
  document.body.addEventListener('input',e=>{if(e.target.id==='travel-city'){state.city=e.target.value.slice(0,70);storage.setItem('ss-city',state.city);state.news=[];state.newsStatus='idle';let newsLink=document.querySelector('.news-open');if(newsLink)newsLink.href=googleNewsUrl(getCountry(),state.city);}});
  document.body.addEventListener('submit',e=>{if(e.target.id==='chat-form'){e.preventDefault();let input=document.getElementById('chat-input');sendQuestion(input.value);}});
