@@ -366,7 +366,40 @@
 <style>
 .ss-travel-screen .risk-card{padding:8px 10px;margin:6px 0}.ss-travel-screen .risk-meter{margin:6px 0 5px}.ss-travel-screen .risk-meta{margin:3px 0}.ss-travel-screen .risk-reason{margin:2px 0}.ss-travel-screen .risk-foot{gap:4px}.ss-travel-screen .travel-mini-sos{padding:5px 7px;margin:6px 0}.ss-travel-screen .travel-mini-head button{min-height:40px}.ss-travel-screen .travel-mini-cell{padding:3px 2px}.ss-travel-screen .travel-mini-cell strong{font-size:17px}.ss-travel-screen .travel-mini-cell strong.long-num{font-size:12px}.region-reset{display:block;font-size:11px;border:0;background:transparent;color:#205777;min-height:30px;padding:3px 0;text-decoration:underline}
 @media(max-height:630px){.ss-travel-screen .top-title{margin:5px 0 3px;font-size:18px}.ss-travel-screen .travel-choice{padding:6px 8px;margin:4px 0}.ss-travel-screen .risk-card{padding:6px 8px;margin:4px 0}.ss-travel-screen .risk-country{font-size:13px}.ss-travel-screen .risk-score{font-size:25px}.ss-travel-screen .risk-label{font-size:12px;margin:0 0 2px}.ss-travel-screen .risk-reason{font-size:11px}.ss-travel-screen .risk-meta{font-size:10px}.ss-travel-screen .risk-meter{margin:4px 0}.ss-travel-screen .risk-refresh{min-height:38px}.ss-travel-screen .travel-mini-sos{margin:4px 0}.ss-travel-screen .travel-mini-head button{min-height:36px}}
-</style></head><body>
+</style><style>
+#newsMount #load-news{min-width:44px;min-height:44px;padding:4px 10px;font-size:19px}#newsMount .news-card{padding:9px 24px 9px 10px}#newsMount .section-head{display:flex;align-items:center;justify-content:space-between}
+</style>
+<style id="ss-gold-compact">
+/* Gold signature, compact home and space-saving navigation. */
+.topbar{flex-shrink:0;min-height:54px;padding:calc(4px + env(safe-area-inset-top,0px)) 12px 4px;}
+.brandmark{width:32px;height:32px;border-radius:10px;font-size:22px;flex-shrink:0;}
+.brand-title{font-size:15px;}.brand-sub{font-size:10.5px;}
+.topbar .lang{border-radius:12px;min-width:44px;min-height:44px;}
+.ss-home-screen .hero{isolation:isolate;color:#10263b;background:linear-gradient(125deg,#f5e7c6 0%,#e6cc94 55%,#cba76b 100%);border-radius:0 0 17px 17px;padding:6px 15px 8px;margin-bottom:10px;box-shadow:inset 0 1px 0 #fff7;}
+.ss-home-screen .hero::after{z-index:-1;font-size:112px;line-height:1;color:#85602720;right:0;top:5px;}
+.ss-home-screen .hero .pill{background:transparent;border:0;color:#493a25;font-size:10px;padding:0;}
+.ss-home-screen .hero h1{font-size:clamp(17px,4.7vw,22px);line-height:1.15;letter-spacing:-.35px;margin:4px 0 2px;color:#10263b;}
+.ss-home-screen .hero h1 em{color:#10263b;}
+.ss-home-screen .hero p{color:#344454;font-size:12px;line-height:1.3;margin:0;}
+.ss-home-screen .hero-actions{gap:7px;margin-top:5px;}
+.ss-home-screen .hero-actions .btn{min-height:44px;font-size:12px;padding:5px 11px;border-radius:11px;position:relative;}
+.ss-home-screen .hero-actions .btn.gold{background:#10263b;color:#f8e2ac;box-shadow:0 2px 5px #10263b22;}
+.ss-home-screen .hero-actions .btn.outline{background:#ffffff30;color:#10263b;border:1px solid #10263b60;}
+.ss-home-screen .section-head{margin:10px 1px 7px;}
+.ss-home-screen .quickgrid{gap:6px;}
+.ss-home-screen .quick-card{display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:8px;row-gap:2px;min-height:60px;padding:7px 8px;border-radius:13px;background:linear-gradient(145deg,#fff,#edf0f3);border-color:#d5dce2;}
+.ss-home-screen .quick-card::after{display:none;}
+.ss-home-screen .quick-card .glyph{grid-row:1 / 3;width:32px;height:32px;border-radius:9px;}
+.ss-home-screen .quick-card strong{font-size:12px;line-height:1.15;overflow-wrap:anywhere;align-self:end;}
+.ss-home-screen .quick-card small{font-size:10.5px;line-height:1.2;align-self:start;}
+.bottom-nav{flex-shrink:0;gap:4px;padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px));}
+.nav-tab{min-height:44px;padding:2px 3px;gap:1px;border-radius:12px;}
+.nav-tab .ss-nav-icon,.nav-tab .ss-nav-icon svg{width:24px;height:24px;}
+.nav-tab small,.nav-tab[data-tab="topics"] small{font-size:10.5px;line-height:1.15;}
+.nav-tab.selected{border-color:#d3b572c9;}
+@media(max-width:340px){.brand-title{font-size:14px;}.brand-sub{font-size:10px;}.ss-home-screen .quick-card{column-gap:6px;padding:6px;grid-template-columns:28px minmax(0,1fr);}.ss-home-screen .quick-card .glyph{width:28px;height:28px;}.ss-home-screen .quick-card .glyph svg{width:22px;height:22px;}.nav-tab small,.nav-tab[data-tab="topics"] small{font-size:10px;}}
+</style>
+</head><body>
 <div class="shell">
 <header class="topbar"><div class="brand"><div class="brandmark">✦</div><div><div class="brand-title">SMART <span>SECURITY</span></div><div class="brand-sub">Simple Steps. Safer Life.</div></div></div><button id="langToggle" class="lang" aria-label="Sprache wechseln">EN</button></header>
 <div class="scrollpane" id="screen" tabindex="-1"></div>
@@ -578,18 +611,24 @@ function emergency(){const c=getCountry();const verified=!!c.emergency_verified;
  const grid=`<div class="ss-sos-grid">${cards.map(([name,num,icon,fallback],i)=>`<div class="ss-sos-card ${i===0?'ss-sos-primary':''}"><span class="ss-sos-label"><span aria-hidden="true">${icon}</span> ${escape(name)}</span><strong class="ss-sos-number ${num?'':'ss-sos-unknown'}">${num?escape(num):T('Nicht bestätigt','Not confirmed')}</strong>${fallback?`<small>${T('Allgemeiner Notruf','General emergency line')}</small>`:''}${num?`<a class="ss-sos-call" href="tel:${escape(num)}" aria-label="${escape(name)} ${escape(num)} – ${T('Telefon öffnen','Open dialer')}">☎ ${T('Telefon öffnen','Open dialer')}</a>`:''}</div>`).join('')}</div>`;
  return `<section class="ss-sos"><h1 class="top-title">${T('Notrufnummern','Emergency numbers')}</h1><p class="ss-sos-intro">${T('Prüfe dein tatsächliches Aufenthaltsland.','Check the country you are actually in.')}</p><div class="ss-sos-select">${countrySelector()}</div>${verified?grid:`<div class="note"><b>${T('Keine landesweit bestätigte Notrufnummer hinterlegt.','No confirmed nationwide emergency number is stored.')}</b> ${T('Lokale Notrufnummern über offizielle Stellen prüfen.','Check official local emergency numbers.')}</div>`}<p class="ss-sos-hint">${c.code==='ZM'?T('Sambia: örtliche Erreichbarkeit und abweichende Rettungsnummern prüfen. ','Zambia: verify local coverage and differing ambulance numbers. '):''}${T('Nur im Notfall. Offline-Referenz: Nummern vor Ort prüfen.','Emergencies only. Offline reference: verify numbers locally.')}</p>${verified&&(c.extra||[]).length?`<details class="ss-sos-details"><summary>${T('Weitere Notrufnummern','More emergency numbers')}</summary>${c.extra.map(e=>`<div class="service"><div><b>${escape(state.lang==='de'?e.label_de:e.label_en)}</b><strong>${escape(e.number)}</strong></div><a class="btn" href="tel:${escape(e.number)}">☎ ${T('Telefon-App','Dialer')}</a></div>`).join('')}</details>`:''}<details class="ss-sos-details"><summary>${T('Quellen & Hinweise','Sources & notes')}</summary>${countryContext(c)}<p class="em-note">${T('Nur bei echten Notfällen anrufen. Aufenthaltsland und Nummer anhand offizieller Stellen prüfen. Antippen öffnet die Telefonwahl; das Gerät kann eine Bestätigung verlangen.','Call only for real emergencies. Verify your location and number against official information. Tapping opens the dialer; your device may ask for confirmation.')}</p><p class="footnote">${T('Datenstand','Data snapshot')}: ${escape(DATA.countries.verified_on)} · ${T('Offline-Referenz, nicht amtlich.','Offline reference, not an official emergency service.')}${c.source?`<br/><a class="source-link" href="${escape(c.source)}" rel="noopener noreferrer">${T('Nummernquelle öffnen','Open source for numbers')}</a>`:''}</p>${btn('travel',T('Aktuelle Reiselage','Travel briefing'),'soft')}</details></section>`;}
 function googleNewsUrl(c,city){let loc=(city?city+' ':'')+c.name_en;let q=loc+' ("travel warning" OR "travel advisory" OR protests OR security OR flood OR wildfire OR earthquake OR airport) when:7d';return 'https://news.google.com/search?q='+encodeURIComponent(q)+'&hl=en-US&gl=US&ceid=US%3Aen';}
-const NEWS_REMOTE='./news.json';
+const NEWS_REMOTE='https://raw.githubusercontent.com/sebastiansalomonsvoboda/smart-security-web/main/news.json';
+let newsBusy=false,newsAttemptAt=0;
 function feedAge(iso){let d=Date.parse(iso||'');return Number.isFinite(d)?Date.now()-d:Infinity;}
 function countryNews(c){
  const payload=state.newsPayload;
- if(!payload||!payload.fetched_at||!payload.countries||feedAge(payload.fetched_at)>36*3600*1000)return {state:'not_ready',items:[],stamp:payload?.fetched_at||null};
+ const age=feedAge(payload?.fetched_at);
+ if(!payload?.countries||age< -3600000||age>36*3600000)return {state:newsBusy?'loading':state.newsStatus==='error'?'error':'not_ready',items:[]};
  const item=payload.countries[c.code];
- if(!item)return {state:'not_ready',items:[],stamp:payload.fetched_at};
- if(item.status==='error')return {state:'error',items:[],stamp:payload.fetched_at};
- let rows=(item.items||[]).filter(x=>x&&typeof x.title==='string'&&/^https:\/\//.test(x.url||'')&&x.published).filter(x=>feedAge(x.published)>=0&&feedAge(x.published)<=8*24*3600*1000);
+ if(!item||item.status==='error')return {state:'error',items:[]};
+ const rows=(Array.isArray(item.items)?item.items:[]).filter(x=>x&&typeof x.title==='string'&&/^https:\/\//.test(x.url||'')&&feedAge(x.published)>=-300000&&feedAge(x.published)<=7*24*3600000).sort((a,b)=>Date.parse(b.published)-Date.parse(a.published));
  return {state:rows.length?'ok':'empty',items:rows.slice(0,4),stamp:payload.fetched_at};
 }
-function newsBlock(c){let n=countryNews(c);let items=n.items.map(a=>`<a class="news-card" href="${escape(a.url)}" rel="noopener noreferrer"><b>${escape(a.title)}</b><small>${escape(a.source||'Media')} · ${escape(new Date(a.published).toLocaleDateString(state.lang==='de'?'de-CH':'en-US'))}</small><span>↗</span></a>`).join('');return `<section class="panel"><div class="section-head inner"><h2>✦ ${T('Aktuelle Meldungen','Latest media reports')}</h2></div>${n.state==='ok'?items:`<p class="mini-muted">${T('Keine automatisch geladenen Medienmeldungen. Aktuelle Meldungen direkt suchen.','No automatically loaded media headlines. Search for current reports directly.')}</p>`}<a class="btn soft full news-open" href="${escape(googleNewsUrl(c,state.city))}" rel="noopener noreferrer">${T('Land / Region: aktuelle Nachrichten','Country / region: latest news')} ↗</a><p class="mini-muted">${T('Medienberichte sind keine amtlichen Reisewarnungen.','Media reports are not official travel warnings.')}</p></section>`;}
+function newsBlock(c){
+ const n=countryNews(c);const messages={loading:T('Meldungen werden geladen …','Loading headlines …'),error:T('Nachrichtenfeed derzeit nicht erreichbar.','News feed currently unavailable.'),not_ready:T('Nachrichtenfeed noch nicht verfügbar.','News feed not available yet.'),empty:T('Keine passenden Meldungen der letzten 7 Tage gefunden.','No matching reports found in the last 7 days.')};
+ const items=n.items.map(a=>`<a class="news-card" href="${escape(a.url)}" rel="noopener noreferrer"><b>${escape(a.title)}</b><small>${escape(a.source||'Media')} · ${escape(new Date(a.published).toLocaleDateString(state.lang==='de'?'de-CH':'en-GB'))}</small><span>↗</span></a>`).join('');
+ return `<section class="panel" id="newsMount"><div class="section-head inner"><h2>${T('Aktuelle Meldungen','Latest media reports')}</h2><button class="btn soft" id="load-news" ${newsBusy?'disabled':''} aria-label="${T('Nachrichten aktualisieren','Refresh news')}">↻</button></div><p class="mini-muted">${escape(c[state.lang==='de'?'name_de':'name_en']||c.name_en)} · ${T('Sicherheitsmeldungen · englische Titel','Security reports · English headlines')}</p>${n.state==='ok'?items:`<p class="mini-muted" role="status">${messages[n.state]}</p>`}${n.stamp?`<p class="mini-muted">${T('Feed abgerufen','Feed retrieved')}: ${escape(new Date(n.stamp).toLocaleString(state.lang==='de'?'de-CH':'en-GB'))}</p>`:''}<a class="btn soft full news-open" href="${escape(googleNewsUrl(c,state.city))}" rel="noopener noreferrer">${T('Land / Region: weitere Nachrichten','Country / region: more news')} ↗</a><p class="mini-muted">${T('Google News · Landesbezug, keine amtliche Warnung. Keine Meldungen bedeutet nicht kein Risiko.','Google News · country-level search, not an official warning. No headlines does not mean no risk.')}</p></section>`;
+}
+function updateNewsCard(){const el=document.getElementById('newsMount');if(el&&state.tab==='travel')el.outerHTML=newsBlock(getCountry());}
 function cityChoices(c){
  const places={
   ID:['Bali','Denpasar','Ubud','Canggu'],
@@ -627,25 +666,16 @@ async function refreshRisk(){if(riskBusy)return;riskBusy=true;riskAttempted=true
 function updateRiskCard(){const el=document.getElementById('riskMount');if(el&&state.tab==='travel')el.innerHTML=riskBlock(getCountry());}
 function riskBlock(c){const age=Date.now()-riskTimestamp(riskFeed?.generated);const current=Number.isFinite(age)&&age>=-3600000&&age<=36*3600000;const live=current&&validLevel(riskFeed?.countries?.[c.code]?.level)?riskFeed.countries[c.code]:null;const seed=RISK_SEED[c.code];const seedAge=Date.now()-Date.parse('2026-11-28T00:00:00Z');const fallback=seed&&seedAge>=0&&seedAge<=48*3600000?seed:null;const r=live||fallback;const level=r?.level;const score=validLevel(level)?[2,5,8,10][level]:null;const labels=[T('Übliche Vorsichtsmassnahmen','Exercise normal security precautions'),T('Erhöhte Vorsicht','Exercise a high degree of caution'),T('Nicht notwendige Reisen vermeiden','Avoid non-essential travel'),T('Von allen Reisen abgeraten','Avoid all travel')];const status=live?T('Amtlicher Datenstand','Official source timestamp')+' '+new Date(riskFeed.generated).toLocaleString(state.lang==='de'?'de-CH':'en-GB'):fallback?T('Geprüfte Momentaufnahme: 28.11.2026 · nicht live','Checked snapshot: 28 Nov 2026 · not live'):T('Keine aktuelle Einstufung verfügbar','No current rating available');const regional=live?.regional?T('Regionale Warnungen möglich: amtliche Details prüfen.','Regional advisories apply: check official details.'):T('Landesweite Einstufung; lokale Risiken separat prüfen.','Country-level rating; check local risks separately.');const link=r?.url&&/^https:\/\/travel\.gc\.ca\//.test(r.url)?r.url:RISK_INDEX;
  return `<section class="risk-card ${level>=2?'risk-high':''}" aria-label="${T('Reiserisiko','Travel risk')}"><div class="risk-head"><div><h2>✦ ${T('Awareness-Risiko','Travel awareness risk')}</h2><div class="risk-country">${escape(countryLabel(c))}</div></div><div class="risk-score">${score===null?'–':score}<small>/10</small></div></div><div class="risk-meter" aria-hidden="true">${Array.from({length:10},(_,i)=>`<span class="${score!==null&&i<score?'filled':''}"></span>`).join('')}</div><p class="risk-label">${score===null?T('Unbekannt · Hinweise prüfen','Unknown · check advisories'):labels[level]}</p>${fallback&&!live?`<p class="risk-reason">${escape(T(fallback.reason_de,fallback.reason_en))}</p>`:''}${live?.update?`<p class="risk-reason">${T('Update (EN)','Update')}: ${escape(live.update)}</p>`:''}<p class="risk-meta">${escape(status)}${live?.updated?` · ${T('Hinweis geändert','Advisory updated')}: ${escape(new Date(live.updated).toLocaleDateString(state.lang==='de'?'de-CH':'en-GB'))}`:''}</p><div class="risk-foot"><a href="${escape(link)}" rel="noopener noreferrer">${T('Quelle: Regierung Kanada','Source: Government of Canada')} ↗</a><button class="risk-refresh" id="risk-refresh" ${riskBusy?'disabled':''}>${riskBusy?T('Lädt …','Loading …'):T('↻ Aktualisieren','↻ Refresh')}</button></div>${riskError?`<p class="risk-meta">${T('Online-Abruf fehlgeschlagen. Amtliche Seite öffnen.','Online refresh failed. Open official advice.')}</p>`:''}${live?.regional?`<p class="risk-meta risk-regional">${T('Regionale Warnungen: Quelle prüfen.','Regional warnings: check source.')}</p>`:''}</section>`;}
-function travel(){const c=getCountry();if(!riskAttempted&&location.protocol.startsWith('http'))setTimeout(refreshRisk,0);
+function travel(){const c=getCountry();if(!riskAttempted&&location.protocol.startsWith('http'))setTimeout(refreshRisk,0);if(!newsBusy&&Date.now()-newsAttemptAt>300000&&location.protocol.startsWith('http'))setTimeout(fetchNews,0);
  return `<h1 class="top-title">${T('Reiselage','Travel briefing')} <small style="font-size:11px;font-weight:600;color:#667789">· ${DATA.countries.countries.length} ${T('Länder','countries')}</small></h1><section class="panel travel-choice"><div class="travel-fields"><div>${countrySelector('travel-country')}</div><div>${travelCityField(c)}</div></div></section><div id="riskMount">${riskBlock(c)}</div>`+travelEmergencyStrip(c)+
  `<section class="travel-official"><h2>✦ ${T('Offizielle EDA-Reisehinweise','Official Swiss FDFA travel advice')}</h2><a class="btn gold full" rel="noopener noreferrer" href="${escape(c.eda)}">${c.eda_exact?T('Aktuelle Länderhinweise öffnen','Open current country advice'):T('EDA: Land auswählen','FDFA: select country')} ↗</a><p>${T('EDA-Originalquelle · automatische EDA-Textübernahme nicht eingerichtet.','Official Swiss source · automated FDFA text feed not configured.')}</p><a class="source-link" href="https://www.eda.admin.ch/de/apps/eda/travel-advice" rel="noopener noreferrer">${T('EDA-Updates abonnieren','Subscribe to FDFA updates')} ↗</a></section>`+newsBlock(c)+`<details class="travel-more"><summary>${T('Quellen & regionale Hinweise','Sources & regional notes')}</summary>${countryContext(c)}<p>${T('SMART SECURITY übersetzt vier kanadische Warnstufen in 2, 5, 8, 10 Punkte. Kein EDA-Rating, keine Sicherheitsgarantie.','SMART SECURITY maps four Canadian advisory levels to 2, 5, 8, 10 points. Not an FDFA rating or a guarantee of safety.')}</p><p>${T('Ortswahl verfeinert nur die Nachrichtensuche. Die Bewertung und Notrufnummern gelten auf Landesebene.','City selection refines news search only. Rating and numbers are country-level.')}</p>${c.source?`<a href="${escape(c.source)}" rel="noopener noreferrer">${T('Notrufquelle','Emergency number source')} ↗</a>`:''}</details>`;
 }
 async function fetchNews(){
- const b=document.querySelector('#load-news');if(b){b.disabled=true;b.textContent=T('Prüfe Online-Feed ...','Checking online feed ...');}
- if(location.protocol==='file:' && window.SS_ANDROID){
-    try {window.location.href='smartsecurity-news://refresh';}catch(e){}
-    setTimeout(()=>{let x=document.querySelector('#load-news');if(x){x.disabled=false;x.textContent=T('Online aktualisieren','Refresh online');}},10000);
-    return;
- }
- try {let resp=await fetch(NEWS_REMOTE+'?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!resp.ok)throw new Error(String(resp.status));let obj=await resp.json();window.SS_receiveNewsData(JSON.stringify(obj));}
- catch(err){state.newsStatus='error';if(state.tab==='travel'&&!document.activeElement?.matches('input,select'))render(true);}
+ if(newsBusy)return;newsBusy=true;newsAttemptAt=Date.now();updateNewsCard();
+ try{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);let obj;try{const resp=await fetch(NEWS_REMOTE+'?v='+Date.now(),{cache:'no-store',signal:controller.signal});if(!resp.ok)throw Error('HTTP '+resp.status);obj=await resp.json();}finally{clearTimeout(timer);}const age=feedAge(obj?.fetched_at);if(obj?.version!==1||!obj.countries||typeof obj.countries!=='object'||age< -3600000||age>36*3600000)throw Error('Invalid or stale news feed');state.newsPayload=obj;state.newsStatus='ok';}
+ catch(err){state.newsStatus='error';}finally{newsBusy=false;updateNewsCard();}
 }
-window.SS_receiveNewsData=function(jsonText){
- try {let obj=typeof jsonText==='string'?JSON.parse(jsonText):jsonText;
- if(obj && obj.version===1 && obj.countries && typeof obj.countries==='object' && obj.fetched_at){state.newsPayload=obj;state.newsStatus='ok';if(state.tab==='travel'&&!document.activeElement?.matches('input,select'))render(true);}}
- catch(err){state.newsStatus='error';render();}
-};
+window.SS_receiveNewsData=function(jsonText){try{const obj=typeof jsonText==='string'?JSON.parse(jsonText):jsonText;if(obj?.version===1&&obj.countries&&obj.fetched_at){state.newsPayload=obj;state.newsStatus='ok';updateNewsCard();}}catch(err){state.newsStatus='error';updateNewsCard();}};
 window.SS_receiveNewsError=function(){state.newsStatus='error';render();};
 function botAnswer(question){return window.SS_BOT.answer(question,state.lang);}
 function bot(){let initial=state.messages.length?state.messages:[{by:'bot',txt:T('Hallo! Beschreibe deine Situation frei, zum Beispiel: „Mein Reisepass ist verschwunden“ oder „Ich werde im Zug bedrängt“. Ich gebe dir sofort erste Sicherheitsschritte.','Hello! Describe your situation, such as “My passport is missing” or “Someone is harassing me on the train.” I will suggest initial safety steps.')}];state.messages=initial;
@@ -666,7 +696,7 @@ function render(keepScroll=false){const previousScroll=keepScroll?screen.scrollT
  document.getElementById('langToggle').addEventListener('click',()=>{state.lang=state.lang==='de'?'en':'de';storage.setItem('ss-lang',state.lang);state.messages=[];render();});
  if('serviceWorker'in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
  render();
- // Media lookup is via external search; official advisory data refreshes when Travel opens.
+ // Both feeds refresh independently when Travel opens.
 })();
 
 </script>
