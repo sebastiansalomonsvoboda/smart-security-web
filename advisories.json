@@ -1,0 +1,1609 @@
+{
+  "generated": "2026-11-27T21:00:18+00:00",
+  "source": "https://data.international.gc.ca/travel-voyage/index-alpha-eng.json",
+  "countries": {
+    "AF": {
+      "level": 3,
+      "updated": "2026-11-25T19:19:24+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AL": {
+      "level": 0,
+      "updated": "2026-10-15T19:47:04+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "DZ": {
+      "level": 1,
+      "updated": "2026-11-17T12:14:18+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AS": {
+      "level": 0,
+      "updated": "2026-11-25T18:35:03+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AD": {
+      "level": 0,
+      "updated": "2026-10-14T11:19:06+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AO": {
+      "level": 1,
+      "updated": "2026-10-14T11:03:42+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AI": {
+      "level": 0,
+      "updated": "2026-11-13T21:09:37+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AQ": {
+      "level": 1,
+      "updated": "2026-11-23T18:35:18+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AG": {
+      "level": 0,
+      "updated": "2026-11-13T21:11:24+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AR": {
+      "level": 0,
+      "updated": "2026-11-10T12:48:39+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AM": {
+      "level": 0,
+      "updated": "2026-10-14T11:28:09+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AW": {
+      "level": 0,
+      "updated": "2026-10-14T11:10:13+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AU": {
+      "level": 0,
+      "updated": "2026-11-27T12:43:57+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AT": {
+      "level": 0,
+      "updated": "2026-11-04T16:16:55+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AZ": {
+      "level": 1,
+      "updated": "2026-11-19T19:49:53+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BS": {
+      "level": 1,
+      "updated": "2026-11-13T20:22:04+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BH": {
+      "level": 2,
+      "updated": "2026-10-30T13:35:55+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BD": {
+      "level": 1,
+      "updated": "2026-10-26T18:56:11+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BB": {
+      "level": 0,
+      "updated": "2026-11-13T21:25:59+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BY": {
+      "level": 3,
+      "updated": "2026-10-26T12:28:17+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BE": {
+      "level": 1,
+      "updated": "2026-10-26T12:48:50+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BZ": {
+      "level": 1,
+      "updated": "2026-11-04T12:58:02+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BJ": {
+      "level": 1,
+      "updated": "2026-11-02T12:27:42+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BM": {
+      "level": 0,
+      "updated": "2026-11-13T19:17:55+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BT": {
+      "level": 0,
+      "updated": "2026-10-14T12:24:17+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BO": {
+      "level": 1,
+      "updated": "2026-10-14T12:28:20+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BQ": {
+      "level": 0,
+      "updated": "2026-10-14T12:31:04+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BA": {
+      "level": 1,
+      "updated": "2026-10-26T12:57:39+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BW": {
+      "level": 1,
+      "updated": "2026-10-14T12:32:51+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BR": {
+      "level": 1,
+      "updated": "2026-10-26T16:12:22+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "VG": {
+      "level": 0,
+      "updated": "2026-11-13T21:10:17+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BN": {
+      "level": 0,
+      "updated": "2026-10-14T12:37:13+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BG": {
+      "level": 0,
+      "updated": "2026-11-02T15:10:13+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BF": {
+      "level": 3,
+      "updated": "2026-11-26T19:44:16+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BI": {
+      "level": 2,
+      "updated": "2026-09-24T12:53:33+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CV": {
+      "level": 1,
+      "updated": "2026-09-24T12:53:33+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "KH": {
+      "level": 1,
+      "updated": "2026-10-14T12:53:09+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CM": {
+      "level": 1,
+      "updated": "2026-10-14T13:05:54+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "IC": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:35+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "KY": {
+      "level": 0,
+      "updated": "2026-11-13T21:24:28+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CF": {
+      "level": 3,
+      "updated": "2026-10-14T13:10:00+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TD": {
+      "level": 2,
+      "updated": "2026-11-02T14:38:51+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CL": {
+      "level": 1,
+      "updated": "2026-11-13T15:55:47+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CN": {
+      "level": 1,
+      "updated": "2026-11-24T12:20:33+00:00",
+      "regional": true,
+      "update": "Regional advisory modified",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CO": {
+      "level": 1,
+      "updated": "2026-11-02T15:32:45+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "KM": {
+      "level": 1,
+      "updated": "2026-09-24T12:53:33+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CK": {
+      "level": 0,
+      "updated": "2026-10-14T13:27:54+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CR": {
+      "level": 1,
+      "updated": "2026-11-16T18:59:53+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CI": {
+      "level": 1,
+      "updated": "2026-11-02T15:34:23+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "HR": {
+      "level": 0,
+      "updated": "2026-10-05T12:06:14+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CU": {
+      "level": 2,
+      "updated": "2026-11-12T17:46:25+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CW": {
+      "level": 0,
+      "updated": "2026-11-03T21:21:52+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CY": {
+      "level": 0,
+      "updated": "2026-09-29T18:20:58+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CZ": {
+      "level": 0,
+      "updated": "2026-11-25T16:39:02+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CD": {
+      "level": 3,
+      "updated": "2026-11-27T15:03:34+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "DK": {
+      "level": 1,
+      "updated": "2026-10-13T09:06:55+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "DJ": {
+      "level": 1,
+      "updated": "2026-10-14T13:54:15+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "DM": {
+      "level": 0,
+      "updated": "2026-11-13T21:13:54+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "DO": {
+      "level": 1,
+      "updated": "2026-11-19T16:11:51+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "EC": {
+      "level": 1,
+      "updated": "2026-11-09T19:58:34+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "EG": {
+      "level": 1,
+      "updated": "2026-11-12T12:29:26+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SV": {
+      "level": 1,
+      "updated": "2026-11-09T15:38:29+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GQ": {
+      "level": 1,
+      "updated": "2026-09-24T12:53:33+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "ER": {
+      "level": 2,
+      "updated": "2026-10-21T13:25:17+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "EE": {
+      "level": 0,
+      "updated": "2026-11-27T15:08:41+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SZ": {
+      "level": 1,
+      "updated": "2026-10-14T19:51:22+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "ET": {
+      "level": 2,
+      "updated": "2026-10-29T19:40:16+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "FK": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:33+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "FJ": {
+      "level": 0,
+      "updated": "2026-11-23T20:04:50+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "FI": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:33+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "FR": {
+      "level": 1,
+      "updated": "2026-11-25T17:03:46+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GF": {
+      "level": 0,
+      "updated": "2026-10-15T08:18:16+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "PF": {
+      "level": 0,
+      "updated": "2026-10-15T08:21:36+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GA": {
+      "level": 1,
+      "updated": "2026-10-15T08:29:53+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GM": {
+      "level": 1,
+      "updated": "2026-11-25T18:47:09+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GE": {
+      "level": 0,
+      "updated": "2026-09-24T15:19:55+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "DE": {
+      "level": 1,
+      "updated": "2026-11-20T12:22:14+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GH": {
+      "level": 1,
+      "updated": "2026-11-02T15:33:47+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GI": {
+      "level": 0,
+      "updated": "2026-10-13T15:40:40+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GR": {
+      "level": 0,
+      "updated": "2026-10-09T13:57:10+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GL": {
+      "level": 0,
+      "updated": "2026-10-13T17:38:01+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GD": {
+      "level": 0,
+      "updated": "2026-11-13T21:15:31+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GP": {
+      "level": 0,
+      "updated": "2026-11-02T15:02:14+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GU": {
+      "level": 0,
+      "updated": "2026-11-13T21:07:41+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GT": {
+      "level": 1,
+      "updated": "2026-11-15T18:20:52+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GN": {
+      "level": 1,
+      "updated": "2026-10-13T17:49:45+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GW": {
+      "level": 1,
+      "updated": "2026-10-13T17:52:26+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GY": {
+      "level": 1,
+      "updated": "2026-11-26T21:20:14+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "HT": {
+      "level": 3,
+      "updated": "2026-10-30T11:58:38+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "HN": {
+      "level": 1,
+      "updated": "2026-10-23T15:13:39+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "HK": {
+      "level": 1,
+      "updated": "2026-10-14T18:57:07+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "HU": {
+      "level": 0,
+      "updated": "2026-11-10T12:37:48+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "IS": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:34+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "IN": {
+      "level": 1,
+      "updated": "2026-11-19T14:25:14+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "ID": {
+      "level": 1,
+      "updated": "2026-11-04T21:24:03+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "IR": {
+      "level": 3,
+      "updated": "2026-10-13T18:25:08+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "IQ": {
+      "level": 3,
+      "updated": "2026-10-06T13:31:28+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "IE": {
+      "level": 0,
+      "updated": "2026-11-17T11:57:35+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "IL": {
+      "level": 2,
+      "updated": "2026-11-19T12:09:07+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "IT": {
+      "level": 1,
+      "updated": "2026-10-27T12:30:11+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "JM": {
+      "level": 1,
+      "updated": "2026-11-13T20:31:12+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "JP": {
+      "level": 0,
+      "updated": "2026-10-26T14:39:17+00:00",
+      "regional": false,
+      "update": "Regional advisory removed",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "JO": {
+      "level": 1,
+      "updated": "2026-10-28T18:48:49+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "KZ": {
+      "level": 0,
+      "updated": "2026-11-20T14:56:08+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "KE": {
+      "level": 1,
+      "updated": "2026-11-27T15:14:21+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "KI": {
+      "level": 0,
+      "updated": "2026-10-15T08:38:21+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "XK": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:34+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "KW": {
+      "level": 2,
+      "updated": "2026-10-26T11:56:56+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "KG": {
+      "level": 1,
+      "updated": "2026-11-20T14:50:17+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "LA": {
+      "level": 1,
+      "updated": "2026-10-15T08:53:28+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "LV": {
+      "level": 0,
+      "updated": "2026-10-14T13:05:55+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "LB": {
+      "level": 3,
+      "updated": "2026-11-19T14:24:42+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "LS": {
+      "level": 1,
+      "updated": "2026-10-15T08:59:33+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "LR": {
+      "level": 1,
+      "updated": "2026-10-15T09:02:10+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "LY": {
+      "level": 3,
+      "updated": "2026-10-06T13:33:28+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "LI": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:34+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "LT": {
+      "level": 0,
+      "updated": "2026-11-11T14:26:32+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "LU": {
+      "level": 0,
+      "updated": "2026-10-09T14:08:48+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MO": {
+      "level": 1,
+      "updated": "2026-10-09T10:17:58+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MG": {
+      "level": 1,
+      "updated": "2026-10-13T14:58:42+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MW": {
+      "level": 1,
+      "updated": "2026-11-23T16:27:29+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MY": {
+      "level": 0,
+      "updated": "2026-10-09T14:10:36+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MV": {
+      "level": 1,
+      "updated": "2026-10-09T10:58:59+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "ML": {
+      "level": 3,
+      "updated": "2026-10-09T14:15:05+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MT": {
+      "level": 0,
+      "updated": "2026-11-18T13:28:58+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MH": {
+      "level": 0,
+      "updated": "2026-10-09T11:14:17+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MQ": {
+      "level": 0,
+      "updated": "2026-10-09T11:20:54+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MR": {
+      "level": 2,
+      "updated": "2026-10-20T16:46:46+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MU": {
+      "level": 0,
+      "updated": "2026-11-03T15:12:54+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "YT": {
+      "level": 1,
+      "updated": "2026-10-09T11:38:32+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MX": {
+      "level": 1,
+      "updated": "2026-11-18T21:05:16+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "FM": {
+      "level": 0,
+      "updated": "2026-10-14T19:54:57+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MD": {
+      "level": 1,
+      "updated": "2026-10-14T13:05:55+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MC": {
+      "level": 0,
+      "updated": "2026-11-13T19:46:44+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MN": {
+      "level": 0,
+      "updated": "2026-10-09T12:52:27+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "ME": {
+      "level": 0,
+      "updated": "2026-10-09T12:05:15+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MS": {
+      "level": 0,
+      "updated": "2026-11-13T21:19:46+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MA": {
+      "level": 1,
+      "updated": "2026-10-09T14:16:02+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MZ": {
+      "level": 1,
+      "updated": "2026-10-15T09:06:54+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MM": {
+      "level": 3,
+      "updated": "2026-11-06T20:50:08+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "NA": {
+      "level": 1,
+      "updated": "2026-10-15T09:12:36+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "NR": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:34+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "NP": {
+      "level": 1,
+      "updated": "2026-11-03T16:56:03+00:00",
+      "regional": true,
+      "update": "Regional advisory modified",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "NL": {
+      "level": 1,
+      "updated": "2026-11-23T15:44:43+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "NC": {
+      "level": 1,
+      "updated": "2026-10-15T09:40:57+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "NZ": {
+      "level": 0,
+      "updated": "2026-11-12T12:04:13+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "NI": {
+      "level": 1,
+      "updated": "2026-11-23T14:44:04+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "NE": {
+      "level": 3,
+      "updated": "2026-10-15T09:46:49+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "NG": {
+      "level": 2,
+      "updated": "2026-11-18T19:36:35+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "NU": {
+      "level": 0,
+      "updated": "2026-10-15T09:53:10+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "KP": {
+      "level": 3,
+      "updated": "2026-10-15T09:56:57+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MK": {
+      "level": 0,
+      "updated": "2026-10-14T13:05:55+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MP": {
+      "level": 0,
+      "updated": "2026-11-13T21:13:28+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "NO": {
+      "level": 0,
+      "updated": "2026-10-19T11:07:13+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "OM": {
+      "level": 2,
+      "updated": "2026-09-24T12:53:35+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "PK": {
+      "level": 1,
+      "updated": "2026-10-19T15:30:52+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "PW": {
+      "level": 0,
+      "updated": "2026-10-15T10:26:22+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "PA": {
+      "level": 0,
+      "updated": "2026-11-06T13:03:51+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "PG": {
+      "level": 2,
+      "updated": "2026-10-15T10:32:37+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "PY": {
+      "level": 1,
+      "updated": "2026-11-24T13:14:24+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "PE": {
+      "level": 1,
+      "updated": "2026-11-18T15:27:12+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "PH": {
+      "level": 1,
+      "updated": "2026-10-29T12:29:18+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "PL": {
+      "level": 0,
+      "updated": "2026-10-14T13:05:55+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "PT": {
+      "level": 0,
+      "updated": "2026-11-13T15:42:31+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "PR": {
+      "level": 0,
+      "updated": "2026-11-13T20:30:57+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "QA": {
+      "level": 1,
+      "updated": "2026-10-14T19:17:17+00:00",
+      "regional": false,
+      "update": "National advisory removed",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CG": {
+      "level": 1,
+      "updated": "2026-09-24T12:53:33+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "RE": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:35+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "RO": {
+      "level": 0,
+      "updated": "2026-10-26T12:14:38+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "RU": {
+      "level": 3,
+      "updated": "2026-11-19T15:40:45+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "RW": {
+      "level": 0,
+      "updated": "2026-11-27T15:38:58+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "BL": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:35+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "KN": {
+      "level": 0,
+      "updated": "2026-11-13T21:17:29+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "LC": {
+      "level": 0,
+      "updated": "2026-11-13T20:21:56+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "MF": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:35+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "PM": {
+      "level": 0,
+      "updated": "2026-11-02T15:05:06+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "VC": {
+      "level": 0,
+      "updated": "2026-11-13T21:22:56+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "WS": {
+      "level": 0,
+      "updated": "2026-11-02T14:42:16+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SM": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:35+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "ST": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:35+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SA": {
+      "level": 2,
+      "updated": "2026-11-23T21:02:05+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SN": {
+      "level": 1,
+      "updated": "2026-10-15T12:16:43+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "RS": {
+      "level": 0,
+      "updated": "2026-11-27T12:47:00+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SC": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:35+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SL": {
+      "level": 1,
+      "updated": "2026-09-24T12:53:35+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SG": {
+      "level": 0,
+      "updated": "2026-11-27T20:59:53+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SX": {
+      "level": 0,
+      "updated": "2026-11-13T20:24:17+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SK": {
+      "level": 0,
+      "updated": "2026-10-14T13:05:55+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SI": {
+      "level": 0,
+      "updated": "2026-09-24T12:53:35+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SB": {
+      "level": 0,
+      "updated": "2026-10-15T12:34:41+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SO": {
+      "level": 3,
+      "updated": "2026-10-15T12:42:29+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "ZA": {
+      "level": 1,
+      "updated": "2026-11-23T15:04:50+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "KR": {
+      "level": 0,
+      "updated": "2026-11-27T12:45:00+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SS": {
+      "level": 3,
+      "updated": "2026-11-27T15:05:24+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "ES": {
+      "level": 1,
+      "updated": "2026-11-03T16:05:29+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "LK": {
+      "level": 1,
+      "updated": "2026-11-02T14:42:49+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SD": {
+      "level": 3,
+      "updated": "2026-10-13T18:30:27+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SR": {
+      "level": 0,
+      "updated": "2026-11-13T20:25:51+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SE": {
+      "level": 1,
+      "updated": "2026-10-14T19:26:52+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "CH": {
+      "level": 0,
+      "updated": "2026-11-05T15:02:31+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "SY": {
+      "level": 3,
+      "updated": "2026-10-14T19:35:49+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TW": {
+      "level": 0,
+      "updated": "2026-11-06T13:04:55+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TJ": {
+      "level": 1,
+      "updated": "2026-10-14T17:38:09+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TZ": {
+      "level": 1,
+      "updated": "2026-10-30T14:30:01+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TH": {
+      "level": 1,
+      "updated": "2026-10-13T20:30:41+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TL": {
+      "level": 1,
+      "updated": "2026-10-13T20:10:19+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TG": {
+      "level": 1,
+      "updated": "2026-10-13T20:08:37+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TK": {
+      "level": 0,
+      "updated": "2026-10-13T20:07:13+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TO": {
+      "level": 0,
+      "updated": "2026-11-23T20:30:24+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TT": {
+      "level": 1,
+      "updated": "2026-11-26T16:27:32+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TN": {
+      "level": 1,
+      "updated": "2026-11-24T20:52:29+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TR": {
+      "level": 1,
+      "updated": "2026-10-28T12:21:49+00:00",
+      "regional": true,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TM": {
+      "level": 1,
+      "updated": "2026-10-14T17:42:48+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TC": {
+      "level": 1,
+      "updated": "2026-11-13T20:28:28+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "TV": {
+      "level": 0,
+      "updated": "2026-10-13T20:00:37+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "UG": {
+      "level": 2,
+      "updated": "2026-11-27T15:10:35+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "UA": {
+      "level": 3,
+      "updated": "2026-11-19T12:13:06+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "AE": {
+      "level": 1,
+      "updated": "2026-10-14T19:29:54+00:00",
+      "regional": true,
+      "update": "National advisory removed",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "GB": {
+      "level": 1,
+      "updated": "2026-11-24T14:31:14+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "US": {
+      "level": 0,
+      "updated": "2026-11-27T20:35:14+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "UY": {
+      "level": 0,
+      "updated": "2026-10-13T19:28:59+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "UZ": {
+      "level": 0,
+      "updated": "2026-10-14T17:55:55+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "VU": {
+      "level": 0,
+      "updated": "2026-10-13T19:21:04+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "VE": {
+      "level": 3,
+      "updated": "2026-10-13T19:19:40+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "VN": {
+      "level": 0,
+      "updated": "2026-11-18T17:47:40+00:00",
+      "regional": false,
+      "update": "Editorial change",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "VI": {
+      "level": 0,
+      "updated": "2026-11-13T21:13:44+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "YE": {
+      "level": 3,
+      "updated": "2026-10-13T19:16:11+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "ZM": {
+      "level": 0,
+      "updated": "2026-10-13T19:13:11+00:00",
+      "regional": true,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    },
+    "ZW": {
+      "level": 1,
+      "updated": "2026-10-13T19:11:31+00:00",
+      "regional": false,
+      "update": "Regular text update",
+      "url": "https://travel.gc.ca/travelling/advisories"
+    }
+  }
+}
