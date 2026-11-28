@@ -1,0 +1,96 @@
+name: Update security news
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: smart-security-travel-feed
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Collect country headlines
+        shell: bash
+        run: |
+          python - <<'PY'
+          import concurrent.futures as cf
+          import datetime as dt
+          import email.utils
+          import json
+          import re
+          import urllib.parse
+          import urllib.request
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          UTC = dt.timezone.utc
+          now = dt.datetime.now(UTC)
+          html = Path('index.html').read_text(encoding='utf-8')
+          data, _ = json.JSONDecoder().raw_decode(html.split('window.SS_DATA=', 1)[1].lstrip())
+          countries = {c['code']: c['name_en'] for c in data['countries']['countries'] if re.fullmatch('[A-Z]{2}', c['code'])}
+          if len(countries) < 100:
+              raise ValueError('Country list incomplete')
+
+          def collect(pair):
+              code, name = pair
+              query = f'"{name}" ("travel warning" OR "travel advisory" OR protests OR security OR flood OR wildfire OR earthquake OR airport) when:7d'
+              url = 'https://news.google.com/rss/search?' + urllib.parse.urlencode({'q': query, 'hl': 'en-US', 'gl': 'US', 'ceid': 'US:en'})
+              try:
+                  req = urllib.request.Request(url, headers={'User-Agent': 'SMART-SECURITY-News/1.0', 'Accept': 'application/rss+xml, application/xml'})
+                  with urllib.request.urlopen(req, timeout=15) as response:
+                      raw = response.read(2_000_001)
+                  if len(raw) > 2_000_000:
+                      raise ValueError('Feed too large')
+                  root = ET.fromstring(raw)
+                  if root.find('channel') is None:
+                      raise ValueError('Not an RSS feed')
+                  items, seen = [], set()
+                  for item in root.findall('./channel/item'):
+                      title = (item.findtext('title') or '').strip()
+                      source = (item.findtext('source') or '').strip()
+                      link = (item.findtext('link') or '').strip()
+                      try:
+                          date = email.utils.parsedate_to_datetime(item.findtext('pubDate') or '').astimezone(UTC)
+                      except (TypeError, ValueError, OverflowError):
+                          continue
+                      if not (now - dt.timedelta(days=7) <= date <= now + dt.timedelta(minutes=5)):
+                          continue
+                      if not title or not source or urllib.parse.urlparse(link).scheme != 'https':
+                          continue
+                      if title.endswith(' - ' + source):
+                          title = title[:-len(source)-3].strip()
+                      if not title or title.casefold() in seen:
+                          continue
+                      seen.add(title.casefold())
+                      items.append({'title': title[:300], 'source': source[:100], 'url': link, 'published': date.isoformat()})
+                  items.sort(key=lambda item: item['published'], reverse=True)
+                  return code, {'status': 'ok' if items else 'empty', 'items': items[:4]}
+              except Exception as exc:
+                  print(code, type(exc).__name__, str(exc)[:120], flush=True)
+                  return code, {'status': 'error', 'items': []}
+
+          with cf.ThreadPoolExecutor(max_workers=4) as pool:
+              result = dict(pool.map(collect, countries.items()))
+          valid = sum(v['status'] != 'error' for v in result.values())
+          headlines = sum(len(v['items']) for v in result.values())
+          print(f'RSS responses: {valid}/{len(countries)}; headlines: {headlines}', flush=True)
+          if valid < len(countries) * 0.75 or headlines == 0:
+              raise RuntimeError('News source unavailable or incomplete; previous feed preserved')
+          Path('news.json').write_text(json.dumps({'version': 1, 'fetched_at': now.isoformat(), 'source': 'Google News RSS (English)', 'countries': result}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Publish news feed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add news.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Refresh security news feed'
+          git pull --rebase origin main
+          git push origin main
