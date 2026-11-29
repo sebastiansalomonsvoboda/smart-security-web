@@ -1,0 +1,200 @@
+name: SMART SECURITY - translations
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+
+# Existing news.json and advisories.json are read only.
+permissions:
+  contents: read
+concurrency:
+  group: smart-security-translations
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        lang: [fr, it, es, pt, nl, tr, ar, ru, zh-CN, zh-TW, ja, ko, th, id, hi, vi, pl, el]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install local translation model dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check transformers==4.55.4 sentencepiece==0.2.0 opencc-python-reimplemented==0.1.7
+      - name: Translate current headlines and advisory update summaries
+        env:
+          TARGET: ${{ matrix.lang }}
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          TOKENIZERS_PARALLELISM: 'false'
+        run: |
+          python - <<'PY'
+          import datetime as dt
+          import html
+          import json
+          import os
+          import re
+          import time
+          from pathlib import Path
+          from urllib.parse import urlparse
+
+          lang = os.environ['TARGET']
+          now = dt.datetime.now(dt.timezone.utc)
+          out = Path('generated') / f'{lang}.json'
+          out.parent.mkdir(exist_ok=True)
+          previous = Path('translations') / f'{lang}.json'
+          def read(path):
+              return json.loads(Path(path).read_text(encoding='utf-8'))
+          def date(value):
+              try:
+                  return dt.datetime.fromisoformat(str(value).replace('Z', '+00:00')).astimezone(dt.timezone.utc)
+              except (ValueError, TypeError):
+                  return dt.datetime.min.replace(tzinfo=dt.timezone.utc)
+          def recent(value, days=7):
+              return -3600 <= (now-date(value)).total_seconds() <= days*86400
+          def clean_update(value):
+              # Match riskText() in the app; never translate HTML or instructions.
+              return re.sub(r'\s+', ' ', re.sub(r'<[^>]*>', ' ', value)).strip()[:220]
+          news = read('news.json')
+          advice = read('advisories.json')
+          if news.get('version') != 1 or not isinstance(news.get('countries'), dict):
+              raise RuntimeError('Unexpected news.json structure; originals left untouched')
+          if not isinstance(advice.get('countries'), dict):
+              raise RuntimeError('Unexpected advisories.json structure; originals left untouched')
+          if not recent(news.get('fetched_at')) and not recent(advice.get('generated')):
+              raise RuntimeError('Both source feeds are stale; refresh existing workflows first')
+          texts = {'en': [], 'de': []}
+          # Advisory summaries first, then round-robin across countries for headlines.
+          if recent(advice.get('generated')):
+              for code, row in sorted(advice['countries'].items()):
+                  if isinstance(row, dict) and isinstance(row.get('update'), str):
+                      t = clean_update(row['update'])
+                      if t:
+                          texts['en'].append(t)
+          if recent(news.get('fetched_at')):
+              for src in ('en', 'de'):
+                  countries = []
+                  for code, entry in sorted(news['countries'].items()):
+                      if not isinstance(entry, dict):
+                          continue
+                      group = entry.get('languages', {}).get(src) if isinstance(entry.get('languages'), dict) else (entry if src == 'en' else None)
+                      if not isinstance(group, dict) or group.get('status') == 'error':
+                          continue
+                      rows = [r for r in group.get('items', []) if isinstance(r, dict) and isinstance(r.get('title'), str) and 0 < len(r['title']) <= 600 and (not r.get('lang') or r['lang'] == src) and recent(r.get('published')) and str(r.get('url','')).startswith('https://')]
+                      rows.sort(key=lambda r: date(r['published']), reverse=True)
+                      countries.append([r['title'] for r in rows[:4]])
+                  for i in range(4):
+                      texts[src].extend(rows[i] for rows in countries if len(rows)>i)
+          texts = {src: list(dict.fromkeys(values)) for src, values in texts.items()}
+          cached = {}
+          try:
+              data = read(previous)
+              if data.get('version') == 1 and data.get('language') == lang:
+                  cached = data.get('texts', {})
+          except (OSError, ValueError):
+              pass
+          result = {src: {t: cached.get(src, {}).get(t) for t in values if isinstance(cached.get(src, {}).get(t), str) and cached[src][t].strip()} for src, values in texts.items()}
+          missing = {src: [t for t in values if t not in result[src]] for src, values in texts.items()}
+          # EN is the existing source used by the app for the 18 extra languages.
+          # Stop at a time budget, preserve completed translations, retry next run.
+          deadline = time.monotonic() + 24*60
+          if any(missing.values()):
+              import torch
+              from transformers import M2M100ForConditionalGeneration, M2M100Tokenizer
+              from opencc import OpenCC
+              torch.set_num_threads(4)
+              model_id = 'facebook/m2m100_418M'
+              tokenizer = M2M100Tokenizer.from_pretrained(model_id)
+              model = M2M100ForConditionalGeneration.from_pretrained(model_id).eval()
+              target = 'zh' if lang.startswith('zh-') else lang
+              converter = OpenCC('s2t' if lang == 'zh-TW' else 't2s') if lang.startswith('zh-') else None
+              for src in ('en','de'):
+                  tokenizer.src_lang = src
+                  for i in range(0,len(missing[src]),8):
+                      if time.monotonic() > deadline:
+                          break
+                      batch = missing[src][i:i+8]
+                      try:
+                          inputs = tokenizer(batch, return_tensors='pt', padding=True, truncation=False)
+                          with torch.inference_mode():
+                              generated = model.generate(**inputs, forced_bos_token_id=tokenizer.get_lang_id(target), max_new_tokens=192, num_beams=1)
+                          for original, tokens, translated in zip(batch, generated, tokenizer.batch_decode(generated, skip_special_tokens=True)):
+                              translated = translated.strip()
+                              # Do not publish a truncated or empty translation.
+                              if tokens[-1].item() not in (tokenizer.eos_token_id, tokenizer.pad_token_id):
+                                  continue
+                              if not translated:
+                                  continue
+                              if converter:
+                                  translated = converter.convert(translated)
+                              result[src][original] = translated
+                      except Exception as exc:
+                          print(f'Batch failed: {type(exc).__name__}; originals remain available')
+          payload = {'version': 1, 'language': lang, 'machine_translation': True,
+                     'generated': now.isoformat(), 'source_news': news.get('fetched_at'),
+                     'source_advisories': advice.get('generated'), 'texts': result}
+          out.write_text(json.dumps(payload, ensure_ascii=False, separators=(',',':')), encoding='utf-8')
+          print('Coverage:', {src: f'{len(result[src])}/{len(texts[src])}' for src in texts})
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: translations-${{ matrix.lang }}
+          path: generated/${{ matrix.lang }}.json
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: translate
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: translations-*
+          path: generated
+          merge-multiple: true
+      - name: Validate and publish only new translation files
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import shutil
+          from pathlib import Path
+          allowed = set('fr it es pt nl tr ar ru zh-CN zh-TW ja ko th id hi vi pl el'.split())
+          files = sorted(Path('generated').glob('*.json'))
+          if not files:
+              raise RuntimeError('No completed translation artifacts')
+          dest = Path('translations')
+          dest.mkdir(exist_ok=True)
+          for f in files:
+              d = json.loads(f.read_text(encoding='utf-8'))
+              if f.stem not in allowed or d.get('language') != f.stem or d.get('version') != 1 or d.get('machine_translation') is not True:
+                  raise RuntimeError(f'Invalid translation artifact: {f.name}')
+              shutil.copyfile(f, dest / f.name)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add translations/*.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Refresh SMART SECURITY machine translations'
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((attempt * 3))
+          done
+          exit 1
