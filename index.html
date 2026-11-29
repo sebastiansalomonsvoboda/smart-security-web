@@ -710,7 +710,63 @@
 #screen.ss-travel-screen .risk-refresh-status:empty{display:none}
 @keyframes ss-risk-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#screen.ss-travel-screen .risk-refresh[aria-busy=true] span{animation:none}}
-</style></head><body>
+</style>
+<style id="ss-navigation-v31">
+/* Navigation-only redesign. Original buttons, icons, translations and event handlers retained. */
+.shell > .bottom-nav {
+  position:relative; isolation:isolate; flex:0 0 auto; display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:auto;
+  gap:0; min-height:0; padding:0 0 calc(5px + env(safe-area-inset-bottom,0px));
+  background:var(--paper); border:0; box-shadow:none; overflow:visible;
+  --ss-notch:none;
+}
+.shell > .bottom-nav::before,.shell > .bottom-nav::after {
+  content:""; position:absolute; pointer-events:none; z-index:-1; left:0; right:0;
+}
+.shell > .bottom-nav::before {top:45px;bottom:0;background:#102338;}
+.shell > .bottom-nav::after {top:0;height:46px;background:var(--ss-notch) center top/100% 46px no-repeat;}
+.shell > .bottom-nav:not(:has(.nav-tab.selected))::after {background:#102338;border-radius:16px 16px 0 0;}
+.shell > .bottom-nav > .nav-tab,.shell > .bottom-nav > .nav-tab.selected {
+  display:flex; flex-direction:column; justify-content:flex-start; align-items:center;
+  width:100%; min-width:0; min-height:72px; height:auto; padding:4px 1px 3px;
+  gap:4px; border:0; border-radius:12px; background:none; box-shadow:none;
+  color:#e5c98a; -webkit-backdrop-filter:none; backdrop-filter:none; filter:none;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+.shell > .bottom-nav > .nav-tab .ss-nav-icon {
+  position:relative; display:grid; place-items:center; flex:0 0 auto;
+  width:clamp(35px,10vw,43px);height:40px; border-radius:50%; color:inherit;
+  background:transparent; box-shadow:none; filter:none;
+  transform:translateY(4px); transition:transform .22s ease,background .22s ease,color .22s ease;
+}
+.shell > .bottom-nav > .nav-tab .ss-nav-icon svg {width:25px;height:25px;filter:none;}
+.shell > .bottom-nav > .nav-tab .ss-nav-icon::after {display:none;}
+.shell > .bottom-nav > .nav-tab.selected .ss-nav-icon {
+  background:linear-gradient(145deg,#f0d79d,#d1ae67);color:#102338;
+  width:clamp(35px,10vw,43px);height:40px;transform:translateY(-1px);
+  box-shadow:0 2px 5px #10233833,inset 0 1px 0 #fff9;
+}
+.shell > .bottom-nav > .nav-tab small,.shell > .bottom-nav > .nav-tab[data-tab="topics"] small {
+  display:block; width:100%;min-width:0; font-size:10px;line-height:1.12;
+  font-weight:650;white-space:normal;overflow-wrap:normal;word-break:normal;
+  text-align:center;color:#e6edf4; margin:0; padding:0;
+}
+.shell > .bottom-nav > .nav-tab.selected small {color:#f2d59a;font-weight:780;}
+.shell > .bottom-nav > .nav-tab:active .ss-nav-icon {opacity:.8;}
+.shell > .bottom-nav > .nav-tab:focus-visible {outline:2px solid #f0d79d;outline-offset:-3px;}
+@media(min-width:400px){.shell > .bottom-nav > .nav-tab small,.shell > .bottom-nav > .nav-tab[data-tab="topics"] small{font-size:11px;}}
+@media(max-width:340px){.shell > .bottom-nav > .nav-tab small,.shell > .bottom-nav > .nav-tab[data-tab="topics"] small{font-size:9px;}}
+@media(prefers-reduced-motion:reduce){.shell > .bottom-nav > .nav-tab .ss-nav-icon{transition:none;}}
+/* Fallback for browsers without :has(): normal dark background, all tabs still accessible. */
+@supports not selector(:has(*)){.shell > .bottom-nav::after{background:#102338;border-radius:16px 16px 0 0;}}
+.shell > .bottom-nav:has(> .nav-tab[data-tab="home"].selected){--ss-notch:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%2046%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23102338%22%20d%3D%22M0%2012%20Q0%204%201%204%20H1%20C22%204%205%2044%2050%2044%20C95%2044%2078%204%2099%204%20H587%20Q600%204%20600%2012%20V46%20H0%20Z%22%2F%3E%3Cpath%20d%3D%22M0%2012%20Q0%204%201%204%20H1%20C22%204%205%2044%2050%2044%20C95%2044%2078%204%2099%204%20H587%20Q600%204%20600%2012%22%20fill%3D%22none%22%20stroke%3D%22%23d3b572%22%20stroke-opacity%3D%22.42%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fsvg%3E");}
+.shell > .bottom-nav:has(> .nav-tab[data-tab="travel"].selected){--ss-notch:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%2046%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23102338%22%20d%3D%22M0%2012%20Q0%204%2013%204%20H101%20C122%204%20105%2044%20150%2044%20C195%2044%20178%204%20199%204%20H587%20Q600%204%20600%2012%20V46%20H0%20Z%22%2F%3E%3Cpath%20d%3D%22M0%2012%20Q0%204%2013%204%20H101%20C122%204%20105%2044%20150%2044%20C195%2044%20178%204%20199%204%20H587%20Q600%204%20600%2012%22%20fill%3D%22none%22%20stroke%3D%22%23d3b572%22%20stroke-opacity%3D%22.42%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fsvg%3E");}
+.shell > .bottom-nav:has(> .nav-tab[data-tab="topics"].selected){--ss-notch:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%2046%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23102338%22%20d%3D%22M0%2012%20Q0%204%2013%204%20H201%20C222%204%20205%2044%20250%2044%20C295%2044%20278%204%20299%204%20H587%20Q600%204%20600%2012%20V46%20H0%20Z%22%2F%3E%3Cpath%20d%3D%22M0%2012%20Q0%204%2013%204%20H201%20C222%204%20205%2044%20250%2044%20C295%2044%20278%204%20299%204%20H587%20Q600%204%20600%2012%22%20fill%3D%22none%22%20stroke%3D%22%23d3b572%22%20stroke-opacity%3D%22.42%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fsvg%3E");}
+.shell > .bottom-nav:has(> .nav-tab[data-tab="check"].selected){--ss-notch:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%2046%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23102338%22%20d%3D%22M0%2012%20Q0%204%2013%204%20H301%20C322%204%20305%2044%20350%2044%20C395%2044%20378%204%20399%204%20H587%20Q600%204%20600%2012%20V46%20H0%20Z%22%2F%3E%3Cpath%20d%3D%22M0%2012%20Q0%204%2013%204%20H301%20C322%204%20305%2044%20350%2044%20C395%2044%20378%204%20399%204%20H587%20Q600%204%20600%2012%22%20fill%3D%22none%22%20stroke%3D%22%23d3b572%22%20stroke-opacity%3D%22.42%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fsvg%3E");}
+.shell > .bottom-nav:has(> .nav-tab[data-tab="emergency"].selected){--ss-notch:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%2046%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23102338%22%20d%3D%22M0%2012%20Q0%204%2013%204%20H401%20C422%204%20405%2044%20450%2044%20C495%2044%20478%204%20499%204%20H587%20Q600%204%20600%2012%20V46%20H0%20Z%22%2F%3E%3Cpath%20d%3D%22M0%2012%20Q0%204%2013%204%20H401%20C422%204%20405%2044%20450%2044%20C495%2044%20478%204%20499%204%20H587%20Q600%204%20600%2012%22%20fill%3D%22none%22%20stroke%3D%22%23d3b572%22%20stroke-opacity%3D%22.42%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fsvg%3E");}
+.shell > .bottom-nav:has(> .nav-tab[data-tab="bot"].selected){--ss-notch:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%2046%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23102338%22%20d%3D%22M0%2012%20Q0%204%2013%204%20H501%20C522%204%20505%2044%20550%2044%20C595%2044%20578%204%20599%204%20H599%20Q600%204%20600%2012%20V46%20H0%20Z%22%2F%3E%3Cpath%20d%3D%22M0%2012%20Q0%204%2013%204%20H501%20C522%204%20505%2044%20550%2044%20C595%2044%20578%204%20599%204%20H599%20Q600%204%20600%2012%22%20fill%3D%22none%22%20stroke%3D%22%23d3b572%22%20stroke-opacity%3D%22.42%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fsvg%3E");}
+</style>
+</head><body>
 <div class="shell">
 <header class="topbar"><div class="brand"><div class="brandmark">✦</div><div><div class="brand-title">SMART <span>SECURITY</span></div><div class="brand-sub">Simple Steps. Safer Life.</div></div></div><button id="langToggle" class="lang" aria-label="Sprache wechseln">EN</button></header>
 <div class="scrollpane" id="screen" tabindex="-1"></div>
