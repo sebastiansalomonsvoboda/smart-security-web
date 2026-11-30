@@ -1,0 +1,1477 @@
+{
+  "version": 1,
+  "sources": {
+    "CA": {
+      "generated": "2026-11-27T21:00:18+00:00",
+      "countries": {
+        "AL": {
+          "level": 0,
+          "updated": "2026-10-15T19:47:04+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "DZ": {
+          "level": 1,
+          "updated": "2026-11-17T12:14:18+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "AO": {
+          "level": 1,
+          "updated": "2026-10-14T11:03:42+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "AR": {
+          "level": 0,
+          "updated": "2026-11-10T12:48:39+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "AM": {
+          "level": 0,
+          "updated": "2026-10-14T11:28:09+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "AU": {
+          "level": 0,
+          "updated": "2026-11-27T12:43:57+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "AT": {
+          "level": 0,
+          "updated": "2026-11-04T16:16:55+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "AZ": {
+          "level": 1,
+          "updated": "2026-11-19T19:49:53+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BS": {
+          "level": 1,
+          "updated": "2026-11-13T20:22:04+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BH": {
+          "level": 2,
+          "updated": "2026-10-30T13:35:55+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BD": {
+          "level": 1,
+          "updated": "2026-10-26T18:56:11+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BB": {
+          "level": 0,
+          "updated": "2026-11-13T21:25:59+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BE": {
+          "level": 1,
+          "updated": "2026-10-26T12:48:50+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BZ": {
+          "level": 1,
+          "updated": "2026-11-04T12:58:02+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BJ": {
+          "level": 1,
+          "updated": "2026-11-02T12:27:42+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BO": {
+          "level": 1,
+          "updated": "2026-10-14T12:28:20+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BA": {
+          "level": 1,
+          "updated": "2026-10-26T12:57:39+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BW": {
+          "level": 1,
+          "updated": "2026-10-14T12:32:51+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BR": {
+          "level": 1,
+          "updated": "2026-10-26T16:12:22+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BN": {
+          "level": 0,
+          "updated": "2026-10-14T12:37:13+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BG": {
+          "level": 0,
+          "updated": "2026-11-02T15:10:13+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BF": {
+          "level": 3,
+          "updated": "2026-11-26T19:44:16+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "BI": {
+          "level": 2,
+          "updated": "2026-09-24T12:53:33+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "CV": {
+          "level": 1,
+          "updated": "2026-09-24T12:53:33+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "KH": {
+          "level": 1,
+          "updated": "2026-10-14T12:53:09+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "CM": {
+          "level": 1,
+          "updated": "2026-10-14T13:05:54+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "CL": {
+          "level": 1,
+          "updated": "2026-11-13T15:55:47+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "CN": {
+          "level": 1,
+          "updated": "2026-11-24T12:20:33+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "CO": {
+          "level": 1,
+          "updated": "2026-11-02T15:32:45+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "CR": {
+          "level": 1,
+          "updated": "2026-11-16T18:59:53+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "CI": {
+          "level": 1,
+          "updated": "2026-11-02T15:34:23+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "HR": {
+          "level": 0,
+          "updated": "2026-10-05T12:06:14+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "CU": {
+          "level": 2,
+          "updated": "2026-11-12T17:46:25+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "CY": {
+          "level": 0,
+          "updated": "2026-09-29T18:20:58+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "CZ": {
+          "level": 0,
+          "updated": "2026-11-25T16:39:02+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "CD": {
+          "level": 3,
+          "updated": "2026-11-27T15:03:34+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "DK": {
+          "level": 1,
+          "updated": "2026-10-13T09:06:55+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "DJ": {
+          "level": 1,
+          "updated": "2026-10-14T13:54:15+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "DO": {
+          "level": 1,
+          "updated": "2026-11-19T16:11:51+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "EC": {
+          "level": 1,
+          "updated": "2026-11-09T19:58:34+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "EG": {
+          "level": 1,
+          "updated": "2026-11-12T12:29:26+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "SV": {
+          "level": 1,
+          "updated": "2026-11-09T15:38:29+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "EE": {
+          "level": 0,
+          "updated": "2026-11-27T15:08:41+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "ET": {
+          "level": 2,
+          "updated": "2026-10-29T19:40:16+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "FJ": {
+          "level": 0,
+          "updated": "2026-11-23T20:04:50+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "FI": {
+          "level": 0,
+          "updated": "2026-09-24T12:53:33+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "FR": {
+          "level": 1,
+          "updated": "2026-11-25T17:03:46+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "GA": {
+          "level": 1,
+          "updated": "2026-10-15T08:29:53+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "GM": {
+          "level": 1,
+          "updated": "2026-11-25T18:47:09+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "GE": {
+          "level": 0,
+          "updated": "2026-09-24T15:19:55+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "DE": {
+          "level": 1,
+          "updated": "2026-11-20T12:22:14+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "GH": {
+          "level": 1,
+          "updated": "2026-11-02T15:33:47+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "GR": {
+          "level": 0,
+          "updated": "2026-10-09T13:57:10+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "GT": {
+          "level": 1,
+          "updated": "2026-11-15T18:20:52+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "GN": {
+          "level": 1,
+          "updated": "2026-10-13T17:49:45+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "HT": {
+          "level": 3,
+          "updated": "2026-10-30T11:58:38+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "HN": {
+          "level": 1,
+          "updated": "2026-10-23T15:13:39+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "HK": {
+          "level": 1,
+          "updated": "2026-10-14T18:57:07+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "HU": {
+          "level": 0,
+          "updated": "2026-11-10T12:37:48+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "IS": {
+          "level": 0,
+          "updated": "2026-09-24T12:53:34+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "IN": {
+          "level": 1,
+          "updated": "2026-11-19T14:25:14+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "ID": {
+          "level": 1,
+          "updated": "2026-11-04T21:24:03+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "IR": {
+          "level": 3,
+          "updated": "2026-10-13T18:25:08+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "IQ": {
+          "level": 3,
+          "updated": "2026-10-06T13:31:28+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "IE": {
+          "level": 0,
+          "updated": "2026-11-17T11:57:35+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "IL": {
+          "level": 2,
+          "updated": "2026-11-19T12:09:07+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "IT": {
+          "level": 1,
+          "updated": "2026-10-27T12:30:11+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "JM": {
+          "level": 1,
+          "updated": "2026-11-13T20:31:12+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "JP": {
+          "level": 0,
+          "updated": "2026-10-26T14:39:17+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "JO": {
+          "level": 1,
+          "updated": "2026-10-28T18:48:49+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "KZ": {
+          "level": 0,
+          "updated": "2026-11-20T14:56:08+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "KE": {
+          "level": 1,
+          "updated": "2026-11-27T15:14:21+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "XK": {
+          "level": 0,
+          "updated": "2026-09-24T12:53:34+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "KW": {
+          "level": 2,
+          "updated": "2026-10-26T11:56:56+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "KG": {
+          "level": 1,
+          "updated": "2026-11-20T14:50:17+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "LV": {
+          "level": 0,
+          "updated": "2026-10-14T13:05:55+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "LB": {
+          "level": 3,
+          "updated": "2026-11-19T14:24:42+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "LY": {
+          "level": 3,
+          "updated": "2026-10-06T13:33:28+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "LT": {
+          "level": 0,
+          "updated": "2026-11-11T14:26:32+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "LU": {
+          "level": 0,
+          "updated": "2026-10-09T14:08:48+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "MG": {
+          "level": 1,
+          "updated": "2026-10-13T14:58:42+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "MW": {
+          "level": 1,
+          "updated": "2026-11-23T16:27:29+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "MY": {
+          "level": 0,
+          "updated": "2026-10-09T14:10:36+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "MV": {
+          "level": 1,
+          "updated": "2026-10-09T10:58:59+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "MT": {
+          "level": 0,
+          "updated": "2026-11-18T13:28:58+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "MR": {
+          "level": 2,
+          "updated": "2026-10-20T16:46:46+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "MU": {
+          "level": 0,
+          "updated": "2026-11-03T15:12:54+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "MX": {
+          "level": 1,
+          "updated": "2026-11-18T21:05:16+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "MD": {
+          "level": 1,
+          "updated": "2026-10-14T13:05:55+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "MN": {
+          "level": 0,
+          "updated": "2026-10-09T12:52:27+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "ME": {
+          "level": 0,
+          "updated": "2026-10-09T12:05:15+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "MA": {
+          "level": 1,
+          "updated": "2026-10-09T14:16:02+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "MZ": {
+          "level": 1,
+          "updated": "2026-10-15T09:06:54+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "NA": {
+          "level": 1,
+          "updated": "2026-10-15T09:12:36+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "NP": {
+          "level": 1,
+          "updated": "2026-11-03T16:56:03+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "NL": {
+          "level": 1,
+          "updated": "2026-11-23T15:44:43+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "NZ": {
+          "level": 0,
+          "updated": "2026-11-12T12:04:13+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "NI": {
+          "level": 1,
+          "updated": "2026-11-23T14:44:04+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "NG": {
+          "level": 2,
+          "updated": "2026-11-18T19:36:35+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "MK": {
+          "level": 0,
+          "updated": "2026-10-14T13:05:55+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "NO": {
+          "level": 0,
+          "updated": "2026-10-19T11:07:13+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "OM": {
+          "level": 2,
+          "updated": "2026-09-24T12:53:35+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "PK": {
+          "level": 1,
+          "updated": "2026-10-19T15:30:52+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "PA": {
+          "level": 0,
+          "updated": "2026-11-06T13:03:51+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "PG": {
+          "level": 2,
+          "updated": "2026-10-15T10:32:37+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "PY": {
+          "level": 1,
+          "updated": "2026-11-24T13:14:24+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "PE": {
+          "level": 1,
+          "updated": "2026-11-18T15:27:12+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "PH": {
+          "level": 1,
+          "updated": "2026-10-29T12:29:18+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "PL": {
+          "level": 0,
+          "updated": "2026-10-14T13:05:55+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "PT": {
+          "level": 0,
+          "updated": "2026-11-13T15:42:31+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "QA": {
+          "level": 1,
+          "updated": "2026-10-14T19:17:17+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "CG": {
+          "level": 1,
+          "updated": "2026-09-24T12:53:33+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "RO": {
+          "level": 0,
+          "updated": "2026-10-26T12:14:38+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "RU": {
+          "level": 3,
+          "updated": "2026-11-19T15:40:45+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "RW": {
+          "level": 0,
+          "updated": "2026-11-27T15:38:58+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "SA": {
+          "level": 2,
+          "updated": "2026-11-23T21:02:05+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "SN": {
+          "level": 1,
+          "updated": "2026-10-15T12:16:43+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "RS": {
+          "level": 0,
+          "updated": "2026-11-27T12:47:00+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "SC": {
+          "level": 0,
+          "updated": "2026-09-24T12:53:35+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "SL": {
+          "level": 1,
+          "updated": "2026-09-24T12:53:35+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "SG": {
+          "level": 0,
+          "updated": "2026-11-27T20:59:53+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "SK": {
+          "level": 0,
+          "updated": "2026-10-14T13:05:55+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "SI": {
+          "level": 0,
+          "updated": "2026-09-24T12:53:35+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "ZA": {
+          "level": 1,
+          "updated": "2026-11-23T15:04:50+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "KR": {
+          "level": 0,
+          "updated": "2026-11-27T12:45:00+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "ES": {
+          "level": 1,
+          "updated": "2026-11-03T16:05:29+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "LK": {
+          "level": 1,
+          "updated": "2026-11-02T14:42:49+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "SE": {
+          "level": 1,
+          "updated": "2026-10-14T19:26:52+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "CH": {
+          "level": 0,
+          "updated": "2026-11-05T15:02:31+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "TW": {
+          "level": 0,
+          "updated": "2026-11-06T13:04:55+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "TJ": {
+          "level": 1,
+          "updated": "2026-10-14T17:38:09+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "TZ": {
+          "level": 1,
+          "updated": "2026-10-30T14:30:01+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "TH": {
+          "level": 1,
+          "updated": "2026-10-13T20:30:41+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "TG": {
+          "level": 1,
+          "updated": "2026-10-13T20:08:37+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "TT": {
+          "level": 1,
+          "updated": "2026-11-26T16:27:32+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "TN": {
+          "level": 1,
+          "updated": "2026-11-24T20:52:29+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "TR": {
+          "level": 1,
+          "updated": "2026-10-28T12:21:49+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "TM": {
+          "level": 1,
+          "updated": "2026-10-14T17:42:48+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "UG": {
+          "level": 2,
+          "updated": "2026-11-27T15:10:35+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "UA": {
+          "level": 3,
+          "updated": "2026-11-19T12:13:06+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "AE": {
+          "level": 1,
+          "updated": "2026-10-14T19:29:54+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "GB": {
+          "level": 1,
+          "updated": "2026-11-24T14:31:14+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "US": {
+          "level": 0,
+          "updated": "2026-11-27T20:35:14+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "UY": {
+          "level": 0,
+          "updated": "2026-10-13T19:28:59+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "UZ": {
+          "level": 0,
+          "updated": "2026-10-14T17:55:55+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "VE": {
+          "level": 3,
+          "updated": "2026-10-13T19:19:40+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "VN": {
+          "level": 0,
+          "updated": "2026-11-18T17:47:40+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "ZM": {
+          "level": 0,
+          "updated": "2026-10-13T19:13:11+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        },
+        "ZW": {
+          "level": 1,
+          "updated": "2026-10-13T19:11:31+00:00",
+          "url": "https://travel.gc.ca/travelling/advisories"
+        }
+      },
+      "checked_at": "2026-11-30T03:54:34.072599+00:00"
+    },
+    "AU": {
+      "generated": null,
+      "countries": {
+        "AL": {
+          "level": 1,
+          "updated": "2026-10-16",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/albania"
+        },
+        "DZ": {
+          "level": 1,
+          "updated": "2026-06-04",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/algeria"
+        },
+        "AO": {
+          "level": 1,
+          "updated": "2026-06-02",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/angola"
+        },
+        "AR": {
+          "level": 0,
+          "updated": "2026-11-11",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/argentina"
+        },
+        "AM": {
+          "level": 1,
+          "updated": "2026-06-17",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/armenia"
+        },
+        "AT": {
+          "level": 0,
+          "updated": "2026-09-02",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/austria"
+        },
+        "AZ": {
+          "level": 1,
+          "updated": "2026-11-17",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/azerbaijan"
+        },
+        "BH": {
+          "level": 2,
+          "updated": "2026-10-23",
+          "url": "https://www.smartraveller.gov.au/destinations/middle-east/bahrain"
+        },
+        "BD": {
+          "level": 1,
+          "updated": "2026-09-17",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/bangladesh"
+        },
+        "BE": {
+          "level": 0,
+          "updated": "2026-07-16",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/belgium"
+        },
+        "BZ": {
+          "level": 1,
+          "updated": "2026-11-06",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/belize"
+        },
+        "BJ": {
+          "level": 1,
+          "updated": "2026-08-06",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/benin"
+        },
+        "BO": {
+          "level": 1,
+          "updated": "2026-09-18",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/bolivia"
+        },
+        "BA": {
+          "level": 1,
+          "updated": "2026-07-31",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/bosnia-and-herzegovina"
+        },
+        "BW": {
+          "level": 0,
+          "updated": "2026-10-09",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/botswana"
+        },
+        "BR": {
+          "level": 1,
+          "updated": "2026-10-27",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/brazil"
+        },
+        "BN": {
+          "level": 0,
+          "updated": "2026-09-14",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/brunei-darussalam"
+        },
+        "BG": {
+          "level": 0,
+          "updated": "2026-10-07",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/bulgaria"
+        },
+        "BF": {
+          "level": 3,
+          "updated": "2026-10-28",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/burkina-faso"
+        },
+        "BI": {
+          "level": 2,
+          "updated": "2026-05-28",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/burundi"
+        },
+        "KH": {
+          "level": 1,
+          "updated": "2026-09-22",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/cambodia"
+        },
+        "CM": {
+          "level": 1,
+          "updated": "2026-11-09",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/cameroon"
+        },
+        "CA": {
+          "level": 0,
+          "updated": "2026-10-26",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/canada"
+        },
+        "CL": {
+          "level": 1,
+          "updated": "2026-11-14",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/chile"
+        },
+        "CN": {
+          "level": 1,
+          "updated": "2026-11-20",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/china"
+        },
+        "CO": {
+          "level": 1,
+          "updated": "2026-10-06",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/colombia"
+        },
+        "CR": {
+          "level": 1,
+          "updated": "2026-11-25",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/costa-rica"
+        },
+        "HR": {
+          "level": 0,
+          "updated": "2026-10-16",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/croatia"
+        },
+        "CU": {
+          "level": 2,
+          "updated": "2026-06-05",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/cuba"
+        },
+        "CY": {
+          "level": 1,
+          "updated": "2026-07-23",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/cyprus"
+        },
+        "CZ": {
+          "level": 0,
+          "updated": "2026-11-23",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/czech-republic"
+        },
+        "CD": {
+          "level": 3,
+          "updated": "2026-07-06",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/democratic-republic-congo"
+        },
+        "DK": {
+          "level": 0,
+          "updated": "2026-06-30",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/denmark"
+        },
+        "DJ": {
+          "level": 1,
+          "updated": "2026-08-17",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/djibouti"
+        },
+        "DO": {
+          "level": 1,
+          "updated": "2026-07-14",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/dominican-republic"
+        },
+        "EC": {
+          "level": 1,
+          "updated": "2026-11-14",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/ecuador"
+        },
+        "EG": {
+          "level": 1,
+          "updated": "2026-09-14",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/egypt"
+        },
+        "SV": {
+          "level": 1,
+          "updated": "2026-11-18",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/el-salvador"
+        },
+        "EE": {
+          "level": 0,
+          "updated": "2026-11-27",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/estonia"
+        },
+        "ET": {
+          "level": 2,
+          "updated": "2026-10-26",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/ethiopia"
+        },
+        "FJ": {
+          "level": 0,
+          "updated": "2026-11-25",
+          "url": "https://www.smartraveller.gov.au/destinations/pacific/fiji"
+        },
+        "FI": {
+          "level": 0,
+          "updated": "2026-08-03",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/finland"
+        },
+        "FR": {
+          "level": 1,
+          "updated": "2026-11-06",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/france"
+        },
+        "GA": {
+          "level": 1,
+          "updated": "2026-11-05",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/gabon"
+        },
+        "GE": {
+          "level": 0,
+          "updated": "2026-08-05",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/georgia"
+        },
+        "DE": {
+          "level": 0,
+          "updated": "2026-10-30",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/germany"
+        },
+        "GH": {
+          "level": 1,
+          "updated": "2026-11-12",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/ghana"
+        },
+        "GR": {
+          "level": 0,
+          "updated": "2026-09-30",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/greece"
+        },
+        "GT": {
+          "level": 1,
+          "updated": "2026-11-24",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/guatemala"
+        },
+        "GN": {
+          "level": 1,
+          "updated": "2026-06-15",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/guinea"
+        },
+        "HT": {
+          "level": 3,
+          "updated": "2026-07-06",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/haiti"
+        },
+        "HN": {
+          "level": 1,
+          "updated": "2026-09-01",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/honduras"
+        },
+        "HK": {
+          "level": 1,
+          "updated": "2026-08-13",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/hong-kong"
+        },
+        "HU": {
+          "level": 0,
+          "updated": "2026-09-30",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/hungary"
+        },
+        "IS": {
+          "level": 0,
+          "updated": "2026-10-29",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/iceland"
+        },
+        "IN": {
+          "level": 1,
+          "updated": "2026-10-29",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/india"
+        },
+        "ID": {
+          "level": 1,
+          "updated": "2026-11-30",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/indonesia"
+        },
+        "IR": {
+          "level": 3,
+          "updated": "2026-10-29",
+          "url": "https://www.smartraveller.gov.au/destinations/middle-east/iran"
+        },
+        "IQ": {
+          "level": 3,
+          "updated": "2026-09-02",
+          "url": "https://www.smartraveller.gov.au/destinations/middle-east/iraq"
+        },
+        "IE": {
+          "level": 0,
+          "updated": "2026-07-16",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/ireland"
+        },
+        "IL": {
+          "level": 2,
+          "updated": "2026-10-15",
+          "url": "https://www.smartraveller.gov.au/destinations/middle-east/israel"
+        },
+        "IT": {
+          "level": 0,
+          "updated": "2026-10-29",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/italy"
+        },
+        "JM": {
+          "level": 1,
+          "updated": "2026-11-18",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/jamaica"
+        },
+        "JP": {
+          "level": 0,
+          "updated": "2026-09-15",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/japan"
+        },
+        "JO": {
+          "level": 1,
+          "updated": "2026-11-20",
+          "url": "https://www.smartraveller.gov.au/destinations/middle-east/jordan"
+        },
+        "KZ": {
+          "level": 0,
+          "updated": "2026-09-11",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/kazakhstan"
+        },
+        "KE": {
+          "level": 1,
+          "updated": "2026-11-05",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/kenya"
+        },
+        "XK": {
+          "level": 1,
+          "updated": "2026-09-26",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/kosovo"
+        },
+        "KW": {
+          "level": 2,
+          "updated": "2026-10-30",
+          "url": "https://www.smartraveller.gov.au/destinations/middle-east/kuwait"
+        },
+        "KG": {
+          "level": 1,
+          "updated": "2026-09-03",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/kyrgyz-republic"
+        },
+        "LV": {
+          "level": 0,
+          "updated": "2026-06-30",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/latvia"
+        },
+        "LB": {
+          "level": 3,
+          "updated": "2026-09-24",
+          "url": "https://www.smartraveller.gov.au/destinations/middle-east/lebanon"
+        },
+        "LY": {
+          "level": 3,
+          "updated": "2026-08-13",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/libya"
+        },
+        "LT": {
+          "level": 0,
+          "updated": "2026-06-30",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/lithuania"
+        },
+        "MG": {
+          "level": 1,
+          "updated": "2026-11-26",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/madagascar"
+        },
+        "MW": {
+          "level": 1,
+          "updated": "2026-07-10",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/malawi"
+        },
+        "MY": {
+          "level": 0,
+          "updated": "2026-10-02",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/malaysia"
+        },
+        "MV": {
+          "level": 1,
+          "updated": "2026-06-11",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/maldives"
+        },
+        "MT": {
+          "level": 0,
+          "updated": "2026-10-07",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/malta"
+        },
+        "MR": {
+          "level": 2,
+          "updated": "2026-05-14",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/mauritania"
+        },
+        "MU": {
+          "level": 0,
+          "updated": "2026-11-09",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/mauritius"
+        },
+        "MX": {
+          "level": 1,
+          "updated": "2026-11-24",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/mexico"
+        },
+        "MD": {
+          "level": 1,
+          "updated": "2026-07-31",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/moldova"
+        },
+        "MN": {
+          "level": 0,
+          "updated": "2026-10-12",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/mongolia"
+        },
+        "ME": {
+          "level": 0,
+          "updated": "2026-07-31",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/montenegro"
+        },
+        "MA": {
+          "level": 1,
+          "updated": "2026-10-15",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/morocco"
+        },
+        "MZ": {
+          "level": 1,
+          "updated": "2026-09-24",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/mozambique"
+        },
+        "NA": {
+          "level": 0,
+          "updated": "2026-03-11",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/namibia"
+        },
+        "NP": {
+          "level": 1,
+          "updated": "2026-11-12",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/nepal"
+        },
+        "NL": {
+          "level": 0,
+          "updated": "2026-09-29",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/netherlands"
+        },
+        "NZ": {
+          "level": 0,
+          "updated": "2026-09-09",
+          "url": "https://www.smartraveller.gov.au/destinations/pacific/new-zealand"
+        },
+        "NI": {
+          "level": 1,
+          "updated": "2026-07-30",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/nicaragua"
+        },
+        "NG": {
+          "level": 2,
+          "updated": "2026-10-23",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/nigeria"
+        },
+        "MK": {
+          "level": 0,
+          "updated": "2026-09-02",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/north-macedonia"
+        },
+        "NO": {
+          "level": 0,
+          "updated": "2026-07-16",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/norway"
+        },
+        "OM": {
+          "level": 1,
+          "updated": "2026-11-20",
+          "url": "https://www.smartraveller.gov.au/destinations/middle-east/oman"
+        },
+        "PK": {
+          "level": 2,
+          "updated": "2026-11-06",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/pakistan"
+        },
+        "PA": {
+          "level": 1,
+          "updated": "2026-09-17",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/panama"
+        },
+        "PG": {
+          "level": 1,
+          "updated": "2026-11-19",
+          "url": "https://www.smartraveller.gov.au/destinations/pacific/papua-new-guinea"
+        },
+        "PY": {
+          "level": 1,
+          "updated": "2026-10-20",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/paraguay"
+        },
+        "PE": {
+          "level": 1,
+          "updated": "2026-10-02",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/peru"
+        },
+        "PH": {
+          "level": 1,
+          "updated": "2026-11-19",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/philippines"
+        },
+        "PL": {
+          "level": 0,
+          "updated": "2026-10-18",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/poland"
+        },
+        "PT": {
+          "level": 0,
+          "updated": "2026-10-16",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/portugal"
+        },
+        "QA": {
+          "level": 1,
+          "updated": "2026-11-26",
+          "url": "https://www.smartraveller.gov.au/destinations/middle-east/qatar"
+        },
+        "RO": {
+          "level": 0,
+          "updated": "2026-08-31",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/romania"
+        },
+        "RU": {
+          "level": 3,
+          "updated": "2026-10-30",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/russia"
+        },
+        "RW": {
+          "level": 0,
+          "updated": "2026-10-02",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/rwanda"
+        },
+        "SA": {
+          "level": 3,
+          "updated": "2026-11-26",
+          "url": "https://www.smartraveller.gov.au/destinations/middle-east/saudi-arabia"
+        },
+        "SN": {
+          "level": 1,
+          "updated": "2026-05-06",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/senegal"
+        },
+        "RS": {
+          "level": 0,
+          "updated": "2026-10-27",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/serbia"
+        },
+        "SC": {
+          "level": 0,
+          "updated": "2026-10-28",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/seychelles"
+        },
+        "SL": {
+          "level": 1,
+          "updated": "2026-10-14",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/sierra-leone"
+        },
+        "SG": {
+          "level": 0,
+          "updated": "2026-11-19",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/singapore"
+        },
+        "SK": {
+          "level": 0,
+          "updated": "2026-06-30",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/slovakia"
+        },
+        "SI": {
+          "level": 0,
+          "updated": "2026-06-30",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/slovenia"
+        },
+        "ZA": {
+          "level": 1,
+          "updated": "2026-09-08",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/south-africa"
+        },
+        "KR": {
+          "level": 0,
+          "updated": "2026-10-20",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/south-korea-republic-korea"
+        },
+        "ES": {
+          "level": 0,
+          "updated": "2026-11-06",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/spain"
+        },
+        "LK": {
+          "level": 1,
+          "updated": "2026-11-26",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/sri-lanka"
+        },
+        "SE": {
+          "level": 0,
+          "updated": "2026-10-07",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/sweden"
+        },
+        "CH": {
+          "level": 0,
+          "updated": "2026-09-07",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/switzerland"
+        },
+        "TW": {
+          "level": 0,
+          "updated": "2026-10-27",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/taiwan"
+        },
+        "TJ": {
+          "level": 1,
+          "updated": "2026-07-30",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/tajikistan"
+        },
+        "TZ": {
+          "level": 1,
+          "updated": "2026-11-25",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/tanzania"
+        },
+        "TH": {
+          "level": 1,
+          "updated": "2026-10-26",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/thailand"
+        },
+        "BS": {
+          "level": 1,
+          "updated": "2026-11-24",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/bahamas"
+        },
+        "GM": {
+          "level": 1,
+          "updated": "2026-11-17",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/gambia"
+        },
+        "TT": {
+          "level": 1,
+          "updated": "2026-11-26",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/trinidad-and-tobago"
+        },
+        "TN": {
+          "level": 1,
+          "updated": "2026-10-30",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/tunisia"
+        },
+        "TR": {
+          "level": 1,
+          "updated": "2026-11-27",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/turkiye"
+        },
+        "TM": {
+          "level": 1,
+          "updated": "2026-11-09",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/turkmenistan"
+        },
+        "UG": {
+          "level": 1,
+          "updated": "2026-11-05",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/uganda"
+        },
+        "UA": {
+          "level": 3,
+          "updated": "2026-11-02",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/ukraine"
+        },
+        "AE": {
+          "level": 1,
+          "updated": "2026-10-08",
+          "url": "https://www.smartraveller.gov.au/destinations/middle-east/united-arab-emirates"
+        },
+        "GB": {
+          "level": 1,
+          "updated": "2026-09-11",
+          "url": "https://www.smartraveller.gov.au/destinations/europe/united-kingdom"
+        },
+        "US": {
+          "level": 0,
+          "updated": "2026-11-19",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/united-states-america"
+        },
+        "UY": {
+          "level": 0,
+          "updated": "2026-05-18",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/uruguay"
+        },
+        "UZ": {
+          "level": 1,
+          "updated": "2026-01-23",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/uzbekistan"
+        },
+        "VE": {
+          "level": 3,
+          "updated": "2026-09-07",
+          "url": "https://www.smartraveller.gov.au/destinations/americas/venezuela"
+        },
+        "VN": {
+          "level": 0,
+          "updated": "2026-11-18",
+          "url": "https://www.smartraveller.gov.au/destinations/asia/vietnam"
+        },
+        "ZM": {
+          "level": 0,
+          "updated": "2026-11-13",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/zambia"
+        },
+        "ZW": {
+          "level": 1,
+          "updated": "2026-06-05",
+          "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
+        }
+      },
+      "checked_at": "2026-11-30T03:54:34.072599+00:00"
+    }
+  }
+}
