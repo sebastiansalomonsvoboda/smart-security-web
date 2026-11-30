@@ -1,0 +1,138 @@
+name: Update international travel risk
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 */6 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/update-international-risk.yml']
+permissions:
+  contents: write
+concurrency:
+  group: smart-security-travel-feed
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate independent official sources
+        shell: bash
+        run: |
+          python - <<'PYCODE'
+          import datetime as dt, json, re, urllib.request, urllib.parse, unicodedata, email.utils, xml.etree.ElementTree as ET
+          from pathlib import Path
+          UTC=dt.timezone.utc
+          now=dt.datetime.now(UTC)
+          CA='https://data.international.gc.ca/travel-voyage/index-alpha-eng.json'
+          AU='https://www.smartraveller.gov.au/destinations-export'
+          US='https://travel.state.gov/_res/rss/TAsTWs.xml'
+
+          def get(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'SMART-SECURITY-Advisories/1.0','Accept':'application/json, application/rss+xml, application/xml','Cache-Control':'no-cache'})
+              with urllib.request.urlopen(req,timeout=40) as r:
+                  data=r.read(12000001)
+              if len(data)>12000000: raise ValueError('Feed too large')
+              return data
+
+          def date(v):
+              try:
+                  if isinstance(v,(int,float)) and not isinstance(v,bool): x=dt.datetime.fromtimestamp(v/1000 if v>1e12 else v,UTC)
+                  else:
+                      x=dt.datetime.fromisoformat(str(v).replace('Z','+00:00'))
+                      if not x.tzinfo: return None
+                  return x.astimezone(UTC) if x<=now+dt.timedelta(hours=1) else None
+              except (ValueError,TypeError,OverflowError,OSError): return None
+
+          def iso(x): return x.isoformat() if x else None
+
+          def norm(v): return re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFKD',v.casefold().replace('&','and')).encode('ascii','ignore').decode())
+
+          def names_for(countries):
+              names={norm(c['name_en']):c['code'] for c in countries}
+              aliases={'BS':['The Bahamas','Bahamas, The'],'BA':['Bosnia and Herzegovina'],'BN':['Brunei Darussalam'],'CI':['Ivory Coast',"Côte d'Ivoire (Ivory Coast)"],'CV':['Cabo Verde'],'CZ':['Czech Republic'],'GM':['Gambia','Gambia, The'],'HK':['Hong Kong'],'KG':['Kyrgyz Republic'],'KR':['South Korea (Republic of Korea)','Republic of Korea','Korea, South'],'TR':['Turkey'],'US':['United States of America'],'CD':['Congo, Democratic Republic of the','Democratic Republic of Congo'],'CG':['Congo, Republic of the','Republic of Congo'],'TW':['Taiwan'],'VN':['Viet Nam']}
+              for code,vals in aliases.items():
+                  if any(c['code']==code for c in countries):
+                      for v in vals: names[norm(v)]=code
+              return names
+
+          def safeurl(v,host):
+              try:
+                  p=urllib.parse.urlparse(v);return p.scheme=='https' and p.netloc==host
+              except Exception:return False
+
+          def canada(raw, codes):
+              g=raw['metadata']['generated'];generated=date(g.get('timestamp')) or date(g.get('date'))
+              if not generated: raise ValueError('Invalid Canadian generation date')
+              rows={}
+              for code,r in raw['data'].items():
+                  level=r.get('advisory-state')
+                  if code not in codes or type(level) is not int or level not in range(4) or r.get('has-content') in (0,'0'): continue
+                  p=r.get('date-published') or {};eng=r.get('eng') or {}
+                  link=next((v for v in [eng.get('url'),eng.get('link')] if safeurl(v,'travel.gc.ca')), 'https://travel.gc.ca/travelling/advisories')
+                  rows[code]={'level':level,'updated':iso(date(p.get('timestamp')) or date(p.get('date'))),'url':link}
+              return {'generated':iso(generated),'countries':rows}
+
+          def australia(raw,names):
+              levels={'exercise normal safety precautions':0,'exercise a high degree of caution':1,'reconsider your need to travel':2,'do not travel':3};rows={}
+              for r in raw:
+                  code=names.get(norm(r['title']));level=levels.get(r.get('field_overall_advice_level','').strip().casefold());url=r.get('field_url')
+                  if not code or level is None or not safeurl(url,'www.smartraveller.gov.au'):continue
+                  # 'changed' has no timezone; preserve the official calendar date only.
+                  m=re.search(r'\b\d{4}-\d{2}-\d{2}\b',r.get('changed',''));updated=m.group() if m else None
+                  if updated:
+                      try:
+                          if dt.date.fromisoformat(updated)>now.date()+dt.timedelta(days=1):updated=None
+                      except ValueError:updated=None
+                  if code in rows: raise ValueError('Ambiguous Australian country mapping: '+code)
+                  rows[code]={'level':level,'updated':updated,'url':url}
+              return {'generated':None,'countries':rows}
+
+          def usa(raw,names):
+              rows={}
+              for r in ET.fromstring(raw).findall('./channel/item'):
+                  title=r.findtext('title') or '';m=re.match(r'^(.+?)\s*[-–—]\s*Level\s*([1-4])\b',title,re.I)
+                  if not m:continue
+                  code=names.get(norm(re.sub(r'\s+Travel Advisory$','',m.group(1),flags=re.I)));url=r.findtext('link') or ''
+                  if not code or not safeurl(url,'travel.state.gov'):continue
+                  try: stamp=email.utils.parsedate_to_datetime(r.findtext('pubDate') or '');stamp=date(stamp.isoformat())
+                  except (ValueError,TypeError,AttributeError):stamp=None
+                  if not stamp:continue
+                  row={'level':int(m.group(2))-1,'updated':iso(stamp),'url':url}
+                  if code not in rows or row['updated']>rows[code]['updated']:rows[code]=row
+              return {'generated':None,'countries':rows}
+
+          def accept(id,new,old):
+              if len(new['countries'])<100:raise ValueError('Incomplete feed; '+str(len(new['countries']))+' countries')
+              if old and set(old['countries'])-set(new['countries']):raise ValueError('Previously covered countries missing; retained prior snapshot')
+              if id=='CA' and old and date(old.get('generated')) and date(new['generated'])<date(old['generated']):raise ValueError('Canadian source rollback')
+              # Refuse to replace a country with an older dated advisory.
+              if old:
+                  for code,r in new['countries'].items():
+                      before=old['countries'].get(code,{}).get('updated');after=r.get('updated')
+                      if before and (not after or after[:10]<before[:10]):raise ValueError('Country date rollback: '+code)
+              new['checked_at']=now.isoformat();return new
+
+          def main():
+              s=Path('index.html').read_text();d,_=json.JSONDecoder().raw_decode(s.split('window.SS_DATA=',1)[1].lstrip());countries=d['countries']['countries'];names=names_for(countries);codes={c['code'] for c in countries}
+              p=Path('multi-advisories.json');previous=json.loads(p.read_text()).get('sources',{}) if p.exists() else {};result=dict(previous);success=0
+              for id,fn in [('CA',lambda:canada(json.loads(get(CA)),codes)),('AU',lambda:australia(json.loads(get(AU)),names)),('US',lambda:usa(get(US),names))]:
+                  try:
+                      result[id]=accept(id,fn(),previous.get(id));success+=1;print(id,len(result[id]['countries']),'validated')
+                  except Exception as e:print('::warning::'+id+' source not refreshed: '+str(e)[:200])
+              if not success:raise RuntimeError('No official source refreshed; retaining existing file')
+              p.write_text(json.dumps({'version':1,'sources':result},ensure_ascii=False,indent=2)+'\n')
+          if __name__=='__main__':main()
+          PYCODE
+      - name: Publish validated snapshots
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add multi-advisories.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Refresh international advisory sources'
+          git pull --rebase origin main
+          git push origin main
