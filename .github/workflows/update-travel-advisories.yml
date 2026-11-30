@@ -1,6 +1,10 @@
 name: Update public travel advisories
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/update-travel-advisories.yml'
   schedule:
     - cron: '17 */6 * * *'
 permissions:
@@ -28,31 +32,40 @@ jobs:
           with urllib.request.urlopen(req, timeout=30) as response:
               raw=json.load(response)
           def stamp(value):
-              if isinstance(value, (int,float)) and not isinstance(value,bool):
-                  return dt.datetime.fromtimestamp(value/1000 if value>1e12 else value,dt.timezone.utc)
-              if isinstance(value,str):
-                  try:
+              if isinstance(value, dict):
+                  return stamp(value.get('timestamp')) or stamp(value.get('date'))
+              try:
+                  if isinstance(value, (int,float)) and not isinstance(value,bool):
+                      return dt.datetime.fromtimestamp(value/1000 if value>1e12 else value,dt.timezone.utc)
+                  if isinstance(value,str):
                       x=dt.datetime.fromisoformat(value.replace('Z','+00:00'))
-                      return x if x.tzinfo else None
-                  except ValueError: return None
+                      return x.astimezone(dt.timezone.utc) if x.tzinfo else None
+              except (ValueError, OverflowError, OSError):
+                  pass
               return None
-          generated=raw['metadata']['generated']
-          generated=stamp(generated.get('timestamp') or generated.get('date'))
+          generated=stamp(raw.get('metadata',{}).get('generated'))
           now=dt.datetime.now(dt.timezone.utc)
-          if generated is None or not dt.timedelta(hours=-1)<=now-generated<=dt.timedelta(hours=36):
-              raise ValueError('Missing or stale upstream timestamp; retaining last published file')
+          if generated is None or generated > now + dt.timedelta(hours=1):
+              raise ValueError('Missing or invalid upstream timestamp; retaining last published file')
+          if now-generated > dt.timedelta(hours=36):
+              print('::warning::Official feed is older than 36 hours; original source timestamp retained. Check official advisories directly.')
+          previous_path=Path('advisories.json')
+          previous_data=json.loads(previous_path.read_text()) if previous_path.exists() else {}
+          previous=stamp(previous_data.get('generated'))
+          if previous is not None and generated < previous:
+              raise ValueError('Upstream index is older than the published index; refusing to roll back')
           countries={}
           for code,row in raw['data'].items():
               level=row.get('advisory-state')
               if not re.fullmatch('[A-Z]{2}',code) or type(level) is not int or level not in range(4) or row.get('has-content')==0: continue
-              pub=row.get('date-published') or {}
-              date=stamp(pub.get('timestamp') or pub.get('date'))
+              date=stamp(row.get('date-published'))
               change=row.get('recent-updates-type')
               change=re.sub(r'\s+',' ',unescape(re.sub(r'<[^>]*>',' ',change))).strip()[:220] if isinstance(change,str) else ''
               eng=row.get('eng') or {}
               url=next((v for v in (eng.get('url'),eng.get('link')) if isinstance(v,str) and re.fullmatch(r'https://travel\.gc\.ca/destinations/[a-z0-9-]+(?:\.html)?',v)), 'https://travel.gc.ca/travelling/advisories')
               countries[code]={'level':level,'updated':date.isoformat() if date else None,'regional':str(row.get('has-regional-advisory','0'))=='1','update':change,'url':url}
-          if len(countries)<100: raise ValueError('Incomplete index; refusing to replace previous data')
+          if len(countries)<max(100, len(previous_data.get('countries',{}))*0.9):
+              raise ValueError('Incomplete index; refusing to replace previous data')
           Path('advisories.json').write_text(json.dumps({'generated':generated.isoformat(),'source':SOURCE,'countries':countries},ensure_ascii=False,indent=2)+'\n')
           print('Validated official advisory index:',len(countries),'destinations; source timestamp:',generated)
           PY
