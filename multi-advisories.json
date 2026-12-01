@@ -2,7 +2,7 @@
   "version": 1,
   "sources": {
     "CA": {
-      "generated": "2026-12-01T14:20:23+00:00",
+      "generated": "2026-12-01T20:26:50+00:00",
       "countries": {
         "AL": {
           "level": 0,
@@ -16,7 +16,7 @@
         },
         "AO": {
           "level": 1,
-          "updated": "2026-11-30T10:06:12+00:00",
+          "updated": "2026-12-01T20:06:43+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "AR": {
@@ -31,7 +31,7 @@
         },
         "AU": {
           "level": 0,
-          "updated": "2026-11-30T11:28:32+00:00",
+          "updated": "2026-12-01T20:06:44+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "AT": {
@@ -76,7 +76,7 @@
         },
         "BJ": {
           "level": 1,
-          "updated": "2026-11-30T18:42:39+00:00",
+          "updated": "2026-12-01T20:06:43+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "BO": {
@@ -131,7 +131,7 @@
         },
         "CM": {
           "level": 1,
-          "updated": "2026-11-30T18:42:39+00:00",
+          "updated": "2026-12-01T15:44:03+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "CL": {
@@ -156,7 +156,7 @@
         },
         "CI": {
           "level": 1,
-          "updated": "2026-11-30T18:42:39+00:00",
+          "updated": "2026-12-01T20:16:11+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "HR": {
@@ -166,7 +166,7 @@
         },
         "CU": {
           "level": 2,
-          "updated": "2026-12-01T09:04:32+00:00",
+          "updated": "2026-12-01T15:04:42+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "CY": {
@@ -181,7 +181,7 @@
         },
         "CD": {
           "level": 3,
-          "updated": "2026-12-01T10:00:53+00:00",
+          "updated": "2026-12-01T20:06:43+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "DK": {
@@ -191,7 +191,7 @@
         },
         "DJ": {
           "level": 1,
-          "updated": "2026-10-14T13:54:15+00:00",
+          "updated": "2026-12-01T20:16:42+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "DO": {
@@ -206,7 +206,7 @@
         },
         "EG": {
           "level": 1,
-          "updated": "2026-12-01T10:06:20+00:00",
+          "updated": "2026-12-01T20:11:57+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "SV": {
@@ -221,7 +221,7 @@
         },
         "ET": {
           "level": 2,
-          "updated": "2026-10-29T19:40:16+00:00",
+          "updated": "2026-12-01T20:06:43+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "FJ": {
@@ -256,12 +256,12 @@
         },
         "DE": {
           "level": 1,
-          "updated": "2026-12-01T10:17:38+00:00",
+          "updated": "2026-12-01T20:06:43+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "GH": {
           "level": 1,
-          "updated": "2026-11-30T18:42:39+00:00",
+          "updated": "2026-12-01T20:14:00+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "GR": {
@@ -276,7 +276,7 @@
         },
         "GN": {
           "level": 1,
-          "updated": "2026-11-30T18:39:45+00:00",
+          "updated": "2026-12-01T20:06:43+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "HT": {
@@ -311,7 +311,7 @@
         },
         "ID": {
           "level": 1,
-          "updated": "2026-11-04T21:24:03+00:00",
+          "updated": "2026-12-01T20:14:41+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "IR": {
@@ -331,7 +331,7 @@
         },
         "IL": {
           "level": 2,
-          "updated": "2026-12-01T10:25:44+00:00",
+          "updated": "2026-12-01T20:18:17+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "IT": {
@@ -361,7 +361,7 @@
         },
         "KE": {
           "level": 1,
-          "updated": "2026-11-27T15:14:21+00:00",
+          "updated": "2026-12-01T20:06:44+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "XK": {
@@ -391,12 +391,12 @@
         },
         "LY": {
           "level": 3,
-          "updated": "2026-12-01T10:34:59+00:00",
+          "updated": "2026-12-01T20:06:44+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "LT": {
           "level": 0,
-          "updated": "2026-11-11T14:26:32+00:00",
+          "updated": "2026-12-01T15:44:56+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "LU": {
@@ -406,12 +406,12 @@
         },
         "MG": {
           "level": 1,
-          "updated": "2026-10-13T14:58:42+00:00",
+          "updated": "2026-12-01T15:46:01+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "MW": {
           "level": 1,
-          "updated": "2026-11-23T16:27:29+00:00",
+          "updated": "2026-12-01T20:06:44+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "MY": {
@@ -466,12 +466,12 @@
         },
         "MZ": {
           "level": 1,
-          "updated": "2026-10-15T09:06:54+00:00",
+          "updated": "2026-12-01T20:16:12+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "NA": {
           "level": 1,
-          "updated": "2026-10-15T09:12:36+00:00",
+          "updated": "2026-12-01T20:06:43+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "NP": {
@@ -496,7 +496,7 @@
         },
         "NG": {
           "level": 2,
-          "updated": "2026-11-30T18:42:39+00:00",
+          "updated": "2026-12-01T20:06:43+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "MK": {
@@ -510,13 +510,13 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "OM": {
-          "level": 2,
-          "updated": "2026-12-01T10:46:03+00:00",
+          "level": 1,
+          "updated": "2026-12-01T16:40:25+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "PK": {
           "level": 1,
-          "updated": "2026-10-19T15:30:52+00:00",
+          "updated": "2026-12-01T20:06:43+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "PA": {
@@ -526,7 +526,7 @@
         },
         "PG": {
           "level": 2,
-          "updated": "2026-10-15T10:32:37+00:00",
+          "updated": "2026-12-01T20:06:43+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "PY": {
@@ -601,12 +601,12 @@
         },
         "SL": {
           "level": 1,
-          "updated": "2026-11-30T18:42:39+00:00",
+          "updated": "2026-12-01T20:17:02+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "SG": {
           "level": 0,
-          "updated": "2026-11-27T20:59:53+00:00",
+          "updated": "2026-12-01T14:27:11+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "SK": {
@@ -631,7 +631,7 @@
         },
         "ES": {
           "level": 1,
-          "updated": "2026-12-01T11:27:09+00:00",
+          "updated": "2026-12-01T15:13:15+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "LK": {
@@ -661,7 +661,7 @@
         },
         "TZ": {
           "level": 1,
-          "updated": "2026-10-30T14:30:01+00:00",
+          "updated": "2026-12-01T20:06:43+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "TH": {
@@ -671,7 +671,7 @@
         },
         "TG": {
           "level": 1,
-          "updated": "2026-10-13T20:08:37+00:00",
+          "updated": "2026-12-01T20:06:44+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "TT": {
@@ -696,7 +696,7 @@
         },
         "UG": {
           "level": 2,
-          "updated": "2026-11-27T15:10:35+00:00",
+          "updated": "2026-12-01T20:17:49+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "UA": {
@@ -711,7 +711,7 @@
         },
         "GB": {
           "level": 1,
-          "updated": "2026-12-01T11:30:43+00:00",
+          "updated": "2026-12-01T20:06:43+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "US": {
@@ -741,16 +741,16 @@
         },
         "ZM": {
           "level": 0,
-          "updated": "2026-10-13T19:13:11+00:00",
+          "updated": "2026-12-01T20:06:44+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "ZW": {
           "level": 1,
-          "updated": "2026-10-13T19:11:31+00:00",
+          "updated": "2026-12-01T20:18:21+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-01T14:37:37.624369+00:00"
+      "checked_at": "2026-12-01T20:33:50.364997+00:00"
     },
     "AU": {
       "generated": null,
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-01T14:37:37.624369+00:00"
+      "checked_at": "2026-12-01T20:33:50.364997+00:00"
     }
   }
 }
