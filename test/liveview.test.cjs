@@ -48,7 +48,9 @@ for (const place of cases) {
           title: 'Test fixture ' + id,
           images: { current: { preview: 'https://imgproxy.windy.com/test-fixture.png' } },
           urls: { detail: 'https://www.windy.com/webcams/' + id },
-          player: { day: 'https://webcams.windy.com/webcams/public/embed/player/' + id }
+          lastUpdatedOn: '2026-12-01T20:00:00Z',
+          player: Object.fromEntries(['live', 'day', 'month', 'year', 'lifetime'].map(period =>
+            [period, 'https://webcams.windy.com/webcams/public/embed/player/' + id + '/' + period]))
         });
         await page.route('**/*', async route => {
           const url = new URL(route.request().url());
@@ -84,8 +86,8 @@ for (const place of cases) {
         });
 
         await page.goto(appUrl + '/#liveview');
-        assert.match(await page.title(), /SMART SECURITY V134\.1/);
-        assert.equal(await page.locator('.ss50-version').textContent(), 'V134.1');
+        assert.match(await page.title(), /SMART SECURITY V134\.2/);
+        assert.equal(await page.locator('.ss50-version').textContent(), 'V134.2');
         const select = page.locator('[name="provider"]');
         await select.locator('option[value="feratel"][disabled]').waitFor({ state: 'attached' });
         const radius = page.locator('[name="radius"]');
@@ -107,9 +109,23 @@ for (const place of cases) {
         assert.equal(requests[0].get('providers'), 'all');
         assert.match(await page.locator('.ss131-camera .mini-muted').first().textContent(), /Windy/);
         assert.equal(await page.locator('.ss131-camera').count(), 1);
-        assert.equal(await page.locator('.ss131-camera a').count(), 2);
+        const firstCard = page.locator('.ss131-camera').first();
+        const history = firstCard.locator('.ss131-history');
+        const summary = history.locator('summary');
+        assert.match(await firstCard.locator('.ss131-meta').textContent(), /2026/);
+        assert.match(await firstCard.locator('.ss131-meta a').getAttribute('href'), /\/live$/);
+        assert.equal(await history.locator('a:visible').count(), 0);
+        const actionBounds = await firstCard.locator('.ss131-actions > *').evaluateAll(elements =>
+          elements.map(element => element.getBoundingClientRect().y));
+        assert.equal(actionBounds.length, 3);
+        assert.ok(actionBounds.every(y => y === actionBounds[0]));
+        await summary.click();
+        assert.deepEqual(await history.locator('a:visible').evaluateAll(links =>
+          links.map(link => new URL(link.href).pathname.split('/').at(-1))), ['day', 'month', 'year', 'lifetime']);
+        await summary.press('Escape');
+        assert.equal(await history.locator('a:visible').count(), 0);
 
-        await page.locator('.ss131-image').click();
+        await firstCard.locator('.ss131-actions button').click();
         await page.locator('.ss131-zoom[open]').waitFor();
         await page.locator('.ss131-zoom button').click();
         await page.locator('.ss131-zoom').waitFor({ state: 'detached' });
@@ -118,9 +134,19 @@ for (const place of cases) {
         assert.equal(requests.at(-1).get('cursor'), '{"windy":2}');
         assert.equal(await page.locator('.ss131-camera').count(), 2);
 
+        const quad = await page.locator('.ss131-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns);
+        assert.equal(quad.split(' ').length, 2);
         await page.locator('[data-ss131-cols="3"]').click();
         const columns = await page.locator('.ss131-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns);
-        assert.equal(columns.split(' ').length, isMobile ? 2 : 3);
+        assert.equal(columns.split(' ').length, 3);
+        const overflow = await page.locator('.ss131-grid').evaluate(el => el.scrollWidth - el.clientWidth);
+        assert.equal(overflow, 0);
+        if (isMobile) {
+          await page.setViewportSize({ width: 320, height: 700 });
+          const narrow = await page.locator('.ss131-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns);
+          assert.equal(narrow.split(' ').length, 2);
+          await page.setViewportSize(iphone.viewport);
+        }
         const shell = await page.locator('.shell').boundingBox();
         assert.ok(isMobile ? shell.width <= iphone.viewport.width : shell.width > 900);
         assert.equal(await page.locator('a[href="https://winterthur.roundshot.com/"]').count(),
