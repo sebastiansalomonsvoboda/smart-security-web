@@ -1394,9 +1394,9 @@ function home(){
  <details class="ss50-home-details"><summary>${T('Beliebte Tipps','Popular tips')}</summary><div class="section-head"><h2>${T('Beliebte Tipps','Popular tips')}</h2><button data-go="topics">${T('Alle Tipps','View all')} →</button></div><div class="ss-popular-grid">${['travel','hotel','digital','car'].map(id=>{let t=topic(id);return `<button class="ss-popular-card" data-topic="${id}"><img src="${assetSrc(t.image)}" alt=""/><b>${escape(val(t.title))}</b><span aria-hidden="true">›</span></button>`}).join('')}</div><div class="note">${T('Der Leitgedanke: Vorbereitung kann nicht jeden Vorfall verhindern, hilft aber, Risiken besser einzuschätzen und im Ernstfall handlungsfähig zu bleiben.','The central idea: preparation cannot prevent every incident, but can help you recognize risks and respond with greater clarity.')}</div></details>`;
 }
 const ssLiveviewApi = 'https://liveview.smart-security.workers.dev';
-const ssCameraRadii = [10, 25, 50, 100, 250];
+const ssCameraRadii = [1, 5, 10, 25, 50, 100, 250];
 
-function liveview(){return `<button class="back" data-go="more">← ${T('Mehr','More')}</button>`+intro('✦ LIVE VIEW · GLOBAL NETWORK',T('Öffentliche Webcams weltweit','Public webcams worldwide'))+`<div class="panel ss132-panel"><form id="ss126-form" novalidate><label for="ss132-city">${T('Ort weltweit','Place worldwide')}</label><div class="ss132-search"><input id="ss132-city" class="city-input" name="city" type="search" maxlength="120" placeholder="Winterthur, Bangkok, Dubai …" autocomplete="off"><button type="button" class="btn soft" id="ss126-gps" aria-label="${T('Standort verwenden','Use location')}">⌖ GPS</button></div><div id="ss127-choices"></div><div class="ss132-search"><label class="ss132-radius">km <select class="country-select" name="radius"><option>10</option><option selected>25</option><option>50</option><option>100</option><option>250</option></select></label><button class="btn" type="submit">${T('Webcams suchen','Find webcams')}</button></div><label class="ss132-provider">${T('Anbieter','Provider')} <select class="country-select" name="provider"><option value="all">${T('Alle verfügbaren Anbieter','All available providers')}</option><option value="windy">Windy</option></select></label><details class="ss132-details"><summary>${T('Koordinaten & Datenschutz','Coordinates & privacy')}</summary><p>${T('Ortsnamen gehen an Open-Meteo oder Photon. GPS-Koordinaten werden zur Ortsermittlung an Photon und zur Kamerasuche an den Webcam-Dienst übermittelt.','Place names go to Open-Meteo or Photon. GPS coordinates are sent to Photon for place lookup and to the webcam service for camera search.')}</p><label>${T('Breitengrad','Latitude')}<input class="city-input" name="lat" type="number" step="any" min="-90" max="90" required></label><label>${T('Längengrad','Longitude')}<input class="city-input" name="lon" type="number" step="any" min="-180" max="180" required></label></details></form><p id="ss126-status" role="status"></p></div><div class="ss131-toolbar" hidden aria-label="Camera layout"><button type="button" data-ss131-cols="1">▣ Single</button><button type="button" data-ss131-cols="2" aria-pressed="true">▦ Quad</button><button type="button" data-ss131-cols="3">▦ Matrix</button><button type="button" id="ss131-refresh">↻ ${T('Aktualisieren','Refresh')}</button></div><div id="ss126-results" data-cols="2"></div><p class="footnote">${T('Webcams bereitgestellt von','Webcams provided by')} <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Windy.com</a> · <a href="https://www.windy.com/webcams/add" target="_blank" rel="noopener noreferrer">${T('Webcam hinzufügen','Add a webcam')}</a></p><p class="footnote">${T('Quellen: Windy Webcams und externe Anbieterlinks. Zeitversetzte Bilder, keine garantierte Liveübertragung. Nicht für Notfallentscheidungen geeignet.','Sources: Windy Webcams and external provider links. Delayed images, not guaranteed live streams. Not for emergency decisions.')}</p>`;}
+function liveview(){return `<button class="back" data-go="more">← ${T('Mehr','More')}</button>`+intro('✦ LIVE VIEW · GLOBAL NETWORK',T('Öffentliche Webcams weltweit','Public webcams worldwide'))+`<div class="panel ss132-panel"><form id="ss126-form" novalidate><label for="ss132-city">${T('Ort weltweit','Place worldwide')}</label><div class="ss132-search"><input id="ss132-city" class="city-input" name="city" type="search" maxlength="120" placeholder="Winterthur, Bangkok, Dubai …" autocomplete="off"><button type="button" class="btn soft" id="ss126-gps" aria-label="${T('Standort verwenden','Use location')}">⌖ GPS</button></div><div id="ss127-choices"></div><div class="ss132-search"><label class="ss132-radius">km <select class="country-select" name="radius">${ssCameraRadii.map(km => `<option${km === 10 ? ' selected' : ''}>${km}</option>`).join('')}</select></label><button class="btn" type="submit">${T('Webcams suchen','Find webcams')}</button></div><label class="ss132-provider">${T('Anbieter','Provider')} <select class="country-select" name="provider"><option value="all">${T('Alle verfügbaren Anbieter','All available providers')}</option><option value="windy">Windy</option></select></label><details class="ss132-details"><summary>${T('Koordinaten & Datenschutz','Coordinates & privacy')}</summary><p>${T('Ortsnamen gehen an Open-Meteo oder Photon. GPS-Koordinaten werden zur Ortsermittlung an Photon und zur Kamerasuche an den Webcam-Dienst übermittelt.','Place names go to Open-Meteo or Photon. GPS coordinates are sent to Photon for place lookup and to the webcam service for camera search.')}</p><label>${T('Breitengrad','Latitude')}<input class="city-input" name="lat" type="number" step="any" min="-90" max="90" required></label><label>${T('Längengrad','Longitude')}<input class="city-input" name="lon" type="number" step="any" min="-180" max="180" required></label></details></form><p id="ss126-status" role="status"></p></div><div class="ss131-toolbar" hidden aria-label="Camera layout"><button type="button" data-ss131-cols="1">▣ Single</button><button type="button" data-ss131-cols="2" aria-pressed="true">▦ Quad</button><button type="button" data-ss131-cols="3">▦ Matrix</button><button type="button" id="ss131-refresh">↻ ${T('Aktualisieren','Refresh')}</button></div><div id="ss126-results" data-cols="2"></div><p class="footnote">${T('Webcams bereitgestellt von','Webcams provided by')} <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Windy.com</a> · <a href="https://www.windy.com/webcams/add" target="_blank" rel="noopener noreferrer">${T('Webcam hinzufügen','Add a webcam')}</a></p><p class="footnote">${T('Quellen: Windy Webcams und externe Anbieterlinks. Zeitversetzte Bilder, keine garantierte Liveübertragung. Nicht für Notfallentscheidungen geeignet.','Sources: Windy Webcams and external provider links. Delayed images, not guaranteed live streams. Not for emergency decisions.')}</p>`;}
 async function ss128Places(query){
  const parts=query.split(',').map(x=>x.trim()).filter(Boolean), name=parts[0]||query;
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -1618,10 +1618,10 @@ document.addEventListener('submit', async event => {
       return;
     }
     const query = new URLSearchParams({ lat: lat.value, lon: lon.value, providers: provider.value });
-    const radii = ssCameraRadii.filter(value => value >= Number(radius.value));
-    let radiusIndex = 0;
+    const km = Number(radius.value);
+    const nextRadius = ssCameraRadii.find(value => value > km);
     const place = form.dataset.resolved || lat.value + ', ' + lon.value;
-    const extra = ssCameraPortals(Number(lat.value), Number(lon.value), radii[0], place);
+    const extra = ssCameraPortals(Number(lat.value), Number(lon.value), km, place);
     const grid = document.createElement('div');
     grid.className = 'ss131-grid';
     const more = document.createElement('button');
@@ -1658,7 +1658,6 @@ document.addEventListener('submit', async event => {
     async function page(cursor = null) {
       more.disabled = true;
       try {
-        const km = radii[radiusIndex];
         query.set('radius', km);
         query.delete('cursor');
         query.delete('offset');
@@ -1676,14 +1675,10 @@ document.addEventListener('submit', async event => {
         data.webcams.forEach(addCamera);
         const next = typeof data.nextCursor === 'string' ? data.nextCursor
           : Number.isInteger(data.nextOffset) ? data.nextOffset : null;
-        if (!count && !failures.size && next === null && radiusIndex + 1 < radii.length) {
-          radiusIndex++;
-          status.textContent = T('Suche erweitert auf ', 'Search expanded to ') + radii[radiusIndex] + ' km …';
-          return await page();
-        }
         toolbar.hidden = !count;
         const message = count ? `${count} Webcams · ${km} km`
-          : T('Keine Kameras im Radius von ', 'No webcams within ') + km + ' km';
+          : (next !== null ? T('Bisher keine Kameras im Radius von ', 'No webcams found yet within ')
+            : T('Keine Kameras im Radius von ', 'No webcams within ')) + km + ' km';
         status.textContent = place + ' · ' + message + (failures.size
           ? ' · ' + T('Nicht verfügbar: ', 'Unavailable: ') + [...failures.values()].join(', ') : '');
         more.remove();
@@ -1692,9 +1687,13 @@ document.addEventListener('submit', async event => {
             : T('Weitere Webcams laden', 'Load more webcams');
           more.onclick = () => page(next);
           results.insertBefore(more, extra);
-        } else if (!failures.size && radiusIndex + 1 < radii.length) {
-          more.textContent = T('Suchradius erweitern auf ', 'Expand search to ') + radii[radiusIndex + 1] + ' km';
-          more.onclick = () => { radiusIndex++; return page(); };
+        } else if (!failures.size && nextRadius !== undefined) {
+          more.textContent = T('Suchradius erweitern auf ', 'Expand search to ') + nextRadius + ' km';
+          more.onclick = () => {
+            if (!current()) return;
+            radius.value = String(nextRadius);
+            form.requestSubmit();
+          };
           results.insertBefore(more, extra);
         }
       } catch {

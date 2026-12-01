@@ -39,6 +39,8 @@ for (const place of cases) {
         const requests = [];
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
+        const firstRadius = isMobile ? '1' : '5';
+        const secondRadius = isMobile ? '5' : '10';
         let fail = false;
         let empty = true;
         const fixture = id => ({
@@ -71,7 +73,7 @@ for (const place of cases) {
           if (fail) return route.fulfill({ status: 502, headers, json: { error: 'fixture failure' } });
           let webcams = [fixture(1), fixture(1)];
           let nextCursor = '{"windy":2}';
-          if (empty && url.searchParams.get('radius') === '25') {
+          if (empty && url.searchParams.get('radius') === firstRadius) {
             webcams = [];
             nextCursor = null;
           } else if (url.searchParams.has('cursor')) {
@@ -84,13 +86,22 @@ for (const place of cases) {
         await page.goto(appUrl + '/#liveview');
         const select = page.locator('[name="provider"]');
         await select.locator('option[value="feratel"][disabled]').waitFor({ state: 'attached' });
+        const radius = page.locator('[name="radius"]');
+        assert.equal(await radius.inputValue(), '10');
+        assert.deepEqual(await radius.locator('option').allTextContents(), ['1', '5', '10', '25', '50', '100', '250']);
+        await radius.selectOption(firstRadius);
         await page.locator('#ss132-city').fill(place.name);
         await page.locator('#ss126-form [type="submit"]').click();
         await page.locator('#ss127-choices button').click();
+        const expand = page.locator('#ss126-results > button');
+        await expand.waitFor();
+        assert.match(await expand.textContent(), new RegExp(secondRadius + ' km'));
+        assert.deepEqual(requests.map(query => query.get('radius')), [firstRadius]);
+        await expand.click();
         await page.locator('.ss131-camera').waitFor();
         assert.equal(requests[0].get('lat'), String(place.latitude));
         assert.equal(requests[0].get('lon'), String(place.longitude));
-        assert.deepEqual(requests.slice(0, 2).map(query => query.get('radius')), ['25', '50']);
+        assert.deepEqual(requests.slice(0, 2).map(query => query.get('radius')), [firstRadius, secondRadius]);
         assert.equal(requests[0].get('providers'), 'all');
         assert.match(await page.locator('.ss131-camera .mini-muted').first().textContent(), /Windy/);
         assert.equal(await page.locator('.ss131-camera').count(), 1);
@@ -123,7 +134,7 @@ for (const place of cases) {
         fail = false;
         await retry.click();
         await page.locator('.ss131-camera').waitFor();
-        assert.equal(requests.at(-1).get('radius'), '25');
+        assert.equal(requests.at(-1).get('radius'), secondRadius);
         assert.deepEqual(errors, []);
       } finally {
         await context.close();
