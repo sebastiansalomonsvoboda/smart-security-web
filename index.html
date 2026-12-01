@@ -2242,7 +2242,10 @@ function render(keepScroll=false){botStopSpeaking();const previousScroll=keepScr
  render = function (keepScroll=false) {
   const previousScroll = keepScroll ? screen.scrollTop : 0;
   renderAppScreen(keepScroll);
-  const rendered = window.ssRenderMonetization?.(screen, state.tab, Boolean(state.topic), appLang);
+  const travelContext = state.tab === 'travel' && !state.topic
+   ? { country: state.country, region: state.city }
+   : undefined;
+  const rendered = window.ssRenderMonetization?.(screen, state.tab, Boolean(state.topic), appLang, travelContext);
   if (rendered && keepScroll) screen.scrollTop = previousScroll;
  };
  render();

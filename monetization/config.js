@@ -7,5 +7,13 @@ window.SMART_SECURITY_MONETIZATION_CONFIG = {
     liveview: { banner: false, sponsor: false, affiliate: false }
   },
   campaigns: [],
-  partnerEmail: ''
+  partnerEmail: '',
+  // Major currency units. Use null for an unpublished price.
+  prices: {
+    bronze: { CHF: { monthly: null, yearly: null }, EUR: { monthly: null, yearly: null }, USD: { monthly: null, yearly: null } },
+    silver: { CHF: { monthly: null, yearly: null }, EUR: { monthly: null, yearly: null }, USD: { monthly: null, yearly: null } },
+    gold: { CHF: { monthly: null, yearly: null }, EUR: { monthly: null, yearly: null }, USD: { monthly: null, yearly: null } },
+    premium: { CHF: { monthly: null, yearly: null }, EUR: { monthly: null, yearly: null }, USD: { monthly: null, yearly: null } }
+  },
+  statistics: { enabled: false }
 };

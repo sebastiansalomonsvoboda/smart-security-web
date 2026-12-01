@@ -70,3 +70,75 @@
     justify-items: start;
   }
 }
+
+#screen .ss-monetization-partner h3 {
+  color: #f1d58f;
+  margin-block: 20px 8px;
+}
+
+#screen .ss-partner-currency {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  margin-block-end: 10px;
+}
+
+#screen .ss-partner-currency select {
+  color: #f7edd6;
+  background: #203551;
+  border: 1px solid #a88d57;
+  border-radius: 8px;
+  padding-inline: 10px;
+  min-block-size: 44px;
+  font: inherit;
+}
+
+#screen .ss-partner-packages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 10px;
+}
+
+#screen .ss-partner-package {
+  min-inline-size: 0;
+  padding: 12px;
+  border: 1px solid #a88d57;
+  border-radius: 12px;
+  background: #203551;
+}
+
+#screen .ss-partner-package[data-package="premium"] {
+  border-color: #f1d58f;
+}
+
+#screen .ss-partner-package h4 {
+  color: #f1d58f;
+  margin: 0;
+}
+
+#screen .ss-partner-package ul,
+#screen .ss-partner-inventory {
+  padding-inline-start: 1.25em;
+  margin-block: 8px 12px;
+}
+
+#screen .ss-partner-rates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 12px;
+  padding-block-start: 8px;
+  margin: 0;
+  border-top: 1px solid #a88d57;
+}
+
+#screen .ss-partner-rates dd {
+  color: #f1d58f;
+  margin: 0;
+  text-align: end;
+}
+
+#screen .ss-partner-currency select:focus-visible {
+  outline: 2px solid #f1d58f;
+  outline-offset: 3px;
+}

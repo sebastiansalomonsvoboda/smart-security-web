@@ -56,6 +56,13 @@ async function open(t, width, language = 'de', variant = 'default', hash = '') {
     }
     return route.abort();
   });
+  if (variant.startsWith('statistics')) {
+    await page.route('**/monetization/monetization.css', async route => {
+      const original = await readFile(resolve(root, 'monetization/monetization.css'), 'utf8');
+      const fixture = 'html:not([data-test-show-ads]) #screen .ss-monetization { visibility: hidden; display: none !important; }';
+      await route.fulfill({ contentType: 'text/css', body: original + '\n' + fixture });
+    });
+  }
   if (variant !== 'default') {
     await page.route('**/monetization/config.js', route => {
       if (variant === 'missing') return route.abort();
@@ -77,6 +84,33 @@ async function open(t, width, language = 'de', variant = 'default', hash = '') {
         ],
         partnerEmail: 'ads@example.com'
       };
+      if (variant === 'partners') {
+        config.enabled = false;
+        config.prices = Object.fromEntries(['bronze', 'silver', 'gold', 'premium'].map((name, tier) =>
+          [name, Object.fromEntries(['CHF', 'EUR', 'USD'].map((currency, index) => {
+            const base = (tier + 1) * 100 + index * 10;
+            return [currency, { monthly: base + 0.5, yearly: base * 10 }];
+          }))]));
+      }
+      if (variant.startsWith('statistics')) {
+        config.statistics = { enabled: variant === 'statistics-on' };
+        config.campaigns.find(campaign => campaign.surface === 'home' && campaign.format === 'banner' && campaign.approved === true && campaign.url.startsWith('https://advertiser')).id = 'approved-banner';
+      }
+      if (variant === 'scope') {
+        const banner = campaigns.find(campaign => campaign.surface === 'travel' && campaign.format === 'banner');
+        const scoped = (title, scope, surface = 'travel') => ({
+          ...banner, surface, scope, translations: { en: { title, description: 'Scope test' } }
+        });
+        config.campaigns.unshift(
+          scoped('Invalid scope', { type: 'unknown', country: 'CH' }),
+          scoped('Empty regional scope', { type: 'regional', country: 'CH', regions: [''] }),
+          scoped('Regional campaign', { type: 'regional', country: 'CH', regions: ['  ZÜRICH '] }),
+          scoped('National campaign', { type: 'national', country: 'CH' }),
+          scoped('International campaign', { type: 'international' }),
+          scoped('National campaign outside travel', { type: 'national', country: 'CH' }, 'home'),
+          scoped('National camera campaign', { type: 'national', country: 'CH' }, 'liveview')
+        );
+      }
       if (variant === 'mixed') {
         config.placements.home.sponsor = false;
         config.campaigns.find(campaign => campaign.surface === 'home' && campaign.format === 'affiliate').approved = 'true';
@@ -102,6 +136,14 @@ test('production defaults, missing config and master switch fail closed', async 
     await nav(page, 'more');
     await page.locator('.ss-monetization-partner summary').click();
     assert.match(await page.locator('.ss-monetization-partner').innerText(), /Werbepartner werden/);
+    if (variant === 'default') {
+      assert.deepEqual(await page.locator('.ss-partner-rates dd').allTextContents(), Array(8).fill('Auf Anfrage'));
+      assert.deepEqual(await page.evaluate(() => {
+        const config = window.SMART_SECURITY_MONETIZATION_CONFIG;
+        return [config.enabled, Object.values(config.placements).flatMap(Object.values).every(value => value === false),
+          config.statistics.enabled, window.ssMonetizationStatistics()];
+      }), [false, true, false, []]);
+    }
     assert.equal(await count(page, '.ss-monetization-partner a'), variant === 'off' ? 1 : 0);
     await page.locator('[data-go=liveview]').click();
     assert.equal(await count(page, cards), 0);
@@ -185,4 +227,102 @@ test('LIVE VIEW deep link, place selection and camera layout work with ads enabl
   await page.locator('.ss131-camera').waitFor();
   assert.equal(await count(page, cards), 3);
   assert.deepEqual(errors, []);
+});
+
+test('four localized packages, inventory and configurable monthly and annual prices', async t => {
+  const locales = [
+    [320, 'de', 'Silber', 'Auf Anfrage', 'Werbeflächen im Überblick'],
+    [768, 'en', 'Silver', 'On request', 'Advertising placements'],
+    [1024, 'fr', 'Argent', 'Sur demande', 'Espaces publicitaires'],
+    [1440, 'it', 'Argento', 'Su richiesta', 'Spazi pubblicitari']
+  ];
+  for (const [width, language, silver, quote, inventory] of locales) {
+    const { page, errors } = await open(t, width, language, 'partners');
+    await nav(page, 'more');
+    const partner = page.locator('.ss-monetization-partner');
+    await partner.locator('summary').click();
+    const offers = partner.locator('.ss-partner-package');
+    assert.equal(await offers.count(), 4);
+    assert.equal(await offers.nth(1).locator('h4').innerText(), silver);
+    assert.equal(await partner.getByRole('heading', { name: inventory }).count(), 1);
+    assert.equal(await partner.locator('.ss-partner-inventory li').count(), 3);
+    assert.equal(await page.locator(cards).count(), 0);
+    const picker = partner.locator('select');
+    for (const [index, currency] of ['CHF', 'EUR', 'USD'].entries()) {
+      await picker.selectOption(currency);
+      const format = new Intl.NumberFormat(language, { style: 'currency', currency, currencyDisplay: 'code' });
+      const amounts = Array.from({ length: 4 }, (_, tier) => {
+        const base = (tier + 1) * 100 + index * 10;
+        return [format.format(base + 0.5), format.format(base * 10)];
+      }).flat();
+      assert.deepEqual(await partner.locator('dd').allTextContents(), amounts);
+    }
+    assert.equal(await offers.evaluateAll(nodes => nodes.every(node => {
+      const box = node.getBoundingClientRect();
+      return box.left >= 0 && box.right <= innerWidth && node.scrollWidth <= node.clientWidth;
+    })), true);
+    await page.evaluate(() => {
+      window.SMART_SECURITY_MONETIZATION_CONFIG.prices.bronze.CHF.monthly = -5;
+      window.SMART_SECURITY_MONETIZATION_CONFIG.prices.bronze.CHF.yearly = '1';
+    });
+    await picker.selectOption('CHF');
+    assert.deepEqual(await offers.first().locator('dd').allTextContents(), [quote, quote]);
+    assert.deepEqual(errors, []);
+  }
+});
+
+test('campaign scopes follow travel selection and exclude other surfaces', async t => {
+  const { page, errors } = await open(t, 768, 'en', 'scope');
+  await page.evaluate(() => {
+    localStorage.setItem('ss-country', 'CH');
+    localStorage.setItem('ss-city', 'Zürich');
+  });
+  await page.reload();
+  const title = page.locator(cards + '[data-ad-format=banner] strong');
+  assert.doesNotMatch(await title.innerText(), /National campaign/);
+  await nav(page, 'travel');
+  assert.equal(await title.innerText(), 'Regional campaign');
+  await page.locator('#travel-country').selectOption('DE');
+  assert.equal(await title.innerText(), 'International campaign');
+  await page.locator('#travel-country').selectOption('CH');
+  assert.equal(await title.innerText(), 'National campaign');
+  await nav(page, 'more');
+  await page.locator('[data-go=liveview]').click();
+  assert.doesNotMatch(await title.innerText(), /National camera campaign/);
+  assert.deepEqual(errors, []);
+});
+
+test('statistics are opt-in with viewport impressions and in-memory aggregate clicks', async t => {
+  for (const enabled of [false, true]) {
+    const { page, errors, external } = await open(t, 390, 'en', 'statistics-' + (enabled ? 'on' : 'off'));
+    const get = () => page.evaluate(() => window.ssMonetizationStatistics());
+    const banner = page.locator(cards + '[data-ad-format=banner]');
+    const link = banner.locator('a');
+    await page.evaluate(() => document.addEventListener('click', event => {
+      if (event.target.closest('.ss-monetization-card a')) event.preventDefault();
+    }, true));
+    assert.deepEqual(await get(), []);
+    await link.evaluate(element => element.click());
+    await page.evaluate(() => document.documentElement.dataset.testShowAds = '');
+    await banner.scrollIntoViewIfNeeded();
+    if (enabled) await page.waitForFunction(() => window.ssMonetizationStatistics()[0]?.impressions === 1);
+    await link.focus();
+    await link.press('Enter');
+    const expected = enabled
+      ? [{ campaignId: 'approved-banner', surface: 'home', format: 'banner', impressions: 1, clicks: 1 }]
+      : [];
+    assert.deepEqual(await get(), expected);
+    await nav(page, 'travel');
+    await nav(page, 'home');
+    await banner.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.ssMonetizationStatistics().forEach(row => { row.clicks = 99; }));
+    assert.deepEqual(await get(), expected);
+    assert.equal(await page.evaluate(() => [localStorage, sessionStorage].some(store =>
+      Object.keys(store).some(key => /monetiz|impression|approved-banner/.test(key)))), false);
+    assert.equal(external.some(host => /advertiser|googlesyndication|doubleclick/.test(host)), false);
+    await page.locator('#screen').evaluate(screen => { screen.scrollTop = 0; });
+    await page.reload();
+    assert.deepEqual(await get(), []);
+    assert.deepEqual(errors, []);
+  }
 });
