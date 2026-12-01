@@ -2,7 +2,7 @@
   "version": 1,
   "sources": {
     "CA": {
-      "generated": "2026-11-30T19:02:48+00:00",
+      "generated": "2026-11-30T21:00:23+00:00",
       "countries": {
         "AL": {
           "level": 0,
@@ -206,7 +206,7 @@
         },
         "EG": {
           "level": 1,
-          "updated": "2026-11-12T12:29:26+00:00",
+          "updated": "2026-11-30T20:41:03+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "SV": {
@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-11-30T19:35:16.368946+00:00"
+      "checked_at": "2026-12-01T02:30:26.044248+00:00"
     },
     "AU": {
       "generated": null,
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-11-30T19:35:16.368946+00:00"
+      "checked_at": "2026-12-01T02:30:26.044248+00:00"
     }
   }
 }
