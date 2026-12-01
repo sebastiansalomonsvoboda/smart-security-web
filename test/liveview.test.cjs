@@ -1,0 +1,133 @@
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const path = require('node:path');
+const { test, before, after } = require('node:test');
+const { chromium, devices, webkit } = require('playwright');
+
+const app = readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const api = 'https://liveview.smart-security.workers.dev';
+const appUrl = 'https://app.smart-security.workers.dev';
+const registry = [
+  { id: 'windy', name: 'Windy', status: 'configured' },
+  { id: 'feratel', name: 'Feratel', status: 'pending_integration' }
+];
+const iphone = devices['iPhone 13'];
+const cases = [
+  { name: 'Winterthur', latitude: 47.5, longitude: 8.73, country: 'Switzerland' },
+  { name: 'Dubai', latitude: 25.2048, longitude: 55.2708, country: 'United Arab Emirates' },
+  { name: 'New York', latitude: 40.7128, longitude: -74.006, country: 'United States' }
+];
+
+let desktop;
+let mobile;
+before(async () => {
+  desktop = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  mobile = process.env.LIVEVIEW_WEBKIT === '1' ? await webkit.launch() : desktop;
+});
+after(async () => {
+  if (mobile !== desktop) await mobile?.close();
+  await desktop?.close();
+});
+
+for (const place of cases) {
+  for (const isMobile of [false, true]) {
+    test(`${place.name} on ${isMobile ? 'iPhone viewport' : 'desktop'}`, async () => {
+      const context = await (isMobile ? mobile : desktop).newContext(isMobile
+        ? { ...iphone } : { viewport: { width: 1440, height: 900 } });
+      try {
+        const page = await context.newPage();
+        const requests = [];
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        let fail = false;
+        let empty = true;
+        const fixture = id => ({
+          id, sourceId: 'windy:' + id, provider: 'windy', providerName: 'Windy',
+          title: 'Test fixture ' + id,
+          images: { current: { preview: 'https://imgproxy.windy.com/test-fixture.png' } },
+          urls: { detail: 'https://www.windy.com/webcams/' + id },
+          player: { day: 'https://webcams.windy.com/webcams/public/embed/player/' + id }
+        });
+        await page.route('**/*', async route => {
+          const url = new URL(route.request().url());
+          if (url.origin === appUrl && url.pathname === '/') {
+            return route.fulfill({ contentType: 'text/html', body: app });
+          }
+          if (url.origin === appUrl && url.pathname.endsWith('.json')) {
+            return route.fulfill({ contentType: 'application/json', body: '{}' });
+          }
+          if (url.hostname === 'geocoding-api.open-meteo.com') {
+            assert.equal(url.searchParams.get('name'), place.name);
+            return route.fulfill({ json: { results: [place] } });
+          }
+          if (url.hostname === 'imgproxy.windy.com') {
+            return route.fulfill({ contentType: 'image/svg+xml',
+              body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"/>' });
+          }
+          if (url.origin !== api) return route.abort();
+          const headers = { 'access-control-allow-origin': appUrl };
+          if (url.pathname === '/providers') return route.fulfill({ headers, json: { providers: registry } });
+          requests.push(url.searchParams);
+          if (fail) return route.fulfill({ status: 502, headers, json: { error: 'fixture failure' } });
+          let webcams = [fixture(1), fixture(1)];
+          let nextCursor = '{"windy":2}';
+          if (empty && url.searchParams.get('radius') === '25') {
+            webcams = [];
+            nextCursor = null;
+          } else if (url.searchParams.has('cursor')) {
+            webcams = [fixture(1), fixture(2)];
+            nextCursor = null;
+          }
+          return route.fulfill({ headers, json: { webcams, nextCursor, providers: registry } });
+        });
+
+        await page.goto(appUrl + '/#liveview');
+        const select = page.locator('[name="provider"]');
+        await select.locator('option[value="feratel"][disabled]').waitFor({ state: 'attached' });
+        await page.locator('#ss132-city').fill(place.name);
+        await page.locator('#ss126-form [type="submit"]').click();
+        await page.locator('#ss127-choices button').click();
+        await page.locator('.ss131-camera').waitFor();
+        assert.equal(requests[0].get('lat'), String(place.latitude));
+        assert.equal(requests[0].get('lon'), String(place.longitude));
+        assert.deepEqual(requests.slice(0, 2).map(query => query.get('radius')), ['25', '50']);
+        assert.equal(requests[0].get('providers'), 'all');
+        assert.match(await page.locator('.ss131-camera .mini-muted').first().textContent(), /Windy/);
+        assert.equal(await page.locator('.ss131-camera').count(), 1);
+        assert.equal(await page.locator('.ss131-camera a').count(), 2);
+
+        await page.locator('.ss131-image').click();
+        await page.locator('.ss131-zoom[open]').waitFor();
+        await page.locator('.ss131-zoom button').click();
+        await page.locator('.ss131-zoom').waitFor({ state: 'detached' });
+        await page.locator('#ss126-results > button').click();
+        await page.getByText('Test fixture 2', { exact: true }).waitFor();
+        assert.equal(requests.at(-1).get('cursor'), '{"windy":2}');
+        assert.equal(await page.locator('.ss131-camera').count(), 2);
+
+        await page.locator('[data-ss131-cols="3"]').click();
+        const columns = await page.locator('.ss131-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns);
+        assert.equal(columns.split(' ').length, isMobile ? 2 : 3);
+        const shell = await page.locator('.shell').boundingBox();
+        assert.ok(isMobile ? shell.width <= iphone.viewport.width : shell.width > 900);
+        assert.equal(await page.locator('a[href="https://winterthur.roundshot.com/"]').count(),
+          place.name === 'Winterthur' ? 1 : 0);
+
+        empty = false;
+        fail = true;
+        await select.selectOption('windy');
+        const retry = page.locator('#ss126-results > button');
+        await retry.waitFor();
+        assert.match(await retry.textContent(), /Retry|Erneut/i);
+        assert.equal(requests.at(-1).get('providers'), 'windy');
+        fail = false;
+        await retry.click();
+        await page.locator('.ss131-camera').waitFor();
+        assert.equal(requests.at(-1).get('radius'), '25');
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+}
