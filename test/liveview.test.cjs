@@ -84,6 +84,8 @@ for (const place of cases) {
         });
 
         await page.goto(appUrl + '/#liveview');
+        assert.match(await page.title(), /SMART SECURITY V134\.1/);
+        assert.equal(await page.locator('.ss50-version').textContent(), 'V134.1');
         const select = page.locator('[name="provider"]');
         await select.locator('option[value="feratel"][disabled]').waitFor({ state: 'attached' });
         const radius = page.locator('[name="radius"]');
