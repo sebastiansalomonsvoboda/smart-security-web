@@ -90,20 +90,34 @@ for (const place of cases) {
         await action.waitFor();
         assert.equal(await page.locator('.quickgrid .quick-card').count(), 8);
         assert.equal(await page.locator('.quickgrid [data-go="liveview"]').count(), 0);
-        const symbol = action.locator('span[aria-hidden="true"]');
-        assert.equal(await symbol.textContent(), '◉');
+        const symbol = action.locator('.hero-action-icon[aria-hidden="true"]');
         assert.ok(await symbol.isVisible());
         assert.match(await action.ariaSnapshot(), /button "LIVE VIEW"/);
         const assertActionRow = async () => {
           const actions = await page.locator('.hero-actions button').evaluateAll(buttons =>
             buttons.map(button => {
               const { x, right, y, height } = button.getBoundingClientRect();
-              return { go: button.dataset.go, x, right, y, height };
+              const style = getComputedStyle(button);
+              const icon = button.querySelector('.hero-action-icon');
+              const label = button.querySelector('.hero-action-label');
+              const iconBox = icon.getBoundingClientRect();
+              const labelBox = label.getBoundingClientRect();
+              return {
+                go: button.dataset.go, x, right, y, height,
+                font: [style.fontFamily, style.fontSize, style.fontWeight],
+                icon: [iconBox.width, iconBox.height],
+                gap: Math.abs(iconBox.right - labelBox.left)
+              };
             }));
           assert.deepEqual(actions.map(button => button.go), ['emergency', 'bot', 'liveview']);
           assert.equal(new Set(actions.map(button => button.y)).size, 1);
           assert.ok(actions[0].right <= actions[1].x && actions[1].right <= actions[2].x);
-          assert.ok(actions.every(button => button.height >= 44));
+          assert.ok(actions.every(button => button.height >= 44 && button.height === actions[0].height));
+          for (const button of actions) {
+            assert.deepEqual(button.font, actions[0].font);
+            assert.deepEqual(button.icon, [12, 12]);
+            assert.equal(button.gap, 4);
+          }
           assert.ok(actions[2].right <= page.viewportSize().width);
         };
         await assertActionRow();
