@@ -137,6 +137,36 @@ for (const place of cases) {
         await action.waitFor();
 
         await page.locator('.nav-tab[data-tab="more"]').click();
+        const tools = page.locator('.ss-more-tools');
+        const partner = page.locator('[data-ss-ad-slot="more-banner"]');
+        assert.deepEqual(await tools.locator('[data-go]').evaluateAll(buttons =>
+          buttons.map(button => button.dataset.go)), ['ai', 'transport', 'topics', 'check', 'liveview']);
+        if (isMobile) {
+          const partnerFits = () => partner.evaluate(el => {
+            const area = el.getBoundingClientRect();
+            const screen = document.getElementById('screen').getBoundingClientRect();
+            return area.top >= screen.top && area.bottom <= screen.bottom;
+          });
+          assert.ok(await partnerFits());
+          await page.setViewportSize({ width: 320, height: 568 });
+          assert.ok(await partnerFits());
+          await page.setViewportSize(iphone.viewport);
+        }
+        const info = page.locator('.ss-more-group').nth(0);
+        const settings = page.locator('.ss-more-group').nth(1);
+        assert.equal(await page.locator('.ss-more-group[open]').count(), 0);
+        await info.locator(':scope > summary').click();
+        assert.ok(await info.locator('[data-go="premium"]').isVisible());
+        await info.locator('.ss92-info summary').first().click();
+        assert.ok(await info.locator('.ss106-book-actions a').first().isVisible());
+        await info.locator('.ss92-info summary').last().click();
+        assert.match(await info.locator('.ss92-info[open]').last().textContent(), /Sebastian/);
+        await info.locator(':scope > summary').click();
+        await settings.locator(':scope > summary').click();
+        assert.ok(await settings.locator('[data-ss42-language]').isVisible());
+        assert.ok(await settings.locator('[data-go="check"]').isVisible());
+        assert.ok(await settings.locator('.ss42-privacy summary').isVisible());
+        await settings.locator(':scope > summary').click();
         await page.locator('.ss42-more-row[data-go="liveview"]').click();
         await page.locator('#ss126-form').waitFor();
         await page.locator('#screen .back[data-go="more"]').click();
