@@ -55,7 +55,9 @@
       "nationalOnly": "Das ist eine nationale Behördeneinschätzung. Lokale Risiken können abweichen.",
       "preview": "Vorschau mit Quellen auf diesem Gerät. Die KI-Verbindung ist noch nicht eingerichtet.",
       "coverage": "Überwacht offizielle Reisehinweise und passende lokale Meldungen. Wetterwarnungen, Naturgefahren und Verkehrsstörungen sind noch nicht angebunden.",
-      "profiles": ["Reiseprofil (optional)", "Allgemein", "Familie", "Geschäftsreise", "Outdoor", "Barrierearme Reise"]
+      "profiles": ["Reiseprofil (optional)", "Allgemein", "Familie", "Geschäftsreise", "Outdoor", "Barrierearme Reise"],
+      "testPush": "Test-Push senden",
+      "testPushAccepted": "Der Push-Dienst hat den Test angenommen. Bitte die Benachrichtigung auf diesem Gerät prüfen."
     },
     "en": {
       "report": "SMART TRAVEL REPORT",
@@ -111,7 +113,9 @@
       "nationalOnly": "These are national official assessments. Local conditions may differ.",
       "preview": "On-device source preview. The AI connection is not configured yet.",
       "coverage": "Monitors official travel advice and matching local news. Weather alerts, natural hazards and traffic disruptions are not connected yet.",
-      "profiles": ["Travel profile (optional)", "General", "Family", "Business", "Outdoor", "Accessible travel"]
+      "profiles": ["Travel profile (optional)", "General", "Family", "Business", "Outdoor", "Accessible travel"],
+      "testPush": "Send test push",
+      "testPushAccepted": "The push service accepted the test. Check the notification on this device."
     },
     "fr": {
       "report": "SMART TRAVEL REPORT",
@@ -167,7 +171,9 @@
       "nationalOnly": "Ces évaluations officielles sont nationales. La situation locale peut varier.",
       "preview": "Aperçu des sources sur cet appareil. La connexion à l’IA n’est pas encore configurée.",
       "coverage": "Surveille les avis officiels et les actualités locales pertinentes. Les alertes météo, risques naturels et perturbations du trafic ne sont pas encore intégrés.",
-      "profiles": ["Profil de voyage (facultatif)", "Général", "Famille", "Affaires", "Plein air", "Voyage accessible"]
+      "profiles": ["Profil de voyage (facultatif)", "Général", "Famille", "Affaires", "Plein air", "Voyage accessible"],
+      "testPush": "Envoyer un test push",
+      "testPushAccepted": "Le service push a accepté le test. Vérifiez la notification sur cet appareil."
     },
     "it": {
       "report": "SMART TRAVEL REPORT",
@@ -223,7 +229,9 @@
       "nationalOnly": "Le valutazioni ufficiali sono nazionali. Le condizioni locali possono variare.",
       "preview": "Anteprima delle fonti sul dispositivo. Il collegamento all’IA non è ancora configurato.",
       "coverage": "Monitora gli avvisi ufficiali e le notizie locali pertinenti. Allerte meteo, rischi naturali e disagi del traffico non sono ancora integrati.",
-      "profiles": ["Profilo di viaggio (facoltativo)", "Generale", "Famiglia", "Affari", "Outdoor", "Viaggio accessibile"]
+      "profiles": ["Profilo di viaggio (facoltativo)", "Generale", "Famiglia", "Affari", "Outdoor", "Viaggio accessibile"],
+      "testPush": "Invia notifica di prova",
+      "testPushAccepted": "Il servizio push ha accettato il test. Controlla la notifica su questo dispositivo."
     }
   };
   const catalog = [
@@ -480,6 +488,18 @@
     if (!registration || !root.isConnected) return;
     const subscription = await registration.pushManager.getSubscription();
     settings.insertAdjacentHTML('afterbegin',button(t(lang,subscription ? 'disablePush' : 'enablePush'),'data-ss135-push'));
+    if (data.staging && subscription) {
+      settings.insertAdjacentHTML('beforeend',button(t(lang,'testPush'),'data-ss135-test-push'));
+      settings.querySelector('[data-ss135-test-push]').onclick = async event => {
+        const control=event.currentTarget;
+        control.disabled=true;
+        try {
+          await api('/staging/push-test','POST',{endpoint:subscription.endpoint});
+          status.textContent=t(lang,'testPushAccepted');
+        } catch { status.textContent=t(lang,'unavailable'); }
+        finally { control.disabled=false; }
+      };
+    }
     settings.querySelector('[data-ss135-push]').onclick = async () => {
       try {
         if (subscription) {
