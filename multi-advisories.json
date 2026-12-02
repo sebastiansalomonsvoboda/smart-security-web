@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-02T02:50:40.817633+00:00"
+      "checked_at": "2026-12-02T08:59:47.077342+00:00"
     },
     "AU": {
       "generated": null,
@@ -772,7 +772,7 @@
         },
         "AR": {
           "level": 0,
-          "updated": "2026-11-11",
+          "updated": "2026-12-02",
           "url": "https://www.smartraveller.gov.au/destinations/americas/argentina"
         },
         "AM": {
@@ -792,7 +792,7 @@
         },
         "BH": {
           "level": 2,
-          "updated": "2026-10-23",
+          "updated": "2026-12-02",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/bahrain"
         },
         "BD": {
@@ -877,12 +877,12 @@
         },
         "CN": {
           "level": 1,
-          "updated": "2026-11-20",
+          "updated": "2026-12-02",
           "url": "https://www.smartraveller.gov.au/destinations/asia/china"
         },
         "CO": {
           "level": 1,
-          "updated": "2026-10-06",
+          "updated": "2026-12-02",
           "url": "https://www.smartraveller.gov.au/destinations/americas/colombia"
         },
         "CR": {
@@ -957,7 +957,7 @@
         },
         "FJ": {
           "level": 0,
-          "updated": "2026-11-25",
+          "updated": "2026-12-02",
           "url": "https://www.smartraveller.gov.au/destinations/pacific/fiji"
         },
         "FI": {
@@ -1042,12 +1042,12 @@
         },
         "IR": {
           "level": 3,
-          "updated": "2026-10-29",
+          "updated": "2026-12-02",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/iran"
         },
         "IQ": {
           "level": 3,
-          "updated": "2026-09-02",
+          "updated": "2026-12-02",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/iraq"
         },
         "IE": {
@@ -1057,7 +1057,7 @@
         },
         "IL": {
           "level": 2,
-          "updated": "2026-10-15",
+          "updated": "2026-12-02",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/israel"
         },
         "IT": {
@@ -1077,7 +1077,7 @@
         },
         "JO": {
           "level": 1,
-          "updated": "2026-11-20",
+          "updated": "2026-12-02",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/jordan"
         },
         "KZ": {
@@ -1097,7 +1097,7 @@
         },
         "KW": {
           "level": 2,
-          "updated": "2026-10-30",
+          "updated": "2026-12-02",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/kuwait"
         },
         "KG": {
@@ -1112,7 +1112,7 @@
         },
         "LB": {
           "level": 3,
-          "updated": "2026-09-24",
+          "updated": "2026-12-02",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/lebanon"
         },
         "LY": {
@@ -1232,7 +1232,7 @@
         },
         "OM": {
           "level": 1,
-          "updated": "2026-11-20",
+          "updated": "2026-12-02",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/oman"
         },
         "PK": {
@@ -1452,7 +1452,7 @@
         },
         "VE": {
           "level": 3,
-          "updated": "2026-09-07",
+          "updated": "2026-12-02",
           "url": "https://www.smartraveller.gov.au/destinations/americas/venezuela"
         },
         "VN": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-02T02:50:40.817633+00:00"
+      "checked_at": "2026-12-02T08:59:47.077342+00:00"
     }
   }
 }
