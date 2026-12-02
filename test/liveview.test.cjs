@@ -57,6 +57,12 @@ for (const place of cases) {
           if (url.origin === appUrl && url.pathname === '/') {
             return route.fulfill({ contentType: 'text/html', body: app });
           }
+          if (url.origin === appUrl && ['/v135.js', '/v135.css'].includes(url.pathname)) {
+            return route.fulfill({
+              contentType: url.pathname.endsWith('.js') ? 'application/javascript' : 'text/css',
+              body: readFileSync(path.join(__dirname, '..', path.basename(url.pathname)))
+            });
+          }
           if (url.origin === appUrl && url.pathname.endsWith('.json')) {
             return route.fulfill({ contentType: 'application/json', body: '{}' });
           }
@@ -176,8 +182,8 @@ for (const place of cases) {
         await page.locator('#screen .back[data-go="more"]').waitFor();
         await page.locator('.nav-tab[data-tab="home"]').click();
         await action.click();
-        assert.match(await page.title(), /SMART SECURITY V134\.3/);
-        assert.equal(await page.locator('.ss50-version').textContent(), 'V134.3');
+        assert.match(await page.title(), /SMART SECURITY V135/);
+        assert.equal(await page.locator('.ss50-version').textContent(), 'V135');
         const select = page.locator('[name="provider"]');
         await select.locator('option[value="feratel"][disabled]').waitFor({ state: 'attached' });
         const radius = page.locator('[name="radius"]');
