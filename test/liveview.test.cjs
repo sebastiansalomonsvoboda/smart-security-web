@@ -85,7 +85,28 @@ for (const place of cases) {
           return route.fulfill({ headers, json: { webcams, nextCursor, providers: registry } });
         });
 
+        await page.goto(appUrl + '/');
+        const tile = page.locator('.quickgrid .quick-card[data-go="liveview"]');
+        await tile.waitFor();
+        assert.equal(await page.locator('.quickgrid .quick-card').count(), 9);
+        assert.equal(await tile.locator('strong').textContent(), 'LIVE VIEW');
+        assert.equal((await tile.boundingBox()).width,
+          (await page.locator('.quickgrid .quick-card[data-go="travel"]').boundingBox()).width);
+        await tile.click();
+        await page.locator('#ss126-form').waitFor();
+        await page.locator('#screen .back[data-go="home"]').click();
+        await tile.waitFor();
+
+        await page.locator('.nav-tab[data-tab="more"]').click();
+        await page.locator('.ss42-more-row[data-go="liveview"]').click();
+        await page.locator('#ss126-form').waitFor();
+        await page.locator('#screen .back[data-go="more"]').click();
+        await page.locator('.ss42-more-row[data-go="liveview"]').waitFor();
+
         await page.goto(appUrl + '/#liveview');
+        await page.locator('#screen .back[data-go="more"]').waitFor();
+        await page.locator('.nav-tab[data-tab="home"]').click();
+        await tile.click();
         assert.match(await page.title(), /SMART SECURITY V134\.2/);
         assert.equal(await page.locator('.ss50-version').textContent(), 'V134.2');
         const select = page.locator('[name="provider"]');
