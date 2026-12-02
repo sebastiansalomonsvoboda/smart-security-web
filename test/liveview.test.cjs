@@ -90,7 +90,10 @@ for (const place of cases) {
         await action.waitFor();
         assert.equal(await page.locator('.quickgrid .quick-card').count(), 8);
         assert.equal(await page.locator('.quickgrid [data-go="liveview"]').count(), 0);
-        assert.equal(await action.textContent(), 'LIVE VIEW');
+        const symbol = action.locator('span[aria-hidden="true"]');
+        assert.equal(await symbol.textContent(), '◉');
+        assert.ok(await symbol.isVisible());
+        assert.match(await action.ariaSnapshot(), /button "LIVE VIEW"/);
         const assertActionRow = async () => {
           const actions = await page.locator('.hero-actions button').evaluateAll(buttons =>
             buttons.map(button => {
