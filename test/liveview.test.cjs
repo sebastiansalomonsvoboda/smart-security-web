@@ -86,16 +86,38 @@ for (const place of cases) {
         });
 
         await page.goto(appUrl + '/');
-        const tile = page.locator('.quickgrid .quick-card[data-go="liveview"]');
-        await tile.waitFor();
-        assert.equal(await page.locator('.quickgrid .quick-card').count(), 9);
-        assert.equal(await tile.locator('strong').textContent(), 'LIVE VIEW');
-        assert.equal((await tile.boundingBox()).width,
-          (await page.locator('.quickgrid .quick-card[data-go="travel"]').boundingBox()).width);
-        await tile.click();
+        const action = page.locator('.hero-actions [data-go="liveview"]');
+        await action.waitFor();
+        assert.equal(await page.locator('.quickgrid .quick-card').count(), 8);
+        assert.equal(await page.locator('.quickgrid [data-go="liveview"]').count(), 0);
+        assert.equal(await action.textContent(), 'LIVE VIEW');
+        const assertActionRow = async () => {
+          const actions = await page.locator('.hero-actions button').evaluateAll(buttons =>
+            buttons.map(button => {
+              const { x, right, y, height } = button.getBoundingClientRect();
+              return { go: button.dataset.go, x, right, y, height };
+            }));
+          assert.deepEqual(actions.map(button => button.go), ['emergency', 'bot', 'liveview']);
+          assert.equal(new Set(actions.map(button => button.y)).size, 1);
+          assert.ok(actions[0].right <= actions[1].x && actions[1].right <= actions[2].x);
+          assert.ok(actions.every(button => button.height >= 44));
+          assert.ok(actions[2].right <= page.viewportSize().width);
+        };
+        await assertActionRow();
+        if (isMobile) {
+          const allTilesVisible = await page.locator('.quickgrid').evaluate(el => {
+            const screen = document.getElementById('screen');
+            return el.getBoundingClientRect().bottom <= screen.getBoundingClientRect().bottom;
+          });
+          assert.ok(allTilesVisible);
+          await page.setViewportSize({ width: 320, height: 568 });
+          await assertActionRow();
+          await page.setViewportSize(iphone.viewport);
+        }
+        await action.click();
         await page.locator('#ss126-form').waitFor();
         await page.locator('#screen .back[data-go="home"]').click();
-        await tile.waitFor();
+        await action.waitFor();
 
         await page.locator('.nav-tab[data-tab="more"]').click();
         await page.locator('.ss42-more-row[data-go="liveview"]').click();
@@ -106,9 +128,9 @@ for (const place of cases) {
         await page.goto(appUrl + '/#liveview');
         await page.locator('#screen .back[data-go="more"]').waitFor();
         await page.locator('.nav-tab[data-tab="home"]').click();
-        await tile.click();
-        assert.match(await page.title(), /SMART SECURITY V134\.2/);
-        assert.equal(await page.locator('.ss50-version').textContent(), 'V134.2');
+        await action.click();
+        assert.match(await page.title(), /SMART SECURITY V134\.3/);
+        assert.equal(await page.locator('.ss50-version').textContent(), 'V134.3');
         const select = page.locator('[name="provider"]');
         await select.locator('option[value="feratel"][disabled]').waitFor({ state: 'attached' });
         const radius = page.locator('[name="radius"]');
