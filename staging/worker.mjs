@@ -1,4 +1,6 @@
 const API = '/api/v135/';
+const BETA = '/api/v135-beta/';
+const DOMAIN_ORIGIN = 'https://security.alpine-eye.com';
 const CAMERAS = '/v135-stage/liveview/';
 const CAMERAS_ORIGIN = 'https://liveview.smart-security.workers.dev';
 
@@ -51,6 +53,24 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
         }
         const access = await authorize(env,url,assertion);
         if (access !== 204) return blocked(access);
+        if (url.pathname.startsWith(BETA)) {
+          const path = url.pathname.slice(BETA.length);
+          if (url.origin !== DOMAIN_ORIGIN || request.headers.get('Sec-Fetch-Site') === 'cross-site' ||
+              (request.headers.has('Origin') && request.headers.get('Origin') !== DOMAIN_ORIGIN) ||
+              (request.method === 'POST' && request.headers.get('Origin') !== DOMAIN_ORIGIN)) return blocked(403);
+          if (!((path === 'health' && request.method === 'GET') || (path === 'ask' && request.method === 'POST'))) {
+            return new Response(null,{status:404,headers:{'Cache-Control':'private, no-store'}});
+          }
+          if (!env.LEGACY_AI) return Response.json({error:'not_ready'},{status:503,headers:{'Cache-Control':'private, no-store'}});
+          const headers = new Headers({Origin:DOMAIN_ORIGIN});
+          for (const name of ['Content-Type','CF-Connecting-IP']) {
+            if (request.headers.has(name)) headers.set(name,request.headers.get(name));
+          }
+          const reply = await env.LEGACY_AI.fetch(new Request(new URL('/'+path,DOMAIN_ORIGIN),{
+            method:request.method,headers,body:request.body,duplex:'half',redirect:'manual'
+          }));
+          return privateResponse(reply);
+        }
         if (url.pathname.startsWith(CAMERAS)) {
           const route = url.pathname.slice(CAMERAS.length);
           if (request.method !== 'GET' || !['cameras','providers'].includes(route)) {

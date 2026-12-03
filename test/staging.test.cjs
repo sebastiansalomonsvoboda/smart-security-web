@@ -81,3 +81,34 @@ test('all staging assets fail closed for missing or rejected assertions and serv
   });
   assert.equal(unavailable.status,503);
 });
+
+test('custom domain beta stays private and only forwards approved same-origin requests',async()=>{
+  const {default:worker}=await import('../staging/worker.mjs');
+  const origin='https://security.alpine-eye.com';
+  const url=origin+'/api/v135-beta/';
+  const session={'Cf-Access-Jwt-Assertion':'fixture-only',Cookie:'session=private'};
+  let calls=0;
+  const env={
+    INTELLIGENCE:{fetch:async()=>new Response(null,{status:204})},
+    LEGACY_AI:{async fetch(request){
+      calls++;
+      assert.equal(request.url,origin+'/ask');
+      assert.equal(request.headers.get('Origin'),origin);
+      assert.equal(request.headers.get('CF-Connecting-IP'),'192.0.2.1');
+      assert.equal(request.headers.get('Cookie'),null);
+      assert.equal(request.headers.get('Cf-Access-Jwt-Assertion'),null);
+      assert.deepEqual(await request.json(),{consent:true});
+      return Response.json({parts:[]});
+    }}
+  };
+  assert.equal((await worker.fetch(new Request(url+'health'),env)).status,401);
+  assert.equal((await worker.fetch(new Request(url+'health',{headers:session}),{...env,LEGACY_AI:null})).status,503);
+  assert.equal((await worker.fetch(new Request(url+'health',{headers:{...session,Origin:'https://example.test'}}),env)).status,403);
+  assert.equal((await worker.fetch(new Request(url+'ask',{method:'POST',headers:session}),env)).status,403);
+  assert.equal((await worker.fetch(new Request(url+'unknown',{headers:session}),env)).status,404);
+  assert.equal((await worker.fetch(new Request(url+'ask',{
+    method:'POST',headers:{...session,Origin:origin,'CF-Connecting-IP':'192.0.2.1','Content-Type':'application/json'},
+    body:JSON.stringify({consent:true})
+  }),env)).status,200);
+  assert.equal(calls,1);
+});

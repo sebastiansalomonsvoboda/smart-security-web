@@ -19,4 +19,13 @@ await writeFile(join(output,'v135-config.json'),JSON.stringify({api:'/api/v135'}
 const html = await readFile(join(root,'index.html'),'utf8');
 const marker = "const ssLiveviewApi = 'https://liveview.smart-security.workers.dev';";
 if (html.split(marker).length !== 2) throw new Error('The staging camera API marker has changed.');
-await writeFile(join(output,'index.html'),html.replace(marker,"const ssLiveviewApi = '/v135-stage/liveview';"));
+let staged = html.replace(marker,"const ssLiveviewApi = '/v135-stage/liveview';");
+if (profile === '--domain') {
+  const legacy = "const u=new URL('https://smart-security-ai.smart-security.workers.dev');";
+  if (staged.split(legacy).length !== 2) throw new Error('The legacy AI endpoint marker has changed.');
+  staged = staged.replace(legacy,"const u=new URL('/api/v135-beta/',location.origin);")
+    .replace("new URL('/health',u)","new URL('health',u)")
+    .replace("new URL('/ask',u)","new URL('ask',u)");
+  await writeFile(join(output,'ai-config.json'),JSON.stringify({endpoint:'/api/v135-beta/',mode:'beta'})+'\n');
+}
+await writeFile(join(output,'index.html'),staged);
