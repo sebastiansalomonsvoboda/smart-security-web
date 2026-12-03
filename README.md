@@ -32,3 +32,13 @@ Die Chromium-Suite `node --test test/*.test.cjs` prüft die bestehende LIVE VIEW
 ### Cloudflare-Staging für V135
 
 Der separate Worker unter `staging/` erzeugt mit `node staging/build.mjs` seine eigenen Assets, aktiviert die private Service Binding für die V135-API und stellt LIVE VIEW im Staging über einen authentifizierten Lesezugang zur vorhandenen Kamera-API bereit. Die Standardkonfiguration der produktiven Web-App bleibt unverändert. Das [Staging-Runbook](https://github.com/sebastiansalomonsvoboda/smart-security-ai/blob/v135-premium-intelligence/v135/STAGING.md) beschreibt alle Dashboard-Einstellungen, zulässigen Berechtigungen und Abnahmeschritte.
+
+## ALPINE EYE · V135 Rebranding
+
+Die Web-Oberfläche bereitet ALPINE EYE als Textmarke in der kompakten Kopfzeile vor. Der freigegebene AE-Logo-Master war in den verfügbaren Projektdateien nicht vorhanden und wurde angefordert. Es wurden keine Ersatzgrafiken angelegt. Bestehende App-Icons, das E-Book und historische PDF-Marken bleiben bis zur Freigabe ihrer jeweiligen Originaldateien unverändert.
+
+Im goldenen Startseitenbereich führen Notruf, AE INTELLIGENCE und LIVE VIEW in einer Zeile zu den bestehenden Funktionen. Der Offline-Safety-Bot bleibt über seinen Schnellzugriff und die untere Navigation erreichbar. Unter «Mehr» finden sich acht Einträge im zweispaltigen Raster, einschliesslich TRAVEL REPORT, SMART ALERT und AE PREMIUM. Das bestehende Partnerfeld ist inaktiv. Die aktualisierten Beschriftungen sind auf DE, EN, FR und IT verfügbar.
+
+Die vom Betreiber gemeldete erfolgreiche Access-Anmeldung vom 03.12.2026 um 01:21:36 ist festgehalten. Der öffentliche Staging-Endpunkt ist laut Betreiber zurzeit unerreichbar. Dieser Branch enthält ausschliesslich die lokal geprüfte Web-Oberfläche. Die Staging-Sperre, Worker-Namen, Secrets und Monetarisierung wurden nicht geändert. Vor einer späteren Staging-Abnahme sind der unveränderte AE-Logo-Master und ein erreichbarer geschützter Host erforderlich.
+
+Geprüft: 13 lokale Tests bestanden, darunter zehn Chromium-Browserläufe in DE, EN, FR und IT mit iPhone-, Android-, Tablet- und Desktop-Profilen. Bei 320 und 390 Pixel Breite bleiben die drei Aktionen in einer Zeile und der Partnerbereich sichtbar. Die lokalen Tests decken Navigation, bestehende LIVE-VIEW-Funktionen sowie die Staging-Zugriffssperre ab. Es fand kein Cloudflare-Deployment und kein Live-Staging-Test statt.

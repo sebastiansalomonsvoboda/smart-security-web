@@ -115,7 +115,7 @@ for (const place of cases) {
                 gap: Math.abs(iconBox.right - labelBox.left)
               };
             }));
-          assert.deepEqual(actions.map(button => button.go), ['emergency', 'bot', 'liveview']);
+          assert.deepEqual(actions.map(button => button.go), ['emergency', 'ai', 'liveview']);
           assert.equal(new Set(actions.map(button => button.y)).size, 1);
           assert.ok(actions[0].right <= actions[1].x && actions[1].right <= actions[2].x);
           assert.ok(actions.every(button => button.height >= 44 && button.height === actions[0].height));
@@ -146,7 +146,7 @@ for (const place of cases) {
         const tools = page.locator('.ss-more-tools');
         const partner = page.locator('[data-ss-ad-slot="more-banner"]');
         assert.deepEqual(await tools.locator('[data-go]').evaluateAll(buttons =>
-          buttons.map(button => button.dataset.go)), ['ai', 'transport', 'topics', 'check', 'liveview']);
+          buttons.map(button => button.dataset.go)), ['ai', 'liveview', 'travelreport', 'smartalert', 'transport', 'check', 'topics', 'premium']);
         if (isMobile) {
           const partnerFits = () => partner.evaluate(el => {
             const area = el.getBoundingClientRect();
@@ -162,7 +162,7 @@ for (const place of cases) {
         const settings = page.locator('.ss-more-group').nth(1);
         assert.equal(await page.locator('.ss-more-group[open]').count(), 0);
         await info.locator(':scope > summary').click();
-        assert.ok(await info.locator('[data-go="premium"]').isVisible());
+        assert.ok(await tools.locator('[data-go="premium"]').isVisible());
         await info.locator('.ss92-info summary').first().click();
         assert.ok(await info.locator('.ss106-book-actions a').first().isVisible());
         await info.locator('.ss92-info summary').last().click();
@@ -182,7 +182,7 @@ for (const place of cases) {
         await page.locator('#screen .back[data-go="more"]').waitFor();
         await page.locator('.nav-tab[data-tab="home"]').click();
         await action.click();
-        assert.match(await page.title(), /SMART SECURITY V135/);
+        assert.match(await page.title(), /ALPINE EYE V135/);
         assert.equal(await page.locator('.ss50-version').textContent(), 'V135');
         const select = page.locator('[name="provider"]');
         await select.locator('option[value="feratel"][disabled]').waitFor({ state: 'attached' });

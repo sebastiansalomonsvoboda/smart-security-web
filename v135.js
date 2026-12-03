@@ -2,7 +2,7 @@
 (() => {
   const I = {
     "de": {
-      "report": "SMART TRAVEL REPORT",
+      "report": "TRAVEL REPORT",
       "alert": "SMART ALERT",
       "planned": "Geplantes Angebot · kein Kauf möglich",
       "destination": "Reiseziel",
@@ -60,7 +60,7 @@
       "testPushAccepted": "Der Push-Dienst hat den Test angenommen. Bitte die Benachrichtigung auf diesem Gerät prüfen."
     },
     "en": {
-      "report": "SMART TRAVEL REPORT",
+      "report": "TRAVEL REPORT",
       "alert": "SMART ALERT",
       "planned": "Planned offer · purchases unavailable",
       "destination": "Destination",
@@ -118,7 +118,7 @@
       "testPushAccepted": "The push service accepted the test. Check the notification on this device."
     },
     "fr": {
-      "report": "SMART TRAVEL REPORT",
+      "report": "TRAVEL REPORT",
       "alert": "SMART ALERT",
       "planned": "Offre prévue · achat indisponible",
       "destination": "Destination",
@@ -176,7 +176,7 @@
       "testPushAccepted": "Le service push a accepté le test. Vérifiez la notification sur cet appareil."
     },
     "it": {
-      "report": "SMART TRAVEL REPORT",
+      "report": "TRAVEL REPORT",
       "alert": "SMART ALERT",
       "planned": "Offerta prevista · acquisto non disponibile",
       "destination": "Destinazione",
@@ -241,9 +241,9 @@
     [['LIVE VIEW','LIVE VIEW','LIVE VIEW','LIVE VIEW'],[
       ['2 Kameras · 5 km · Single','2 cameras · 5 km · Single','2 caméras · 5 km · Single','2 webcam · 5 km · Single'],
       ['Weltweit · 250 km · Quad / Matrix · Zeitraffer · Favoriten · Auto-Refresh','Worldwide · 250 km · Quad / Matrix · timelapse · favourites · auto-refresh','Monde · 250 km · Quad / Matrix · accéléré · favoris · actualisation auto','Mondo · 250 km · Quad / Matrix · timelapse · preferiti · aggiornamento auto']]],
-    [['SMART SECURITY AI','SMART SECURITY AI','SMART SECURITY AI','SMART SECURITY AI'],[
+    [['AE INTELLIGENCE','AE INTELLIGENCE','AE INTELLIGENCE','AE INTELLIGENCE'],[
       ['Begrenzt','Limited','Limitée','Limitata'],['Erweitert','Extended','Étendue','Estesa']]],
-    [['SMART TRAVEL REPORT & PDF','SMART TRAVEL REPORT & PDF','SMART TRAVEL REPORT & PDF','SMART TRAVEL REPORT e PDF'],[
+    [['TRAVEL REPORT & PDF','TRAVEL REPORT & PDF','TRAVEL REPORT & PDF','TRAVEL REPORT e PDF'],[
       '—',['10 Berichte / Monat','10 reports / month','10 rapports / mois','10 rapporti / mese']]],
     [['SMART ALERT','SMART ALERT','SMART ALERT','SMART ALERT'],['—',['5 Reiseziele','5 destinations','5 destinations','5 destinazioni']]],
     [['Werbung ausserhalb von SOS','Ads outside SOS','Publicité hors SOS','Pubblicità fuori SOS'],['✓','—']]
@@ -280,7 +280,7 @@
   function comparison(lang) {
     const index = ['de','en','fr','it'].indexOf(lng(lang));
     const v = names => Array.isArray(names) ? names[index] : names;
-    return head(lang, 'SMART SECURITY PREMIUM') + `<section class="panel ss135-panel">
+    return head(lang, 'AE PREMIUM') + `<section class="panel ss135-panel">
       <p>${t(lang,'planned')}</p><strong>CHF 4.90 / ${v(['Monat','month','mois','mese'])} · CHF 39.90 / ${v(['Jahr','year','an','anno'])}</strong>
       <table class="ss135-comparison"><thead><tr><th scope="col">${v(['Funktion','Feature','Fonction','Funzione'])}</th><th scope="col">BASIC</th><th scope="col">${lock}PREMIUM</th></tr></thead>
       <tbody>${catalog.map(([feature, values]) => `<tr><th scope="row">${v(feature)}</th><td>${v(values[0])}</td><td>${v(values[1])}</td></tr>`).join('')}</tbody></table>
@@ -340,7 +340,7 @@
     root.ss135ReportId = report.id;
     const node = document.createElement('section');
     node.className = 'panel ss135-panel ss135-report';
-    node.innerHTML = `<h2>✦ SMART SECURITY · ${escape(report.destination)}</h2><p>${escape(report.origin)} → ${escape(report.destination)} · ${escape(report.start)} – ${escape(report.end)}</p>
+    node.innerHTML = `<h2>ALPINE EYE · ${escape(report.destination)}</h2><p>${escape(report.origin)} → ${escape(report.destination)} · ${escape(report.start)} – ${escape(report.end)}</p>
       <small>${t(lang,'created')} · ${escape(dt(report.created,lang))}</small>
       ${report.preview ? `<p>${t(lang,'preview')}</p>` : ''}
       ${report.stay ? `<p>${t(lang,'accommodation')} · ${escape(report.stay)}</p>` : ''}${report.preferences ? `<p>${t(lang,'preferences')} · ${escape(report.preferences)}</p>` : ''}
@@ -428,7 +428,7 @@
     const emergency = country?.emergency_verified && url(country.source)
       ? [item([country.general,country.police,country.fire,country.ambulance].filter(Boolean).join(' · '),'SMART SECURITY',country.source,country.checked_on)]
       : [];
-    const ai = recommendation?.text ? [item(recommendation.text,'SMART SECURITY AI','',recommendation.created)] : [];
+    const ai = recommendation?.text ? [item(recommendation.text,'AE INTELLIGENCE','',recommendation.created)] : [];
     const check = root.ss135Bridge.checklist(values).map(text => item(text,'SMART SECURITY','',now));
     const weatherItems = (weather.value?.days || []).map(x => item(
       x.date + ' · ' + x.min + '–' + x.max + ' °C · ' + x.rain + ' mm',

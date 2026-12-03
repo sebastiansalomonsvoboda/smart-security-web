@@ -74,9 +74,27 @@ for (const [lang,heading,missing] of [
       });
 
       await page.goto(origin+'/');
+      assert.match(await page.title(), /ALPINE EYE V135/);
+      assert.match(await page.locator('[data-ae-header] .brand-title').textContent(),/ALPINE EYE/);
+      const hero = page.locator('[data-ae-actions]');
+      const heroActions = await hero.locator('button').evaluateAll(buttons=>buttons.map(button=>{
+        const box=button.getBoundingClientRect();
+        return {go:button.dataset.go,top:box.top,left:box.left,right:box.right};
+      }));
+      assert.deepEqual(heroActions.map(action=>action.go),['emergency','ai','liveview']);
+      assert.equal(new Set(heroActions.map(action=>action.top)).size,1);
+      assert.ok(heroActions[0].right<=heroActions[1].left && heroActions[1].right<=heroActions[2].left);
+      assert.ok(heroActions[2].right<=page.viewportSize().width);
+      assert.equal(await page.locator('[data-ae-header]').evaluate(header=>header.scrollWidth-header.clientWidth),0);
+      assert.equal(await page.locator('.quickgrid .quick-card').count(),8);
+      await hero.getByRole('button',{name:'AE INTELLIGENCE'}).click();
+      await page.locator('.ss81-form').waitFor({state:'attached'});
+      await page.locator('#screen .back[data-go="home"]').click();
+      await hero.waitFor();
       await page.locator('.nav-tab[data-tab="more"]').click();
-      await page.locator('.ss-more-group').first().locator(':scope > summary').click();
-      await page.locator('.ss-more-group [data-go="premium"]').click();
+      assert.equal(await page.locator('.ss-more-tools').evaluate(grid=>getComputedStyle(grid).gridTemplateColumns.split(' ').length),2);
+      await page.locator('.ss-more-tools [data-go="premium"]').click();
+      assert.equal(await page.locator('#screen h1').textContent(),'AE PREMIUM');
       const plan=page.locator('.ss135-comparison');
       assert.equal(await plan.locator('thead th').nth(1).textContent(),'BASIC');
       assert.match(await plan.locator('thead th').nth(2).textContent(),/PREMIUM/);
@@ -132,8 +150,7 @@ for (const [lang,heading,missing] of [
       assert.equal(await report.locator('[data-ss135-saved] button').count(),0);
 
       await page.locator('.back[data-go="more"]').click();
-      await page.locator('.ss-more-group').first().locator(':scope > summary').click();
-      await page.locator('.ss-more-group [data-go="smartalert"]').click();
+      await page.locator('.ss-more-tools [data-go="smartalert"]').click();
       const alert=page.locator('[data-ss135="alert"]');
       await alert.locator('[name="destination"]').fill('Winterthur');
       await alert.locator('[name="start"]').fill(start);
