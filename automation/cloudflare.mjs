@@ -40,6 +40,13 @@ const zones=await list('/zones?name='+app.zone+'&status=active');
 const zone=only(zones.filter(z=>z.name===app.zone && z.account?.id===account),'active zone in the selected account');
 const databases=await list(accountPath+'/d1/database?name='+app.database);
 const db=only(databases.filter(row=>row.name===app.database && uuid.test(row.uuid)),'V135 staging database');
+// D1's query endpoint uses POST even for a read-only SQL statement.
+const schema=await api(accountPath+'/d1/database/'+db.uuid+'/query','POST',{
+  sql:"SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('entitlements','usage','global_usage','report_cache','targets','events','subscriptions','email_settings','deliveries','monitor_status','report_jobs')"
+});
+if (schema.result?.[0]?.success!==true || schema.result[0].results?.[0]?.n!==11) {
+  throw Error('The staging database does not have the required V135 schema.');
+}
 const domains=await list(accountPath+'/workers/domains');
 const records=await list('/zones/'+zone.id+'/dns_records?name='+app.hostname);
 const routes=domains.filter(row=>row.hostname===app.hostname);
@@ -48,6 +55,12 @@ if(!routes.length && records.some(row=>row.name===app.hostname)) throw Error('Ex
 const organization=(await api(accountPath+'/access/organizations')).result;
 const team=organization?.auth_domain;
 if (typeof team!=='string' || new URL(team.includes('://')?team:'https://'+team).origin!==issuer) throw Error('Access issuer does not match the selected account.');
+const keysResponse=await fetch(issuer+'/cdn-cgi/access/certs',{
+  redirect:'error',signal:AbortSignal.timeout(10000)
+});
+if (!keysResponse.ok || !(await keysResponse.json()).keys?.some?.(
+  key=>key.kty==='RSA' && typeof key.kid==='string' && typeof key.n==='string' && typeof key.e==='string'
+)) throw Error('Cloudflare Access signing keys unavailable.');
 const access=accountPath+'/access/apps';
 const apps=await list(access);
 const usesHost=row=>[row.domain,...(row.destinations??[]).map(d=>d.uri),...(row.self_hosted_domains??[])].some(

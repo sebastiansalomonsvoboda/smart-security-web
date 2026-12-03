@@ -1,6 +1,6 @@
 # Geschützte ALPINE EYE Deployments
 
-Die Workflow-Definition liegt auf `v135-deployment-automation`. Sie hat keinen Push-Trigger. GitHub akzeptiert die manuelle Ausführung erst, wenn die Definition auf dem Default-Branch vorhanden ist. Auf dessen Freigabe warten, weil Änderungen an `main` bestehende Produktionsbuilds auslösen können. Beim späteren Start als Ref `v135-deployment-automation` auswählen. Produktionsworker, bestehende DNS-Ziele und das Corporate Design bleiben ausserhalb des Ablaufs.
+Die Workflow-Definition liegt auf `v135-deployment-automation`. Sie hat keinen Push-Trigger. Ein Draft-PR gegen `v135-security-domain` kann den geheimnisfreien Validierungsjob starten. GitHub akzeptiert die manuelle Ausführung erst, wenn die Definition auf dem Default-Branch vorhanden ist. Auf dessen Freigabe warten, weil Änderungen an `main` bestehende Produktionsbuilds auslösen können. Beim späteren Start als Ref `v135-deployment-automation` auswählen. Produktionsworker, bestehende DNS-Ziele und das Corporate Design bleiben ausserhalb des Ablaufs.
 
 ## Einmalige Einrichtung
 
@@ -20,8 +20,14 @@ Den Cloudflare-Token unter **My Profile → API Tokens** als benutzerdefinierten
 
 ## Ablauf und Grenzen
 
-1. **check** starten. Der Runner prüft lokal die App und den gepinnten Backend-Stand. Cloudflare-Preflight prüft die aktive Zone, das vorhandene Staging-D1-Ziel, Access-Team, Hostname und DNS-Kollisionen. Neue Schreibrechte sind erst beim nächsten Schritt praktisch verifiziert.
+1. **check** starten. Der Runner prüft lokal die App und den gepinnten Backend-Stand. Cloudflare-Preflight prüft die aktive Zone, das erforderliche Schema im vorhandenen Staging-D1-Ziel, Access-Team und öffentliche Signaturschlüssel, Hostname und DNS-Kollisionen. Neue Schreibrechte sind erst beim nächsten Schritt praktisch verifiziert.
 2. **deploy** nach bestandenem Preflight starten. Der Runner legt bei Bedarf eine exakte E-Mail-Access-Anwendung an. Abweichende vorhandene Policies werden nicht überschrieben. Nach bestätigter Access-Regel veröffentlicht er die zwei dedizierten Worker mit abgeschalteten Entwicklungs- und Preview-URLs, bindet das vorhandene Staging-D1 und hängt nur den Zielhost an. Danach muss jeder anonyme Prüfpfad zur Access-Anmeldung der erwarteten Organisation führen. Bei unerwartetem Ergebnis schlägt der Job fehl. In diesem Fall keine Freigabe erteilen. Die Worker erzwingen zusätzlich JWT vor Auslieferung geschützter Inhalte.
 3. Einmal mit der autorisierten E-Mail anmelden und mindestens Health, LIVE VIEW, PWA und Push auf dem Zielgerät abnehmen. Die App- und API-Versionen aus den Wrangler-Ausgaben für **rollback** aufbewahren. **rollback** validiert beide Versions-IDs im jeweiligen dedizierten Worker, setzt sie ohne erzwungenen Override auf 100 Prozent und wiederholt die Access-Prüfung. D1-Daten werden vom Worker-Rollback nicht zurückgesetzt. Die bestehende SMART-SECURITY-Produktion ist der unveränderte Rückfall. Der Workflow löscht keine Ressourcen und hat keinen Modus für öffentliche Freischaltung.
 
 Es werden keine Datenbanken angelegt oder migriert. Die vorhandene Staging-Datenbank muss das V135-Schema enthalten. Die dedizierte API aktiviert keinen Cron. KI-Beta, OpenAI, Wetter und E-Mail bleiben ohne separate, genehmigte Konfiguration geschlossen. Der Workflow braucht keine kostenpflichtigen GitHub-Runner oder Cloudflare-Features. Für weitere Apps ein eigenes geprüftes Profil, eigene Worker und eine eigene GitHub-Concurrency-Gruppe anlegen. Die CLI und das API-Skript bilden die Basis. Keine Benutzerwerte unkontrolliert als Worker- oder Routennamen annehmen.
+
+## Überprüfung vom 3. Dezember 2026
+
+Die GitHub-API bestätigte das Environment, einen erforderlichen Reviewer, fehlenden Admin-Bypass und die exakte Branch-Freigabe für `v135-deployment-automation`. Der GitHub-Zugang erhält HTTP 403 bei der Auflistung der Environment-Secrets und -Variablen. Deren Vorhandensein wurde vom Betreiber bestätigt, ihre Gültigkeit und Rechte sind erst im geschützten Runner prüfbar. Die manuelle Workflow-API liefert vor der Aktivierung HTTP 404. Der direkte Cloudflare-Abruf aus der Entwicklungsumgebung ist blockiert.
+
+Lokal bestanden elf gezielte Prüfungen, darunter die Ablehnung bei DNS-Kollision, fremdem Worker, fehlendem D1-Schema und fehlenden Access-Signaturschlüsseln. Die Cloudflare-Antworten dafür waren Test-Fixtures. Die tatsächliche Cloudflare-Access- und D1-Abnahme erfordert den Runner.

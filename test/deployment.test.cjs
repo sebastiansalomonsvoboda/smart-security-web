@@ -5,9 +5,18 @@ const {test}=require('node:test');
 const fixture=`
 import assert from 'node:assert/strict';
 globalThis.fetch=async (target,options)=>{
-  assert.equal(options.method,'GET');
-  assert.equal(options.headers.Authorization,'Bearer fixture-only');
   const url=new URL(target);
+  if(url.pathname==='/cdn-cgi/access/certs'){
+    assert.equal(options.headers,undefined);
+    return Response.json({keys:process.env.COLLISION==='keys'?[]:[{kty:'RSA',kid:'fixture',n:'fixture',e:'AQAB'}]});
+  }
+  assert.equal(options.headers.Authorization,'Bearer fixture-only');
+  if(url.pathname.endsWith('/query')){
+    assert.equal(options.method,'POST');
+    assert.match(JSON.parse(options.body).sql,/^SELECT COUNT/);
+    return Response.json({success:true,result:[{success:true,results:[{n:process.env.COLLISION==='schema'?10:11}]}]});
+  }
+  assert.equal(options.method,'GET');
   let result;
   const account='00000000000000000000000000000001';
   const zone='00000000000000000000000000000002';
@@ -24,7 +33,9 @@ globalThis.fetch=async (target,options)=>{
 for(const [collision,expected] of [
   ['', 'Scoped Cloudflare preflight passed'],
   ['route', 'Target hostname already has another owner'],
-  ['dns', 'Existing DNS record requires manual review']
+  ['dns', 'Existing DNS record requires manual review'],
+  ['schema', 'does not have the required V135 schema'],
+  ['keys', 'Access signing keys unavailable']
 ]){
   test('Cloudflare preflight '+(collision||'is read-only'),()=>{
     const result=spawnSync(process.execPath,['--import','data:text/javascript,'+encodeURIComponent(fixture),'automation/cloudflare.mjs','check'],{

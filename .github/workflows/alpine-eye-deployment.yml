@@ -1,5 +1,7 @@
 name: ALPINE EYE protected deployment
 on:
+  pull_request:
+    branches: [v135-security-domain]
   workflow_dispatch:
     inputs:
       operation:
@@ -17,12 +19,30 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: alpine-eye-security-domain
+  group: alpine-eye-security-domain-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Build and verify without credentials
+        run: |
+          set -euo pipefail
+          node --check automation/cloudflare.mjs
+          node --test test/deployment.test.cjs test/staging.test.cjs
+          node staging/build.mjs --domain
+          cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
   protected:
-    if: github.ref == 'refs/heads/v135-deployment-automation'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/v135-deployment-automation'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: alpine-eye-protected
