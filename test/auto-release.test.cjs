@@ -41,7 +41,7 @@ globalThis.fetch=async (url,options)=>{
 
 for(const [title,changed,fail,mode,code,expected] of [
   ['security files require review','staging/worker.mjs',false,'check',1,/protected review/],
-  ['UI files pass classification','occupancy/ui.mjs',false,'check',0,/^$/],
+  ['presentation stylesheet passes classification','v135.css',false,'check',0,/^$/],
   ['a passing Access check confirms the active version','v135.css',false,'publish',0,/release active/],
   ['a failed Access check restores the previous version','v135.css',true,'publish',1,/was rolled back/]
 ]){
