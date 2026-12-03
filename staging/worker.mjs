@@ -12,13 +12,23 @@ function privateResponse(response) {
   return copy;
 }
 
-async function authorize(request, env, url) {
-  const assertion = request.headers.get('Cf-Access-Jwt-Assertion');
-  if (!assertion) return 401;
+const ACCESS_HEADER = 'Cf-Access-Jwt-Assertion';
+const INTERNAL_HEADER = 'X-V135-Access-Assertion';
+
+function accessAssertion(request) {
+  const assertion = request.headers.get(ACCESS_HEADER);
+  if (assertion !== null) return assertion;
+  const sessions = (request.headers.get('Cookie') ?? '').split(';')
+    .map(part => part.trim()).filter(part => part.startsWith('CF_Authorization='));
+  return sessions.length === 1 ? sessions[0].slice('CF_Authorization='.length) : null;
+}
+
+async function authorize(env, url, assertion) {
   const reply = await env.INTELLIGENCE.fetch(new Request(new URL(API+'staging/access',url),{
-    headers:{'Cf-Access-Jwt-Assertion':assertion}
+    headers:{[ACCESS_HEADER]:assertion,[INTERNAL_HEADER]:assertion}
   }));
   if (reply.status === 204) return 204;
+  console.warn('v135_web_access', [401,403].includes(reply.status) ? 'backend_denied' : 'unexpected_binding_status');
   return [401,403].includes(reply.status) ? reply.status : 503;
 }
 
@@ -27,11 +37,19 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
     async fetch(request, env) {
       const url = new URL(request.url);
       try {
-        if (url.pathname.startsWith(API)) {
-          if (!request.headers.has('Cf-Access-Jwt-Assertion')) return blocked(401);
-          return privateResponse(await env.INTELLIGENCE.fetch(request));
+        const assertion = accessAssertion(request);
+        if (!assertion || assertion.length > 12000) {
+          console.warn('v135_web_access','missing_or_oversized_assertion');
+          return blocked(401);
         }
-        const access = await authorize(request,env,url);
+        if (url.pathname.startsWith(API)) {
+          const forwarded = new Request(request);
+          forwarded.headers.set(ACCESS_HEADER,assertion);
+          forwarded.headers.set(INTERNAL_HEADER,assertion);
+          forwarded.headers.delete('Cookie');
+          return privateResponse(await env.INTELLIGENCE.fetch(forwarded));
+        }
+        const access = await authorize(env,url,assertion);
         if (access !== 204) return blocked(access);
         if (url.pathname.startsWith(CAMERAS)) {
           const route = url.pathname.slice(CAMERAS.length);
@@ -49,7 +67,10 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
           } catch { return Response.json({error:'camera_service'},{status:502,headers:{'Cache-Control':'private, no-store'}}); }
         }
         return privateResponse(await env.ASSETS.fetch(request));
-      } catch { return blocked(503); }
+      } catch {
+        console.warn('v135_web_access','binding_or_asset_failure');
+        return blocked(503);
+      }
     }
   };
 }
