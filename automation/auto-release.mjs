@@ -20,9 +20,10 @@ async function publish(){
   const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token,ACCESS_ISSUER:issuer,GITHUB_RUN_ID:run,GITHUB_RUN_ATTEMPT:attempt}=process.env;
   if (!/^[a-f0-9]{32}$/i.test(account??'') || !token || !/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com\/?$/.test(issuer??'') ||
       !/^\d+$/.test(run??'') || !/^\d+$/.test(attempt??'')) throw Error('Automatic environment configuration incomplete.');
-  const base='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers/scripts/'+app.worker;
-  async function api(path,method='GET',body){
-    const response=await fetch(base+path,{method,redirect:'error',signal:AbortSignal.timeout(20000),
+  const apiRoot='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers';
+  const base=apiRoot+'/scripts/'+app.worker;
+  async function api(path,method='GET',body,root=base){
+    const response=await fetch(root+path,{method,redirect:'error',signal:AbortSignal.timeout(20000),
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
       ...(body===undefined?{}:{body:JSON.stringify(body)})});
     const data=await response.json().catch(()=>null);
@@ -57,7 +58,8 @@ async function publish(){
   writeFileSync(generated,config,{flag:'wx'});
   const tag='alpine-auto-'+run+'-'+attempt;
   execFileSync('npx',['--yes','wrangler@4.170.0','versions','upload','--tag',tag,'--config',generated],{stdio:'inherit'});
-  const next=(await api('/versions')).items?.filter(item=>item.annotations?.['workers/tag']===tag);
+  const versions=await api('/versions?per_page=10','GET',undefined,apiRoot+'/workers/'+app.worker);
+  const next=Array.isArray(versions) ? versions.filter(item=>item.annotations?.['workers/tag']===tag) : null;
   if(next?.length!==1 || !uuid.test(next[0].id) || await current()!==previous) throw Error('Uploaded version or rollback baseline could not be verified.');
   try {
     await activate(next[0].id);

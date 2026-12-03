@@ -24,9 +24,9 @@ globalThis.fetch=async (url,options)=>{
     return new Response(null,{status:302,headers:{Location:'https://team.cloudflareaccess.com/login'}});
   }
   assert.equal(url.hostname,'api.cloudflare.com');
-  assert.ok(url.pathname.includes('/workers/scripts/alpine-eye-security-v135/'));
+  assert.ok(['scripts','workers'].some(kind=>url.pathname.includes('/workers/'+kind+'/alpine-eye-security-v135/')));
   let result;
-  if(url.pathname.endsWith('/versions')) result={items:[{id:next,annotations:{'workers/tag':'alpine-auto-100-1'}}]};
+  if(url.pathname.endsWith('/versions')) result=[{id:next,annotations:{'workers/tag':'alpine-auto-100-1'}}];
   else if(url.pathname.endsWith('/deployments') && options.method==='GET') result={deployments:[{versions:[{version_id:active,percentage:100}]}]};
   else if(url.pathname.endsWith('/deployments') && options.method==='POST'){
     const version=JSON.parse(options.body).versions[0];
