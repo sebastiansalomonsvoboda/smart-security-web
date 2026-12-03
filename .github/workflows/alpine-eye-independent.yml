@@ -1,0 +1,35 @@
+name: ALPINE EYE independent frontend checks
+on:
+  pull_request_target:
+    branches: [v135-auto-release]
+    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number
+        required: true
+        type: string
+      head_sha:
+        description: Exact pull request head SHA
+        required: true
+        type: string
+permissions: {}
+jobs:
+  dispatch:
+    if: github.event_name == 'pull_request_target' && github.repository == 'sebastiansalomonsvoboda/smart-security-web' && vars.ALPINE_REVIEW_ENABLED == 'true'
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Dispatch to protected review runner without App credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          [[ "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
+          gh api --method POST repos/sebastiansalomonsvoboda/smart-security-web/actions/workflows/alpine-eye-independent.yml/dispatches \
+            -f ref=v135-review-runner -f "inputs[pr_number]=$PR_NUMBER" -f "inputs[head_sha]=$HEAD_SHA"
