@@ -15,6 +15,8 @@ const pr=dispatched ? {
 } : recovery ? JSON.parse(readFileSync(new URL('./review-request.json',import.meta.url),'utf8')) : event.pull_request;
 const appId=process.env.REVIEW_APP_ID;
 const privateKey=process.env.REVIEW_APP_PRIVATE_KEY;
+// Only the protected dispatch job may request merge permissions. Push recovery remains read-only.
+const mergeEnabled=dispatched && process.env.ENABLE_AUTO_MERGE==='true';
 const b64=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
 async function request(token,path,method='GET',body){
   const response=await fetch('https://api.github.com'+path,{
@@ -41,7 +43,7 @@ async function main(){
   const installation=await request(jwt,repo+'/installation');
   if(!Number.isSafeInteger(installation.id)) throw Error('GitHub App installation missing.');
   const {token}=await request(jwt,'/app/installations/'+installation.id+'/access_tokens','POST',{
-    repositories:['smart-security-web'],permissions:{checks:'write',contents:recovery?'read':'write',pull_requests:recovery?'read':'write'}
+    repositories:['smart-security-web'],permissions:{checks:'write',contents:mergeEnabled?'write':'read',pull_requests:mergeEnabled?'write':'read'}
   });
   const path=repo+'/pulls/'+pr.number;
   const current=await request(token,path);
@@ -57,15 +59,15 @@ async function main(){
     output:{title:accepted?'Presentation-only change':'Protected review required',
       summary:accepted?'Only permitted stylesheet declaration values changed.':'This change is outside the independent automatic release policy.'}
   });
-  if(recovery || !accepted || current.draft || current.auto_merge || process.env.ENABLE_AUTO_MERGE!=='true') return;
+  if(!mergeEnabled || !accepted || updated.draft || updated.auto_merge) return;
   // The App has no ruleset bypass. GitHub still requires this check and the regression suite.
   const result=await request(token,'/graphql','POST',{
     query:'mutation($id:ID!){ enablePullRequestAutoMerge(input:{pullRequestId:$id,mergeMethod:SQUASH}){pullRequest{id}} }',
-    variables:{id:current.node_id}
+    variables:{id:updated.node_id}
   });
   if(result.errors?.length){
     const verify=await request(token,path);
-    if(verify.head.sha!==pr.head.sha || verify.base.ref!==branch || verify.state!=='open' || verify.draft) return;
+    if(verify.head.sha!==pr.head.sha || verify.base.ref!==branch || verify.base.sha!==updated.base.sha || verify.state!=='open' || verify.draft) return;
     // GitHub rejects enabling auto-merge when the PR is already mergeable.
     if(verify.mergeable!==true || verify.mergeable_state!=='clean') throw Error('Auto-merge is unavailable.');
     await request(token,path+'/merge','PUT',{sha:pr.head.sha,merge_method:'squash'});
