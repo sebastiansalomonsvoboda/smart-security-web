@@ -5,7 +5,7 @@ self.addEventListener('push', event => {
   try { payload=event.data?.json(); } catch { return; }
   if (!payload || typeof payload.tag !== 'string' || !/^[a-f0-9]{64}$/.test(payload.tag)) return;
   event.waitUntil(self.registration.showNotification(payload.test === true ? 'SMART ALERT · TEST' : 'SMART ALERT', {
-    tag:payload.tag, icon:'./icons/smart-security-192.png',
+    tag:payload.tag, icon:'./icons/ALPINE_EYE_AppIcon_192.png',
     body: ({
       de:'Neue Meldung zum überwachten Reiseziel.',
       en:'New update for a monitored destination.',

@@ -35,9 +35,9 @@
 html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
 .shell .topbar[data-ae-header] .brand { gap:8px; }
 .shell .topbar[data-ae-header] .ae-monogram { display:block; width:clamp(34px,11vw,52px); height:auto; flex:none; }
-.shell .topbar[data-ae-header] { min-height:52px; padding:calc(3px + env(safe-area-inset-top,0px)) 12px 3px; }
+.shell .topbar[data-ae-header] { background:#081326!important; min-height:52px; padding:calc(3px + env(safe-area-inset-top,0px)) 12px 3px; }
 .shell .topbar[data-ae-header] .brand-title { font-size:15px; letter-spacing:.8px!important; white-space:nowrap; }
-.shell .topbar[data-ae-header] .brand-title > span:first-child { color:#e2ca96; }
+.shell .topbar[data-ae-header] .brand-title > span:first-child { color:#D6BA80; }
 .shell .topbar[data-ae-header] .lang { flex:none; min-height:44px; min-width:44px; }
 #screen.ss-home-screen .hero .hero-actions[data-ae-actions] { grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr); }
 #screen.ss-home-screen .hero .hero-actions[data-ae-actions] .btn { border-radius:9px; }
