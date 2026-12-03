@@ -5,9 +5,14 @@ import {classify} from './frontend-policy.mjs';
 const target='sebastiansalomonsvoboda/smart-security-web';
 const branch='v135-auto-release';
 const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
-const recovery=process.env.GITHUB_EVENT_NAME==='push' &&
-  process.env.GITHUB_REF==='refs/heads/v135-review-runner';
-const pr=recovery ? JSON.parse(readFileSync(new URL('./review-request.json',import.meta.url),'utf8')) : event.pull_request;
+const runner=process.env.GITHUB_REF==='refs/heads/v135-review-runner';
+const dispatched=runner && process.env.GITHUB_EVENT_NAME==='workflow_dispatch';
+const recovery=runner && (dispatched || process.env.GITHUB_EVENT_NAME==='push');
+const pr=dispatched ? {
+  number: /^[1-9][0-9]*$/.test(event.inputs?.pr_number??'') ? Number(event.inputs.pr_number) : null,
+  base:{ref:branch},
+  head:{sha:event.inputs?.head_sha}
+} : recovery ? JSON.parse(readFileSync(new URL('./review-request.json',import.meta.url),'utf8')) : event.pull_request;
 const appId=process.env.REVIEW_APP_ID;
 const privateKey=process.env.REVIEW_APP_PRIVATE_KEY;
 const b64=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
