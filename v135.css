@@ -71,7 +71,7 @@ html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
 .ss-occupancy-card { margin-block:9px; border-inline-start:3px solid #D6BA80; }
 .ss-occupancy-card h2 {
   margin:0;
-  font-size:17px;
+  font-size:18px;
 }
 .ss-occupancy-card p { margin-block:4px; }
 .ss-occupancy-card dl { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:4px 8px; }
