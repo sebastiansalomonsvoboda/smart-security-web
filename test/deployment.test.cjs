@@ -20,7 +20,12 @@ globalThis.fetch=async (target,options)=>{
   let result;
   const account='00000000000000000000000000000001';
   const zone='00000000000000000000000000000002';
-  if(url.pathname.endsWith('/zones')) result=[{id:zone,name:'alpine-eye.com',account:{id:account}}];
+  if(url.pathname.endsWith('/zones')){
+    if(process.env.COLLISION==='permission') return Response.json({
+      success:false,errors:[{code:9109,message:'fixture-only test@example.test'}]
+    },{status:403});
+    result=[{id:zone,name:'alpine-eye.com',account:{id:account}}];
+  }
   else if(url.pathname.endsWith('/d1/database')) result=[{name:'smart-security-v135-staging',uuid:'00000000-0000-4000-8000-000000000003'}];
   else if(url.pathname.endsWith('/workers/domains')) result=process.env.COLLISION==='route'?[{hostname:'security.alpine-eye.com',service:'app',zone_id:zone}]:[];
   else if(url.pathname.endsWith('/dns_records')) result=process.env.COLLISION==='dns'?[{name:'security.alpine-eye.com'}]:[];
@@ -35,7 +40,8 @@ for(const [collision,expected] of [
   ['route', 'Target hostname already has another owner'],
   ['dns', 'Existing DNS record requires manual review'],
   ['schema', 'does not have the required V135 schema'],
-  ['keys', 'Access signing keys unavailable']
+  ['keys', 'Access signing keys unavailable'],
+  ['permission','::error .*zone lookup failed .*HTTP 403, codes 9109']
 ]){
   test('Cloudflare preflight '+(collision||'is read-only'),()=>{
     const result=spawnSync(process.execPath,['--import','data:text/javascript,'+encodeURIComponent(fixture),'automation/cloudflare.mjs','check'],{

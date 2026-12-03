@@ -31,3 +31,9 @@ Es werden keine Datenbanken angelegt oder migriert. Die vorhandene Staging-Daten
 Die GitHub-API bestätigte das Environment, einen erforderlichen Reviewer, fehlenden Admin-Bypass und die exakte Branch-Freigabe für `v135-deployment-automation`. Der GitHub-Zugang erhält HTTP 403 bei der Auflistung der Environment-Secrets und -Variablen. Deren Vorhandensein wurde vom Betreiber bestätigt, ihre Gültigkeit und Rechte sind erst im geschützten Runner prüfbar. Die manuelle Workflow-API liefert vor der Aktivierung HTTP 404. Der direkte Cloudflare-Abruf aus der Entwicklungsumgebung ist blockiert.
 
 Lokal bestanden elf gezielte Prüfungen, darunter die Ablehnung bei DNS-Kollision, fremdem Worker, fehlendem D1-Schema und fehlenden Access-Signaturschlüsseln. Die Cloudflare-Antworten dafür waren Test-Fixtures. Die tatsächliche Cloudflare-Access- und D1-Abnahme erfordert den Runner.
+
+### Geschützter Runner 47127860784
+
+GitHub bestätigt erfolgreichen Checkout, Node-Setup, den Abruf der gepinnten privaten Backend-Revision sowie den vollständigen Regressionsschritt. Der anschliessende Cloudflare-Preflight endete mit Exitcode 1. Die Check-Annotation enthielt keine Cloudflare-Fehlerdetails und der Download der Runner-Logs wurde vom Netzwerkproxy abgewiesen. Damit ist die Cloudflare-Ursache für diesen Lauf offen. Der Push-Pfad führte ausschliesslich `check` aus.
+
+Kontrollierte Vorabfehler werden jetzt als GitHub-Annotation mit Prüfschritt und gegebenenfalls HTTP-Status und numerischem Cloudflare-Code ausgegeben. Umgebungswerte, Antworttexte und Zugangsdaten werden nicht ausgegeben. Zwölf lokale Schutz- und Preflight-Tests bestanden, einschliesslich des Tests für die bereinigte Annotation.
