@@ -1293,6 +1293,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/ALPINE_EYE_AppIcon_32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="./icons/ALPINE_EYE_Favicon.svg">
 <script src="./v135.js" defer></script>
+<script type="module" src="./occupancy/ui.mjs"></script>
 </head><body>
 <div class="shell">
 <header class="topbar" data-ae-header><div class="brand"><img class="ae-monogram" src="./icons/ALPINE_EYE_Master.svg" width="154.11902" height="56.59015" alt=""><div><div class="brand-title">ALPINE <span>EYE</span> <span class="ss50-version" aria-label="Version 135">V135</span></div><div class="brand-sub">Simple Steps. Safer Life.</div></div></div><button id="langToggle" class="lang" aria-label="Sprache wechseln">EN</button></header>
@@ -1863,6 +1864,7 @@ function more() {
   return intro(aeCopy('Mehr','More','Plus','Altro'), aeCopy('Funktionen & Einstellungen','Tools & settings','Outils et réglages','Funzioni e impostazioni')) + `
     <div class="ss42-more-list ss-more-tools">${tools.map(row).join('')}</div>
     <div class="ss59-more-banner" data-ss-ad-slot="more-banner"><span>${T('Partnerbereich','Partner area')}</span><small>${T('Werbeplatz · noch inaktiv','Ad space · inactive')}</small></div>
+    <div class="ss42-more-list">${row(['occupancy','◌','LIVE TRACKER',aeCopy('Besucherauslastung','Visitor occupancy','Fréquentation','Affluenza')])}</div>
     <details class="ss-more-group">
       <summary>${aeCopy('Informationen','Information','Informations','Informazioni')}</summary>
       <div class="ss42-more-list">
@@ -2711,7 +2713,9 @@ function render(keepScroll=false){botStopSpeaking();const previousScroll=keepScr
  screen.classList.toggle('ss54-transport-screen',state.tab==='transport'&&!state.topic);screen.classList.toggle('ss-bot-screen',state.tab==='bot'&&!state.topic);screen.classList.toggle('ss-sos-screen',state.tab==='emergency'&&!state.topic);screen.classList.toggle('ss-travel-screen',state.tab==='travel'&&!state.topic);screen.classList.toggle('ss-home-screen',state.tab==='home'&&!state.topic);screen.classList.toggle('ss-check-screen',state.tab==='check'&&!state.topic);screen.classList.toggle('ss-check-active-overview',state.tab==='check'&&!state.topic&&state.checkStarted&&!state.checkCategory);screen.innerHTML=state.topic?detail(state.topic):({home,travel,topics,check,emergency,bot,transport,more,ai,liveview,
    premium:()=>window.ss135?.comparison(appLang)||premium(),
    travelreport:()=>window.ss135?.page(appLang,false)||premium(),
+   occupancy:()=>'<section class="ss-occupancy" data-occupancy></section>',
    smartalert:()=>window.ss135?.page(appLang,true)||premium()}[state.tab]||home)();
+ window.ssOccupancy?.mount(screen.querySelector('[data-occupancy]'),appLang);
  const providerSelect = screen.querySelector('#ss126-form [name="provider"]');
  document.querySelector('.shell').classList.toggle('ss-liveview-shell', Boolean(providerSelect));
  document.querySelector('.shell').classList.toggle('ss135-shell',!state.topic&&['premium','travelreport','smartalert'].includes(state.tab));

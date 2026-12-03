@@ -7,12 +7,12 @@ const profile = process.argv[2];
 const assetDirectory = profile === '--domain' ? '.domain-assets' : profile === '--brand' ? '.brand-assets' : '.assets';
 const output = join(root,'staging',assetDirectory);
 const files = [
-  'v135.css','v135.js','v135.webmanifest','sw.js','icons',
+  'v135.css','occupancy/data.mjs','occupancy/ui.mjs','v135.js','v135.webmanifest','sw.js','icons',
   'ai-config.json','advisories.json','multi-advisories.json','news.json'
 ];
 
 await rm(output,{recursive:true,force:true});
-await mkdir(output,{recursive:true});
+await mkdir(join(output,'occupancy'),{recursive:true});
 await Promise.all(files.map(file => cp(join(root,file),join(output,file),{recursive:true})));
 await writeFile(join(output,'v135-config.json'),JSON.stringify({api:'/api/v135'})+'\n');
 

@@ -1,0 +1,36 @@
+export const locations = [
+  {id:'ch-baden-hot-fountain',name:'Heisser Brunnen Baden',city:'Baden',country:'CH',source:null},
+  {id:'ch-ennetbaden-hot-fountain',name:'Heisser Brunnen Ennetbaden',city:'Ennetbaden',country:'CH',source:null},
+  {id:'ch-baden-fortyseven',name:'FORTYSEVEN Thermalbad Baden',city:'Baden',country:'CH',source:null,
+   official:'https://www.fortyseven.ch/'}
+];
+
+// Source metadata is reviewed in code. The feed cannot enable a location or choose a source.
+export function normalizeOccupancy(location, value, now=Date.now()) {
+  const source=location.source;
+  if (!source || !value || value.method!==source.method ||
+      !['aggregated_count','validated_model'].includes(value.method) ||
+      !['verified','limited'].includes(source.quality)) return null;
+  const integers=[value.min,value.max,value.uncertainty];
+  if (!integers.every(n=>Number.isSafeInteger(n) && n>=0) || value.min>value.max) return null;
+  if (typeof value.updatedAt!=='string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(value.updatedAt)) return null;
+  const updated=Date.parse(value.updatedAt);
+  const canonical=value.updatedAt.includes('.')?value.updatedAt:value.updatedAt.replace('Z','.000Z');
+  if (!Number.isFinite(updated) || new Date(updated).toISOString()!==canonical || updated>now || !Number.isSafeInteger(source.maxAgeMs) ||
+      source.maxAgeMs<=0 || now-updated>source.maxAgeMs) return null;
+  return {min:value.min,max:value.max,uncertainty:value.uncertainty,method:value.method,updatedAt:value.updatedAt};
+}
+
+export async function occupancyResponse(binding) {
+  const active=locations.filter(location=>location.source);
+  const readings=await Promise.allSettled(active.map(async location=>{
+    const response=await binding.fetch('https://occupancy.internal/readings/'+location.id,{
+      redirect:'error',signal:AbortSignal.timeout(5000)
+    });
+    return response.ok ? normalizeOccupancy(location,await response.json()) : null;
+  }));
+  return Response.json(Object.fromEntries(active.flatMap((location,index)=>{
+    const result=readings[index];
+    return result.status==='fulfilled' && result.value ? [[location.id,result.value]] : [];
+  })),{headers:{'Cache-Control':'private, no-store'}});
+}

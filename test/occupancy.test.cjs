@@ -1,0 +1,65 @@
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const {test}=require('node:test');
+const {chromium}=require('playwright');
+
+test('occupancy accepts only registered, fresh aggregate data and projects the public fields',async()=>{
+  const {locations,normalizeOccupancy,occupancyResponse}=await import('../occupancy/data.mjs');
+  const now=Date.parse('2026-12-03T12:00:00Z');
+  const source={method:'aggregated_count',quality:'verified',maxAgeMs:60000};
+  const location={...locations[0],source};
+  const reading={min:3,max:8,uncertainty:2,method:'aggregated_count',updatedAt:'2026-12-03T11:59:50Z'};
+  assert.deepEqual(normalizeOccupancy(location,{...reading,privateField:'discard'},now),reading);
+  assert.equal(normalizeOccupancy(locations[0],reading,now),null);
+  for(const changes of [
+    {min:9},{max:-1},{uncertainty:0.3},{method:'validated_model'},
+    {updatedAt:'2026-12-03T12:01:00Z'},{updatedAt:'2026-12-03T11:58:00Z'},{updatedAt:'soon'}
+  ]) assert.equal(normalizeOccupancy(location,{...reading,...changes},now),null);
+  assert.deepEqual(await (await occupancyResponse({fetch(){assert.fail('unapproved feed called');}})).json(),{});
+});
+
+test('authenticated staging serves an empty occupancy feed and anonymous requests are denied',async()=>{
+  const {default:worker}=await import('../staging/worker.mjs');
+  const url='https://staging.example.test/api/occupancy';
+  const env={INTELLIGENCE:{fetch:async()=>new Response(null,{status:204})}};
+  assert.equal((await worker.fetch(new Request(url),env)).status,401);
+  const headers={'Cf-Access-Jwt-Assertion':'fixture'};
+  assert.deepEqual(await (await worker.fetch(new Request(url,{headers}),env)).json(),{});
+  assert.equal((await worker.fetch(new Request(url,{headers,method:'POST'}),env)).status,405);
+});
+
+test('LIVE TRACKER renders all three unapproved locations in four languages on mobile',async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
+  try {
+    for(const [lang,status] of Object.entries({
+      de:'Keine freigegebenen Daten',en:'No authorised data',fr:'Aucune donnée autorisée',it:'Nessun dato autorizzato'
+    })){
+      const page=await browser.newPage({viewport:{width:390,height:844}});
+      try {
+        let feedCalls=0;
+        await page.addInitScript(lang=>localStorage.setItem('ss-lang',lang),lang);
+        await page.route('**/*',route=>{
+          const url=new URL(route.request().url());
+          if(url.hostname!=='app.example.test') return route.abort();
+          if(url.pathname==='/api/occupancy'){feedCalls++;return route.fulfill({json:{}});}
+          const file=url.pathname==='/'?'index.html':url.pathname.slice(1);
+          const type=file.endsWith('.html')?'text/html':/\.m?js$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':'application/json';
+          try{return route.fulfill({body:readFileSync(file),contentType:type});}
+          catch{return route.fulfill({status:404});}
+        });
+        await page.goto('https://app.example.test/');
+        await page.locator('[data-tab="more"]').click();
+        await page.locator('[data-go="occupancy"]').click();
+        assert.deepEqual(await page.locator('.ss-occupancy-card h2').allTextContents(),[
+          'Heisser Brunnen Baden','Heisser Brunnen Ennetbaden','FORTYSEVEN Thermalbad Baden'
+        ]);
+        assert.equal(await page.getByText(status,{exact:true}).count(),3);
+        assert.equal(await page.locator('.ss-occupancy-card a').getAttribute('href'),'https://www.fortyseven.ch/');
+        assert.equal(feedCalls,0);
+        assert.equal(await page.locator('.ss-occupancy').evaluate(node=>node.scrollWidth>node.clientWidth),false);
+        await page.locator('.ss-occupancy [data-go="more"]').click();
+        assert.equal(await page.locator('[data-go="liveview"]').isVisible(),true);
+      } finally {await page.close();}
+    }
+  } finally {await browser.close();}
+});
