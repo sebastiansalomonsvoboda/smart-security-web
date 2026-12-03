@@ -1,6 +1,6 @@
 # Geschützte ALPINE EYE Deployments
 
-Die Workflow-Definition liegt auf `v135-deployment-automation`. Sie hat keinen Push-Trigger. Ein Draft-PR gegen `v135-security-domain` kann den geheimnisfreien Validierungsjob starten. GitHub akzeptiert die manuelle Ausführung erst, wenn die Definition auf dem Default-Branch vorhanden ist. Auf dessen Freigabe warten, weil Änderungen an `main` bestehende Produktionsbuilds auslösen können. Beim späteren Start als Ref `v135-deployment-automation` auswählen. Produktionsworker, bestehende DNS-Ziele und das Corporate Design bleiben ausserhalb des Ablaufs.
+Die Workflow-Definition liegt auf `v135-deployment-automation`. Ein Draft-PR gegen `v135-security-domain` startet den Validierungsjob ohne Secrets. Pushes ausschliesslich auf `v135-deployment-automation` stellen nach Reviewer-Freigabe den geschützten Runner für `check` bereit. Der Push-Pfad führt ausschliesslich Leseprüfungen aus und ermöglicht den echten Cloudflare-Preflight ohne Main-Merge. GitHub akzeptiert die manuelle Ausführung erst, wenn die Definition auf dem Default-Branch vorhanden ist. Auf dessen Freigabe warten, weil Änderungen an `main` bestehende Produktionsbuilds auslösen können. Beim späteren Start als Ref `v135-deployment-automation` auswählen. Produktionsworker, bestehende DNS-Ziele und das Corporate Design bleiben ausserhalb des Ablaufs.
 
 ## Einmalige Einrichtung
 

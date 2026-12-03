@@ -1,5 +1,7 @@
 name: ALPINE EYE protected deployment
 on:
+  push:
+    branches: [v135-deployment-automation]
   pull_request:
     branches: [v135-security-domain]
   workflow_dispatch:
@@ -42,7 +44,7 @@ jobs:
           node staging/build.mjs --domain
           cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
   protected:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/v135-deployment-automation'
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/v135-deployment-automation'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: alpine-eye-protected
@@ -83,4 +85,9 @@ jobs:
           OPERATION: ${{ inputs.operation }}
           WEB_VERSION: ${{ inputs.web_version }}
           BACKEND_VERSION: ${{ inputs.backend_version }}
-        run: node automation/cloudflare.mjs "$OPERATION"
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            node automation/cloudflare.mjs check
+          else
+            node automation/cloudflare.mjs "$OPERATION"
+          fi
