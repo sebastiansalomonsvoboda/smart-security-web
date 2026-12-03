@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Alpine Eye",
+  "short_name": "Alpine Eye",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#081326",
+  "theme_color": "#081326",
+  "icons": [
+    { "src": "./icons/ALPINE_EYE_AppIcon_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/ALPINE_EYE_AppIcon_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/ALPINE_EYE_AppIcon_1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/ALPINE_EYE_Maskable_192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/ALPINE_EYE_Maskable_512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

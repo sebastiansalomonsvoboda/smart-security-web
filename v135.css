@@ -1,0 +1,65 @@
+.ss135-panel { display:grid; gap:10px; }
+.ss135-panel form { display:grid; gap:8px; }
+.ss135-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.ss135-panel label { display:grid; gap:4px; min-width:0; }
+.ss135-panel label:has(input[type="checkbox"]) { display:flex; align-items:flex-start; }
+.ss135-panel :is(input,textarea,select):not([type="checkbox"]) { width:100%; min-width:0; font-size:16px; }
+.ss135-panel textarea { resize:vertical; }
+.ss135-panel h2, .ss135-panel h3, .ss135-panel p { margin:0; }
+.ss135-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.ss135-actions .btn { min-height:44px; }
+.ss135-comparison { width:100%; border-collapse:collapse; font-size:13px; }
+.ss135-comparison :is(th,td) { padding:6px; border-bottom:1px solid #dfd6c3; vertical-align:top; }
+.ss135-comparison th { text-align:start; }
+.ss135-comparison thead th:last-child { color:#745922; }
+.ss135-source { display:block; font-size:12px; margin-top:4px; overflow-wrap:anywhere; }
+.ss135-report article { padding:8px 0; border-bottom:1px solid #dfd6c3; break-inside:avoid; }
+.ss135-report li { margin:5px 0; }
+.ss135-report .ss135-pre { white-space:pre-line; }
+.ss135-lock { display:inline-block; position:relative; width:10px; height:8px; margin-inline-end:5px; border:1px solid #af8d4a; border-radius:2px; }
+.ss135-lock::before { content:''; position:absolute; width:6px; height:5px; inset:-5px 1px auto; border:1px solid #af8d4a; border-bottom:0; border-radius:4px 4px 0 0; }
+@media (max-width:365px) { .ss135-fields { grid-template-columns:minmax(0,1fr); } }
+@media print {
+  body.ss135-print .shell, body.ss135-print #screen { display:block; width:auto; max-width:none; height:auto!important; overflow:visible; margin:0; padding:0; background:white; }
+  body.ss135-print :is(.topbar,.bottom-nav), body.ss135-print #screen > :not(.ss135-report),
+  body.ss135-print .ss135-report .ss135-actions { display:none!important; }
+  body.ss135-print .ss135-report { color:#19283c; box-shadow:none; border:0; }
+  body.ss135-print .ss135-report h2 { border-bottom:2px solid #af8d4a; padding-bottom:6px; }
+  body.ss135-print .ss135-source a[href^="https://"]::after { content:" (" attr(href) ")"; overflow-wrap:anywhere; }
+}
+.ss135-favorite { min-width:36px; min-height:36px; border:1px solid #344257; background:#142031; color:#e7cc95; border-radius:6px; }
+.ss135-preview { display:block; max-width:100%; max-height:160px; width:auto; height:auto; border-radius:6px; margin-top:4px; }
+@media screen and (min-width:750px) { .shell.ss135-shell { max-width:min(860px,94vw); } }
+
+/* Swiss Executive typography uses the device’s installed font. */
+html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
+.shell .topbar[data-ae-header] .brand { gap:8px; }
+.shell .topbar[data-ae-header] .ae-monogram { display:block; width:clamp(34px,11vw,52px); height:auto; flex:none; }
+.shell .topbar[data-ae-header] { background:#081326!important; min-height:52px; padding:calc(3px + env(safe-area-inset-top,0px)) 12px 3px; }
+.shell .topbar[data-ae-header] .brand-title { font-size:15px; letter-spacing:.8px!important; white-space:nowrap; }
+.shell .topbar[data-ae-header] .brand-title > span:first-child { color:#D6BA80; }
+.shell .topbar[data-ae-header] .lang { flex:none; min-height:44px; min-width:44px; }
+#screen.ss-home-screen .hero .hero-actions[data-ae-actions] { grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr); }
+#screen.ss-home-screen .hero .hero-actions[data-ae-actions] .btn { border-radius:9px; }
+@media (max-width:600px) {
+  .shell .topbar[data-ae-header] .brand-sub { display:none; }
+  #screen .ss-more-tools .ss42-more-row { min-height:44px; }
+}
+
+/* V135 type scale. Emergency numbers keep a stronger weight than labels. */
+@media screen {
+  body, .shell :is(p, .brand-sub, .quick-card small, .news-card small) {
+    font-weight:400!important;
+  }
+  .shell :is(h1,h2,h3,h4,h5,h6,.brand-title,.top-title,.group-title) {
+    font-weight:600!important;
+  }
+  body :is(button, .btn, [role="button"], .ss-sos-call, summary),
+  .shell :is(.nav-tab small,.quick-card strong,.ss42-more-row b,.news-card b,
+             .news-card .ss47-translation,.ss53-headline,.ss75-alert b) {
+    font-weight:500!important;
+  }
+  body :is(.em-hero .number,.ss-call-number,.ss-sos-number,.travel-mini-sos .travel-mini-cell strong) {
+    font-weight:700!important;
+  }
+}

@@ -18,3 +18,35 @@ node --test test/liveview.test.cjs
 Die sechs Tests prüfen Winterthur, Dubai und New York je mit Desktop- und iPhone-13-Abmessungen. Sie verwenden simulierte Geocoding-, Kamera- und Bildantworten. Abgedeckt sind Ortswahl, Koordinatenübergabe, Standardradius, alle Radiusoptionen, manuelle Radiuserweiterung, Duplikate, Nachladen, Quellen, Bilddialog, Matrix, Anbieterfilter und Wiederholung nach einem Ausfall. Für ein installiertes System-Chromium kann `CHROMIUM_PATH` gesetzt werden. Für WebKit im iPhone-Profil zuerst `npx playwright install webkit` ausführen und den Test mit `LIVEVIEW_WEBKIT=1` starten.
 
 Die Branch-Tests wurden in Chromium ausgeführt. WebKit auf einem echten iPhone und die Prüfung mit echten Windy-Antworten bleiben offen. Die GitHub-Pages-Quelle ist `main`. Eine Produktionsfreigabe erfordert die ausdrückliche Zustimmung.
+
+## V135 · Premium Intelligence
+
+Der Entwicklungsbranch bietet eine BASIC-/PREMIUM-Vergleichsseite sowie SMART TRAVEL REPORT und SMART ALERT unter «Mehr → Infos & Premium». Die drei Seiten unterstützen DE, EN, FR und IT. Der Bericht kann lokal erstellt, gespeichert und gelöscht, über die Gerätefunktion geteilt und im Druckdialog als A4-PDF gespeichert werden. Unterkunft, Abreiseort und freie Präferenzen bleiben lokal. Die optionale KI erhält nach Zustimmung nur Reiseziel, Reisedaten, Sprache und das gewählte Reiseprofil. Der Bericht zeigt Originalquellen und Zeitangaben, soweit diese vorhanden sind. Es gibt eine Verknüpfung zur vorhandenen LIVE VIEW. Favoriten speichern den Anbieterlink lokal. Die automatische Kamera-Aktualisierung ist pro Ansicht optional und läuft bei sichtbarer, unveränderter Suche im Fünf-Minuten-Takt.
+
+Der Quellenbericht verwendet vorhandene offizielle Reisehinweise, lokale Nachrichten aus dem bestehenden Feed, geprüfte Notrufdaten und die vorhandene Windy-Kameraschnittstelle. Die Checkliste variiert nach Reisedauer und Unterkunft. Weltweite Livepreise, Krankenhausdaten, Kulturinformationen und amtliche Unwetterwarnungen sind noch nicht mit bestätigten Quellen verbunden. Die entsprechenden Felder zeigen fehlende Daten ausdrücklich.
+
+Standardmässig ist das neue Backend in `v135-config.json` deaktiviert. In einer autorisierten Staging-Umgebung kann die same-origin Route `/api/v135` über den getrennten Worker aus dem [V135-Backend-Branch](https://github.com/sebastiansalomonsvoboda/smart-security-ai/tree/v135-premium-intelligence/v135) angeschlossen werden. SMART ALERT benötigt diesen Worker mit Access, D1 und Cron. Der Premium-Preisvergleich zeigt geplante Preise. Die bestehenden Funktionen bleiben über ihre produktiven Einstiege verfügbar.
+
+Die Chromium-Suite `node --test test/*.test.cjs` prüft die bestehende LIVE VIEW sowie neue Abläufe bei Desktop-, iPhone-, Android- und Tablet-Abmessungen. Sie verwendet simulierte Quellen und einen simulierten Staging-Worker. Authentifizierung, D1, Push und E-Mail müssen vor einer Produktionsfreigabe in einer separat provisionierten Cloudflare-Testumgebung mit den zugelassenen Anbietern geprüft werden.
+
+### Cloudflare-Staging für V135
+
+Der separate Worker unter `staging/` erzeugt mit `node staging/build.mjs` seine eigenen Assets, aktiviert die private Service Binding für die V135-API und stellt LIVE VIEW im Staging über einen authentifizierten Lesezugang zur vorhandenen Kamera-API bereit. Die Standardkonfiguration der produktiven Web-App bleibt unverändert. Das [Staging-Runbook](https://github.com/sebastiansalomonsvoboda/smart-security-ai/blob/v135-premium-intelligence/v135/STAGING.md) beschreibt alle Dashboard-Einstellungen, zulässigen Berechtigungen und Abnahmeschritte.
+
+## ALPINE EYE · V135 Rebranding
+
+Die kompakte App-Kopfzeile bindet den freigegebenen AE-Logo-Master `icons/ALPINE_EYE_Master.svg` im Originalseitenverhältnis ein. Die Schriftfamilie beginnt mit Avenir Next und fällt auf Avenir oder die Systemschrift zurück, wenn die jeweilige Schrift auf dem Gerät fehlt.
+
+Im goldenen Startseitenbereich führen Notruf, AE INTELLIGENCE und LIVE VIEW in einer Zeile zu den bestehenden Funktionen. Der Offline-Safety-Bot bleibt über seinen Schnellzugriff und die untere Navigation erreichbar. Unter «Mehr» finden sich acht Einträge im zweispaltigen Raster, einschliesslich TRAVEL REPORT, SMART ALERT und AE PREMIUM. Das bestehende Partnerfeld ist inaktiv. Die aktualisierten Beschriftungen sind auf DE, EN, FR und IT verfügbar.
+
+Die vom Betreiber gemeldete erfolgreiche Access-Anmeldung vom 03.12.2026 um 01:21:36 ist festgehalten. Laut Betreiber ist der öffentliche Staging-Endpunkt derzeit unerreichbar. Die spätere Staging-Abnahme benötigt einen erreichbaren geschützten Host und die D1-Migration `0003_report_jobs.sql`.
+
+Der Browser gibt der Berichtsanfrage insgesamt bis zu 45 Sekunden. Er fragt laufende Berichte im angegebenen Abstand erneut ab und wiederholt einen vorübergehenden Netzwerk- oder Gateway-Fehler einmal innerhalb dieser Frist. Die getrennten Quellenabrufe beginnen parallel. Das Backend hat 30 Sekunden für die KI-Anfrage.
+
+Lokal bestanden 13 von 13 Web-Tests. Die Chromium-Suite prüft iPhone-, Android-, Tablet- und Desktop-Profile, DE, EN, FR und IT, die Original-SVG-Proportionen, die bestehende LIVE VIEW und den Staging-Zugriffsschutz. Der TRAVEL-REPORT-Test auf dem iPhone-Profil simuliert einen 503, einen laufenden Auftrag und eine anschliessende KI-Antwort nach 12,5 Sekunden. Für die visuelle Prüfung von Avenir Next auf einem physischen Apple-Gerät und die Abnahme mit Cloudflare und echter KI steht der nächste geschützte Staging-Lauf aus.
+
+### App-Icons und Favicons für die geschützte Abnahme
+
+Das V135-Manifest führt «Alpine Eye» als Anzeigenamen und Kurzname. Manifest-ID und Startpfad bleiben `./`. Die freigegebenen Standard- und Maskable-Icons sind separat eingetragen. Die App bindet die freigegebenen Dateien für Apple Touch, Favicons und Benachrichtigungen ein. Die Originaldateien wurden anhand der mitgelieferten SHA-256-Prüfsummen geprüft. Der SVG-Master in der Kopfzeile entspricht dem Original bytegenau.
+
+Der Service Worker verarbeitet Push und Benachrichtigungsklicks und nutzt keinen Cache Storage. Bei der geschützten Abnahme auf iOS und Android die Neuinstallation und das Update einer vorhandenen Installation getrennt prüfen.

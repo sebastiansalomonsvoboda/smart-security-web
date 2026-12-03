@@ -1,0 +1,701 @@
+'use strict';
+(() => {
+  const I = {
+    "de": {
+      "report": "TRAVEL REPORT",
+      "alert": "SMART ALERT",
+      "planned": "Geplantes Angebot · kein Kauf möglich",
+      "destination": "Reiseziel",
+      "origin": "Abreiseort",
+      "arrival": "Anreise",
+      "departure": "Abreise",
+      "accommodation": "Unterkunft (optional)",
+      "preferences": "Präferenzen (optional)",
+      "find": "Ort suchen",
+      "create": "Bericht erstellen",
+      "missing": "Keine bestätigten Daten",
+      "save": "Auf diesem Gerät speichern",
+      "share": "Teilen",
+      "print": "PDF / Drucken",
+      "delete": "Löschen",
+      "saved": "Gespeicherte Berichte",
+      "unknownDate": "Aktualität unbekannt",
+      "official": "Offizielle Reisehinweise",
+      "news": "Lokale Sicherheitsmeldungen",
+      "weather": "Wetter und Unwetterwarnungen",
+      "fares": "Taxi- und Uber-Kosten",
+      "webcams": "Öffentliche Webcams",
+      "hospitals": "Krankenhäuser und Versorgung",
+      "emergency": "Lokale Notrufnummern",
+      "culture": "Kulturelle Hinweise",
+      "ai": "KI-Empfehlungen",
+      "checklist": "Reisecheckliste",
+      "startMonitoring": "Überwachung starten",
+      "stopMonitoring": "Überwachung beenden",
+      "notifications": "Benachrichtigungen",
+      "alertNotice": "Kein garantierter Echtzeit-Notfallwarndienst.",
+      "unavailable": "Dienst zurzeit nicht verfügbar.",
+      "invalid": "Datum und Ort prüfen.",
+      "source": "Quelle",
+      "created": "Erstellt",
+      "confirm": "Platzwahl bestätigen",
+      "enablePush": "Benachrichtigungen aktivieren",
+      "localPrivacy": "Optionale Angaben nur lokal verwenden.",
+      "disablePush": "Diesem Gerät keine Benachrichtigungen mehr senden",
+      "deleteAccount": "Serverdaten löschen",
+      "serverPrivacy": "Überwachung und Verlauf werden auf dem Server gespeichert.",
+      "plannedPrice": "Preis geplant",
+      "reportNotice": "Vorbereitung ersetzt keine behördlichen Hinweise.",
+      "noWeatherWarning": "Keine bestätigten Unwetterwarnungen verfügbar.",
+      "aiConsent": "KI-Empfehlungen anfordern und Reiseziel, Daten und Reiseprofil senden",
+      "enableEmail": "E-Mail aktivieren",
+      "disableEmail": "E-Mail deaktivieren",
+      "iosPush": "Web-Push auf dem iPhone und iPad: App zuerst zum Home-Bildschirm hinzufügen.",
+      "safety": "Sicherheitslage",
+      "nationalOnly": "Das ist eine nationale Behördeneinschätzung. Lokale Risiken können abweichen.",
+      "preview": "Vorschau mit Quellen auf diesem Gerät. Die KI-Verbindung ist noch nicht eingerichtet.",
+      "coverage": "Überwacht offizielle Reisehinweise und passende lokale Meldungen. Wetterwarnungen, Naturgefahren und Verkehrsstörungen sind noch nicht angebunden.",
+      "profiles": ["Reiseprofil (optional)", "Allgemein", "Familie", "Geschäftsreise", "Outdoor", "Barrierearme Reise"],
+      "testPush": "Test-Push senden",
+      "testPushAccepted": "Der Push-Dienst hat den Test angenommen. Bitte die Benachrichtigung auf diesem Gerät prüfen."
+    },
+    "en": {
+      "report": "TRAVEL REPORT",
+      "alert": "SMART ALERT",
+      "planned": "Planned offer · purchases unavailable",
+      "destination": "Destination",
+      "origin": "Departure city",
+      "arrival": "Arrival",
+      "departure": "Departure",
+      "accommodation": "Accommodation (optional)",
+      "preferences": "Preferences (optional)",
+      "find": "Find place",
+      "create": "Create report",
+      "missing": "No verified data",
+      "save": "Save on this device",
+      "share": "Share",
+      "print": "PDF / Print",
+      "delete": "Delete",
+      "saved": "Saved reports",
+      "unknownDate": "Update time unknown",
+      "official": "Official travel advice",
+      "news": "Local safety news",
+      "weather": "Weather and severe weather alerts",
+      "fares": "Taxi and Uber costs",
+      "webcams": "Public webcams",
+      "hospitals": "Hospitals and medical care",
+      "emergency": "Local emergency numbers",
+      "culture": "Cultural information",
+      "ai": "AI recommendations",
+      "checklist": "Travel checklist",
+      "startMonitoring": "Start monitoring",
+      "stopMonitoring": "Stop monitoring",
+      "notifications": "Notifications",
+      "alertNotice": "No guaranteed real-time emergency warning service.",
+      "unavailable": "Service currently unavailable.",
+      "invalid": "Check the dates and place.",
+      "source": "Source",
+      "created": "Created",
+      "confirm": "Confirm place",
+      "enablePush": "Enable notifications",
+      "localPrivacy": "Optional details stay on this device.",
+      "disablePush": "Stop notifications on this device",
+      "deleteAccount": "Delete server data",
+      "serverPrivacy": "Monitoring and history are stored on the server.",
+      "plannedPrice": "Planned price",
+      "reportNotice": "Preparation does not replace official guidance.",
+      "noWeatherWarning": "No verified severe weather warnings available.",
+      "aiConsent": "Request AI advice and send the destination, travel dates and travel profile",
+      "enableEmail": "Enable email",
+      "disableEmail": "Disable email",
+      "iosPush": "For Web Push on iPhone and iPad, add this app to the Home Screen first.",
+      "safety": "Safety situation",
+      "nationalOnly": "These are national official assessments. Local conditions may differ.",
+      "preview": "On-device source preview. The AI connection is not configured yet.",
+      "coverage": "Monitors official travel advice and matching local news. Weather alerts, natural hazards and traffic disruptions are not connected yet.",
+      "profiles": ["Travel profile (optional)", "General", "Family", "Business", "Outdoor", "Accessible travel"],
+      "testPush": "Send test push",
+      "testPushAccepted": "The push service accepted the test. Check the notification on this device."
+    },
+    "fr": {
+      "report": "TRAVEL REPORT",
+      "alert": "SMART ALERT",
+      "planned": "Offre prévue · achat indisponible",
+      "destination": "Destination",
+      "origin": "Ville de départ",
+      "arrival": "Arrivée",
+      "departure": "Départ",
+      "accommodation": "Hébergement (facultatif)",
+      "preferences": "Préférences (facultatif)",
+      "find": "Rechercher un lieu",
+      "create": "Créer le rapport",
+      "missing": "Aucune donnée vérifiée",
+      "save": "Enregistrer sur cet appareil",
+      "share": "Partager",
+      "print": "PDF / Imprimer",
+      "delete": "Supprimer",
+      "saved": "Rapports enregistrés",
+      "unknownDate": "Date de mise à jour inconnue",
+      "official": "Conseils officiels aux voyageurs",
+      "news": "Actualités locales de sécurité",
+      "weather": "Météo et alertes météo",
+      "fares": "Coûts de taxi et Uber",
+      "webcams": "Webcams publiques",
+      "hospitals": "Hôpitaux et soins",
+      "emergency": "Numéros d’urgence locaux",
+      "culture": "Informations culturelles",
+      "ai": "Recommandations de l’IA",
+      "checklist": "Liste de voyage",
+      "startMonitoring": "Démarrer la surveillance",
+      "stopMonitoring": "Arrêter la surveillance",
+      "notifications": "Notifications",
+      "alertNotice": "Les alertes d’urgence en temps réel ne sont pas garanties.",
+      "unavailable": "Service actuellement indisponible.",
+      "invalid": "Vérifiez les dates et le lieu.",
+      "source": "Source",
+      "created": "Créé",
+      "confirm": "Confirmer le lieu",
+      "enablePush": "Activer les notifications",
+      "localPrivacy": "Les informations facultatives restent sur cet appareil.",
+      "disablePush": "Désactiver les notifications sur cet appareil",
+      "deleteAccount": "Supprimer les données du serveur",
+      "serverPrivacy": "La surveillance et l’historique sont stockés sur le serveur.",
+      "plannedPrice": "Prix prévu",
+      "reportNotice": "La préparation ne remplace pas les conseils officiels.",
+      "noWeatherWarning": "Aucune alerte météo vérifiée disponible.",
+      "aiConsent": "Demander des conseils IA et envoyer la destination, les dates et le profil de voyage",
+      "enableEmail": "Activer les e-mails",
+      "disableEmail": "Désactiver les e-mails",
+      "iosPush": "Sur iPhone et iPad, ajoutez d’abord l’application à l’écran d’accueil.",
+      "safety": "Situation de sécurité",
+      "nationalOnly": "Ces évaluations officielles sont nationales. La situation locale peut varier.",
+      "preview": "Aperçu des sources sur cet appareil. La connexion à l’IA n’est pas encore configurée.",
+      "coverage": "Surveille les avis officiels et les actualités locales pertinentes. Les alertes météo, risques naturels et perturbations du trafic ne sont pas encore intégrés.",
+      "profiles": ["Profil de voyage (facultatif)", "Général", "Famille", "Affaires", "Plein air", "Voyage accessible"],
+      "testPush": "Envoyer un test push",
+      "testPushAccepted": "Le service push a accepté le test. Vérifiez la notification sur cet appareil."
+    },
+    "it": {
+      "report": "TRAVEL REPORT",
+      "alert": "SMART ALERT",
+      "planned": "Offerta prevista · acquisto non disponibile",
+      "destination": "Destinazione",
+      "origin": "Città di partenza",
+      "arrival": "Arrivo",
+      "departure": "Partenza",
+      "accommodation": "Alloggio (facoltativo)",
+      "preferences": "Preferenze (facoltative)",
+      "find": "Cerca località",
+      "create": "Crea rapporto",
+      "missing": "Nessun dato verificato",
+      "save": "Salva su questo dispositivo",
+      "share": "Condividi",
+      "print": "PDF / Stampa",
+      "delete": "Elimina",
+      "saved": "Rapporti salvati",
+      "unknownDate": "Aggiornamento sconosciuto",
+      "official": "Avvisi ufficiali di viaggio",
+      "news": "Notizie locali sulla sicurezza",
+      "weather": "Meteo e allerte meteo",
+      "fares": "Costi di taxi e Uber",
+      "webcams": "Webcam pubbliche",
+      "hospitals": "Ospedali e cure",
+      "emergency": "Numeri di emergenza locali",
+      "culture": "Informazioni culturali",
+      "ai": "Raccomandazioni IA",
+      "checklist": "Lista di viaggio",
+      "startMonitoring": "Avvia il monitoraggio",
+      "stopMonitoring": "Interrompi il monitoraggio",
+      "notifications": "Notifiche",
+      "alertNotice": "Il servizio non garantisce allerte di emergenza in tempo reale.",
+      "unavailable": "Servizio al momento non disponibile.",
+      "invalid": "Controlla le date e la località.",
+      "source": "Fonte",
+      "created": "Creato",
+      "confirm": "Conferma località",
+      "enablePush": "Attiva notifiche",
+      "localPrivacy": "Le informazioni facoltative restano su questo dispositivo.",
+      "disablePush": "Interrompi le notifiche su questo dispositivo",
+      "deleteAccount": "Elimina dati sul server",
+      "serverPrivacy": "Monitoraggio e cronologia sono salvati sul server.",
+      "plannedPrice": "Prezzo previsto",
+      "reportNotice": "La preparazione non sostituisce le indicazioni ufficiali.",
+      "noWeatherWarning": "Nessuna allerta meteo verificata disponibile.",
+      "aiConsent": "Richiedi consigli IA e invia destinazione, date e profilo di viaggio",
+      "enableEmail": "Attiva e-mail",
+      "disableEmail": "Disattiva e-mail",
+      "iosPush": "Su iPhone e iPad, aggiungi prima l’app alla schermata Home.",
+      "safety": "Situazione della sicurezza",
+      "nationalOnly": "Le valutazioni ufficiali sono nazionali. Le condizioni locali possono variare.",
+      "preview": "Anteprima delle fonti sul dispositivo. Il collegamento all’IA non è ancora configurato.",
+      "coverage": "Monitora gli avvisi ufficiali e le notizie locali pertinenti. Allerte meteo, rischi naturali e disagi del traffico non sono ancora integrati.",
+      "profiles": ["Profilo di viaggio (facoltativo)", "Generale", "Famiglia", "Affari", "Outdoor", "Viaggio accessibile"],
+      "testPush": "Invia notifica di prova",
+      "testPushAccepted": "Il servizio push ha accettato il test. Controlla la notifica su questo dispositivo."
+    }
+  };
+  const catalog = [
+    [['SOS, HELP ME, Meldungen, Checklisten, Tipps','SOS, HELP ME, news, checklists, tips','SOS, HELP ME, actualités, listes, conseils','SOS, HELP ME, notizie, liste, consigli'], ['✓','✓']],
+    [['Taxi und Uber','Taxi and Uber','Taxi et Uber','Taxi e Uber'],[
+      ['Anbieterlinks','Provider links','Liens','Link'],['Anbieterlinks und Preise','Links and estimates','Liens et estimations','Link e stime']]],
+    [['LIVE VIEW','LIVE VIEW','LIVE VIEW','LIVE VIEW'],[
+      ['2 Kameras · 5 km · Single','2 cameras · 5 km · Single','2 caméras · 5 km · Single','2 webcam · 5 km · Single'],
+      ['Weltweit · 250 km · Quad / Matrix · Zeitraffer · Favoriten · Auto-Refresh','Worldwide · 250 km · Quad / Matrix · timelapse · favourites · auto-refresh','Monde · 250 km · Quad / Matrix · accéléré · favoris · actualisation auto','Mondo · 250 km · Quad / Matrix · timelapse · preferiti · aggiornamento auto']]],
+    [['AE INTELLIGENCE','AE INTELLIGENCE','AE INTELLIGENCE','AE INTELLIGENCE'],[
+      ['Begrenzt','Limited','Limitée','Limitata'],['Erweitert','Extended','Étendue','Estesa']]],
+    [['TRAVEL REPORT & PDF','TRAVEL REPORT & PDF','TRAVEL REPORT & PDF','TRAVEL REPORT e PDF'],[
+      '—',['10 Berichte / Monat','10 reports / month','10 rapports / mois','10 rapporti / mese']]],
+    [['SMART ALERT','SMART ALERT','SMART ALERT','SMART ALERT'],['—',['5 Reiseziele','5 destinations','5 destinations','5 destinazioni']]],
+    [['Werbung ausserhalb von SOS','Ads outside SOS','Publicité hors SOS','Pubblicità fuori SOS'],['✓','—']]
+  ];
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, c =>
+    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+  const url = value => {
+    try { const u = new URL(value); return u.protocol === 'https:' && !u.username && !u.password ? u.href : ''; }
+    catch { return ''; }
+  };
+  const storageKey = 'ss135-reports';
+  let config;
+  let draft;
+  let memory = [];
+  function rows() {
+    try { const saved = JSON.parse(localStorage.getItem(storageKey) || '[]'); return Array.isArray(saved) ? saved : []; }
+    catch { return memory; }
+  }
+  function save(items) {
+    memory = items;
+    try { localStorage.setItem(storageKey, JSON.stringify(items)); return true; }
+    catch { return false; }
+  }
+  const t = (lang, id) => (I[lang] || I.en)[id];
+  const lng = lang => ['de','en','fr','it'].includes(lang) ? lang : 'en';
+  const dt = (value, lang) => Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString(lng(lang)) : t(lang,'unknownDate');
+  const title = place => [...new Set([place.name, place.admin1, place.country].filter(Boolean))].join(', ');
+  const day = () => new Date().toISOString().slice(0, 10);
+  const lock = '<span class="ss135-lock" aria-hidden="true"></span>';
+  const field = (label, name, type, attributes = '') => `<label>${label}<input class="city-input" name="${name}" type="${type}" ${attributes}></label>`;
+  const button = (label, attrs = '') => `<button class="btn soft" type="button" ${attrs}>${label}</button>`;
+  const head = (lang, name) => `<button class="back" data-go="more">${({ de:'Zurück', en:'Back', fr:'Retour', it:'Indietro' })[lng(lang)]}</button><section class="ss-gold-heading"><h1 class="top-title">${name}</h1></section>`;
+
+  function comparison(lang) {
+    const index = ['de','en','fr','it'].indexOf(lng(lang));
+    const v = names => Array.isArray(names) ? names[index] : names;
+    return head(lang, 'AE PREMIUM') + `<section class="panel ss135-panel">
+      <p>${t(lang,'planned')}</p><strong>CHF 4.90 / ${v(['Monat','month','mois','mese'])} · CHF 39.90 / ${v(['Jahr','year','an','anno'])}</strong>
+      <table class="ss135-comparison"><thead><tr><th scope="col">${v(['Funktion','Feature','Fonction','Funzione'])}</th><th scope="col">BASIC</th><th scope="col">${lock}PREMIUM</th></tr></thead>
+      <tbody>${catalog.map(([feature, values]) => `<tr><th scope="row">${v(feature)}</th><td>${v(values[0])}</td><td>${v(values[1])}</td></tr>`).join('')}</tbody></table>
+      <div class="ss135-actions">${button(t(lang,'report'),'data-go="travelreport"')}${button(t(lang,'alert'),'data-go="smartalert"')}</div></section>`;
+  }
+  function page(lang, alert) {
+    return head(lang, lock + t(lang, alert ? 'alert' : 'report')) + `<section class="panel ss135-panel" data-ss135="${alert ? 'alert' : 'report'}">
+      ${alert ? `<p>${t(lang,'alertNotice')}</p><p>${t(lang,'coverage')}</p><p>${t(lang,'serverPrivacy')}</p>` : `<p>${t(lang,'localPrivacy')}</p>`}
+      <form>${field(t(lang,'destination'),'destination','search','maxlength="120" required')}
+      ${alert ? '' : field(t(lang,'origin'),'origin','text','maxlength="120" required')}
+      <div class="ss135-fields">${field(t(lang,'arrival'),'start','date','required')}${field(t(lang,'departure'),'end','date','required')}</div>
+      ${alert ? '' : `${field(t(lang,'accommodation'),'stay','text','maxlength="160"')}${field(t(lang,'preferences'),'preferences','text','maxlength="240"')}
+      <label>${t(lang,'profiles')[0]}<select class="country-select" name="profile">${['general','family','business','outdoor','accessibility'].map(
+        (id,index)=>`<option value="${id}">${t(lang,'profiles')[index+1]}</option>`).join('')}</select></label>
+      <label><input name="ai" type="checkbox"> ${t(lang,'aiConsent')}</label>`}
+      <button class="btn" type="submit">${t(lang,'find')}</button><div data-ss135-places></div>
+      </form><p role="status" data-ss135-status></p>${alert ? '<div class="ss135-actions" data-ss135-settings></div><div data-ss135-history></div>' : '<div data-ss135-saved></div>'}</section>`;
+  }
+  async function json(target, options = {}) {
+    const response = await fetch(target, { signal:AbortSignal.timeout(12000), ...options });
+    if (!response.ok) throw Error(String(response.status));
+    return response.json();
+  }
+  function configuration() {
+    config ??= json('./v135-config.json').catch(() => null);
+    return config;
+  }
+  const recentFeeds = new Map();
+  function feed(name) {
+    const cached = recentFeeds.get(name);
+    if (cached && Date.now() < cached.expires) return cached.result;
+    const entry = { expires:Date.now()+300000, result:null };
+    entry.result = json('./'+name).catch(error => {
+      if (recentFeeds.get(name) === entry) recentFeeds.delete(name);
+      throw error;
+    });
+    recentFeeds.set(name,entry);
+    return entry.result;
+  }
+  async function api(path, method='GET', body) {
+    const settings = await configuration();
+    if (settings?.api !== '/api/v135') throw Error('unavailable');
+    return json(settings.api + path, {
+      method, credentials:'same-origin',
+      ...(body === undefined ? {} : { headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) })
+    });
+  }
+  async function reportGrant(body) {
+    const deadline = performance.now() + 45000;
+    const payload = JSON.stringify(body);
+    let transientRetries = 0;
+    while (performance.now() < deadline) {
+      let response;
+      try {
+        response = await fetch('/api/v135/report', {
+          method:'POST', credentials:'same-origin',
+          headers:{'Content-Type':'application/json'}, body:payload,
+          signal:AbortSignal.timeout(Math.max(1,Math.ceil(deadline-performance.now())))
+        });
+      } catch (error) {
+        if (++transientRetries > 1 || performance.now() >= deadline) throw error;
+      }
+      if (response?.ok && response.status !== 202) return response.json();
+      if (response && response.status !== 202 &&
+          (![502,503,504].includes(response.status) || ++transientRetries > 1)) throw Error(String(response.status));
+      const seconds = Number(response?.headers.get('Retry-After')) || 1;
+      await new Promise(resolve => setTimeout(resolve,
+        Math.max(0,Math.min(3000,Math.max(1000,seconds*1000),deadline-performance.now()))));
+    }
+    throw Error('report_timeout');
+  }
+  function sources(items, lang) {
+    return items.map(item => `<li>${escape(item.text)}
+      ${item.preview && url(item.href) ? `<a href="${escape(url(item.href))}" target="_blank" rel="noopener noreferrer"><img class="ss135-preview" src="${escape(item.preview)}" alt="${escape(item.text)}" loading="lazy"></a>` : ''}
+      <small class="ss135-source">${t(lang,'source')}:
+      ${url(item.href) ? `<a href="${escape(url(item.href))}" target="_blank" rel="noopener noreferrer">${escape(item.source)}</a>` : escape(item.source)}
+      · ${escape(dt(item.update, lang))}</small></li>`).join('');
+  }
+  function draw(root, report, lang) {
+    root.parentElement.querySelector('.ss135-report')?.remove();
+    root.ss135ReportId = report.id;
+    const node = document.createElement('section');
+    node.className = 'panel ss135-panel ss135-report';
+    node.innerHTML = `<h2>ALPINE EYE · ${escape(report.destination)}</h2><p>${escape(report.origin)} → ${escape(report.destination)} · ${escape(report.start)} – ${escape(report.end)}</p>
+      <small>${t(lang,'created')} · ${escape(dt(report.created,lang))}</small>
+      ${report.preview ? `<p>${t(lang,'preview')}</p>` : ''}
+      ${report.stay ? `<p>${t(lang,'accommodation')} · ${escape(report.stay)}</p>` : ''}${report.preferences ? `<p>${t(lang,'preferences')} · ${escape(report.preferences)}</p>` : ''}
+      ${report.sections.map(section => `<article><h3>${t(lang,section.id)}</h3>${section.items.length ? `<ul class="ss135-pre">${sources(section.items,lang)}</ul>` : `<p>${t(lang,'missing')}</p>`}
+      ${section.id === 'safety' && section.items.length ? '<p>' + t(lang,'nationalOnly') + '</p>' : section.id === 'webcams' ? button('LIVE VIEW','data-ss135-camera') : section.id === 'weather' && section.items.length ? '<p>' + t(lang,'noWeatherWarning') + '</p>' : ''}</article>`).join('')}
+      <p><small>${t(lang,'reportNotice')}</small></p>
+      <div class="ss135-actions">${button(t(lang,'save'),'data-ss135-save')}${button(t(lang,'share'),'data-ss135-share')}${button(t(lang,'print'),'data-ss135-print')}</div>`;
+    root.after(node);
+    node.querySelector('[data-ss135-camera]').onclick = () => root.ss135Bridge.camera(report.place);
+    node.querySelector('[data-ss135-save]').onclick = () => {
+      const stored = {...report,sections:report.sections.map(section =>
+        ({...section,items:section.items.map(({preview,...item})=>item)}))};
+      const ok = save([stored,...rows().filter(x => x.id !== report.id)].slice(0,30));
+      root.querySelector('[role=status]').textContent = ok ? t(lang,'saved') : t(lang,'unavailable');
+      saved(root, lang);
+    };
+    node.querySelector('[data-ss135-print]').onclick = () => {
+      document.body.classList.add('ss135-print');
+      window.addEventListener('afterprint', () => document.body.classList.remove('ss135-print'), { once:true });
+      window.print();
+    };
+    node.querySelector('[data-ss135-share]').onclick = async () => {
+      const text = node.innerText.trim();
+      try {
+        if (navigator.share) await navigator.share({ title:report.destination, text });
+        else await navigator.clipboard.writeText(text);
+      } catch (error) {
+        if (error.name !== 'AbortError') root.querySelector('[role=status]').textContent = t(lang,'unavailable');
+      }
+    };
+  }
+  function saved(root, lang) {
+    const host = root.querySelector('[data-ss135-saved]');
+    const reports = rows();
+    host.innerHTML = reports.length ? `<h3>${t(lang,'saved')}</h3>` : '';
+    for (const report of reports) {
+      const row = document.createElement('div');
+      row.className = 'ss135-actions';
+      row.innerHTML = button(escape(report.destination)) + button(t(lang,'delete'));
+      row.firstElementChild.onclick = () => draw(root, report, lang);
+      row.lastElementChild.onclick = () => {
+        if (!save(rows().filter(x => x.id !== report.id))) return;
+        if (draft?.id === report.id) draft = null;
+        if (root.ss135ReportId === report.id) root.nextElementSibling?.remove();
+        saved(root,lang);
+      };
+      host.append(row);
+    }
+  }
+  const item = (text, source, href, update) => ({ text, source, href, update });
+  async function report(root, values, place, lang) {
+    const params = new URLSearchParams({ lat:place.latitude, lon:place.longitude, radius:10 });
+    const configured = (await configuration())?.api === '/api/v135';
+    const grant = configured ? reportGrant({
+      country:place.country_code, city:place.name, start:values.start, end:values.end, lang:lng(lang), ai:values.ai === 'on', ...(values.ai === 'on' ? {profile:values.profile} : {})
+    }) : Promise.resolve(null);
+    const [recommendation, [official, news, cameras, weather]] = await Promise.all([grant,Promise.allSettled([
+      feed('multi-advisories.json'), feed('news.json'), json(root.ss135Bridge.cameraApi + '/cameras?' + params),
+      configured ? api('/weather','POST',{lat:place.latitude,lon:place.longitude,start:values.start,end:values.end}) : Promise.resolve(null)
+    ])]);
+    const now = new Date().toISOString();
+    const code = place.country_code;
+    const levels = {
+      de:['Normale Vorsicht','Erhöhte Vorsicht','Nicht notwendige Reisen vermeiden','Reisen vermeiden'],
+      en:['Normal precautions','Exercise increased caution','Avoid non-essential travel','Avoid all travel'],
+      fr:['Précautions normales','Prudence accrue','Éviter les voyages non essentiels','Éviter tout voyage'],
+      it:['Precauzioni normali','Maggiore prudenza','Evitare viaggi non essenziali','Evitare tutti i viaggi']
+    };
+    const officialItems = Object.entries(official.value?.sources || {}).flatMap(([name, data]) => {
+      const row = data.countries?.[code];
+      const level = levels[lng(lang)][row?.level];
+      return row && level && url(row.url) ? [item(level, name === 'CA' ? 'Travel.gc.ca' : 'Smartraveller',row.url,row.updated)] : [];
+    });
+    const localNews = (news.value?.countries?.[code]?.languages?.[lang === 'de' ? 'de' : 'en']?.items || [])
+      .filter(x => url(x.url) && Number.isFinite(Date.parse(x.published)) && Date.now() - Date.parse(x.published) <= 7*86400000 &&
+        Date.parse(x.published) <= Date.now() + 300000 && String(x.title).toLocaleLowerCase().includes(place.name.toLocaleLowerCase()))
+      .slice(0,5).map(x => item(x.title,x.source,x.url,x.published));
+    const cameraItems = (cameras.value?.webcams || []).slice(0,6).map(camera => {
+      const entry = item(camera.title,camera.providerName || 'Windy',camera.urls?.detail,camera.lastUpdatedOn);
+      const preview = url(camera.images?.current?.preview || camera.images?.current?.icon);
+      if (preview && new URL(preview).hostname === 'imgproxy.windy.com') entry.preview = preview;
+      return entry;
+    });
+    const country = root.ss135Bridge.countries.find(c => c.code === code);
+    const emergency = country?.emergency_verified && url(country.source)
+      ? [item([country.general,country.police,country.fire,country.ambulance].filter(Boolean).join(' · '),'SMART SECURITY',country.source,country.checked_on)]
+      : [];
+    const ai = recommendation?.text ? [item(recommendation.text,'AE INTELLIGENCE','',recommendation.created)] : [];
+    const check = root.ss135Bridge.checklist(values).map(text => item(text,'SMART SECURITY','',now));
+    const weatherItems = (weather.value?.days || []).map(x => item(
+      x.date + ' · ' + x.min + '–' + x.max + ' °C · ' + x.rain + ' mm',
+      'Open-Meteo', 'https://open-meteo.com/', weather.value.checked));
+    const sections = [['safety',officialItems.slice(0,1)],['official',officialItems],['news',localNews],['weather',weatherItems],['fares',[]],['webcams',cameraItems],['hospitals',[]],['emergency',emergency],['culture',[]],['ai',ai],['checklist',check]];
+    return { id:crypto.randomUUID(), place, destination:title(place), origin:values.origin, stay:values.stay, preferences:values.preferences,
+      start:values.start, end:values.end, created:now, preview:!configured, sections:sections.map(([id,items]) => ({id,items})) };
+  }
+  async function alerts(root, lang) {
+    const host = root.querySelector('[data-ss135-history]');
+    const status = root.querySelector('[role=status]');
+    let data;
+    try { data = await api('/alerts'); } catch { status.textContent = t(lang,'unavailable'); return; }
+    if (!root.isConnected) return;
+    host.innerHTML = `<h3>${t(lang,'notifications')}</h3><ul>${sources(data.events.map(event =>
+      item(event.place + ' · ' + (event.headline || (
+        {de:['Normale Vorsicht','Erhöhte Vorsicht','Nicht notwendige Reisen vermeiden','Reisen vermeiden'],
+         en:['Normal precautions','Exercise increased caution','Avoid non-essential travel','Avoid all travel'],
+         fr:['Précautions normales','Prudence accrue','Éviter les voyages non essentiels','Éviter tout voyage'],
+         it:['Precauzioni normali','Maggiore prudenza','Evitare viaggi non essenziali','Evitare tutti i viaggi']}[lng(lang)][event.level] || event.source
+      )), event.source, event.url, event.updated || event.created)),lang)}</ul>`;
+    for (const target of data.targets) {
+      const row = document.createElement('div');
+      row.className = 'ss135-actions';
+      row.innerHTML = `<span>${escape(target.place)} · ${escape(target.start)} – ${escape(target.end)}</span>` + button(t(lang,'stopMonitoring'));
+      row.lastElementChild.onclick = async () => {
+        try { await api('/alerts/' + encodeURIComponent(target.id),'DELETE'); await alerts(root,lang); }
+        catch { status.textContent = t(lang,'unavailable'); }
+      };
+      host.prepend(row);
+    }
+    const settings = root.querySelector('[data-ss135-settings]');
+    settings.innerHTML = button(t(lang,'deleteAccount'),'data-ss135-delete');
+    settings.querySelector('button').onclick = async () => {
+      if (!window.confirm(t(lang,'deleteAccount') + '?')) return;
+      try { await api('/account','DELETE'); await alerts(root,lang); }
+      catch { status.textContent = t(lang,'unavailable'); }
+    };
+    if (data.emailAvailable) {
+      settings.insertAdjacentHTML('afterbegin',button(t(lang,data.emailEnabled ? 'disableEmail' : 'enableEmail'),'data-ss135-email'));
+      settings.querySelector('[data-ss135-email]').onclick = async () => {
+        try {
+          await api('/email',data.emailEnabled ? 'DELETE' : 'POST',data.emailEnabled ? undefined : {consent:true});
+          await alerts(root,lang);
+        } catch { status.textContent = t(lang,'unavailable'); }
+      };
+    }
+    if (!data.pushKey) return;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      if (!settings.parentElement.querySelector('[data-ss135-push-help]')) {
+        settings.insertAdjacentHTML('afterend','<p data-ss135-push-help>' + t(lang,'iosPush') + '</p>');
+      }
+      return;
+    }
+    settings.parentElement.querySelector('[data-ss135-push-help]')?.remove();
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration || !root.isConnected) return;
+    const subscription = await registration.pushManager.getSubscription();
+    settings.insertAdjacentHTML('afterbegin',button(t(lang,subscription ? 'disablePush' : 'enablePush'),'data-ss135-push'));
+    if (data.staging && subscription) {
+      settings.insertAdjacentHTML('beforeend',button(t(lang,'testPush'),'data-ss135-test-push'));
+      settings.querySelector('[data-ss135-test-push]').onclick = async event => {
+        const control=event.currentTarget;
+        control.disabled=true;
+        try {
+          await api('/staging/push-test','POST',{endpoint:subscription.endpoint});
+          status.textContent=t(lang,'testPushAccepted');
+        } catch { status.textContent=t(lang,'unavailable'); }
+        finally { control.disabled=false; }
+      };
+    }
+    settings.querySelector('[data-ss135-push]').onclick = async () => {
+      try {
+        if (subscription) {
+          await api('/push','DELETE',{endpoint:subscription.endpoint});
+          await subscription.unsubscribe();
+        } else {
+          const registered = await registration.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:data.pushKey });
+          try { await api('/push','POST',registered.toJSON()); } catch (e) { await registered.unsubscribe(); throw e; }
+        }
+        await alerts(root,lang);
+      } catch { status.textContent = t(lang,'unavailable'); }
+    };
+  }
+  function mount(root, bridge) {
+    if (!root || root.ss135Bridge) return;
+    root.ss135Bridge = bridge;
+    const { lang } = bridge;
+    const alert = root.dataset.ss135 === 'alert';
+    if (alert) alerts(root,lang).catch(() => {});
+    else { saved(root,lang); if (draft) draw(root,draft,lang); }
+    const form = root.querySelector('form');
+    const status = root.querySelector('[role=status]');
+    let revision = 0;
+    form.addEventListener('input', () => {
+      revision++;
+      form.querySelector('[data-ss135-places]').replaceChildren();
+      form.querySelector('[type=submit]').disabled = false;
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const values = Object.fromEntries(new FormData(form));
+      const submit = form.querySelector('[type=submit]');
+      const choices = form.querySelector('[data-ss135-places]');
+      choices.replaceChildren();
+      if (!values.destination.trim() || !values.start || !values.end || values.end < values.start || (alert && values.end < day())) {
+        status.textContent = t(lang,'invalid'); return;
+      }
+      const request = ++revision;
+      submit.disabled = true;
+      status.textContent = '…';
+      try {
+        const places = (await bridge.places(values.destination.trim())).map(place =>
+          ({...place,country_code:String(place.country_code || '').toUpperCase()})).filter(place =>
+          /^[A-Z]{2}$/.test(place.country_code) && Number.isFinite(place.latitude) && Number.isFinite(place.longitude));
+        if (!form.isConnected || request !== revision) return;
+        status.textContent = t(lang, places.length ? 'confirm' : 'missing');
+        for (const place of places.slice(0,8)) {
+          const entry = document.createElement('button');
+          entry.type = 'button';
+          entry.className = 'btn soft full';
+          entry.textContent = title(place) + (alert ? ' · ' + t(lang,'startMonitoring') : '');
+          entry.onclick = async () => {
+            choices.replaceChildren();
+            submit.disabled = true;
+            status.textContent = '…';
+            try {
+              if (alert) {
+                await api('/alerts','POST',{ country:place.country_code, place:title(place), start:values.start, end:values.end });
+                if (form.isConnected && request === revision) { status.textContent = ''; await alerts(root,lang); }
+              } else {
+                const result = await report(root,values,place,lang);
+                if (form.isConnected && request === revision) { draft = result; draw(root,result,lang); status.textContent = ''; }
+              }
+            } catch { if (form.isConnected && request === revision) status.textContent = t(lang,'unavailable'); }
+            finally { if (request === revision) submit.disabled = false; }
+          };
+          choices.append(entry);
+        }
+      } catch { if (form.isConnected && request === revision) status.textContent = t(lang,'unavailable'); }
+      finally { if (request === revision) submit.disabled = false; }
+    });
+  }
+  window.ss135 = { comparison, page, mount };
+})();
+
+(() => {
+  const key = 'ss135-camera-favorites';
+  const labels = {
+    de:['Kamera merken','Kamera entfernen','Kamera-Favoriten','Automatisch aktualisieren'],
+    en:['Favourite camera','Remove favourite','Favourite cameras','Refresh automatically'],
+    fr:['Ajouter aux favoris','Retirer des favoris','Webcams favorites','Actualiser automatiquement'],
+    it:['Aggiungi ai preferiti','Rimuovi dai preferiti','Webcam preferite','Aggiorna automaticamente']
+  };
+  let memory = [];
+  const list = () => {
+    try { const rows = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(rows) ? rows : []; }
+    catch { return memory; }
+  };
+  const save = rows => {
+    memory = rows;
+    try { localStorage.setItem(key,JSON.stringify(rows)); } catch {}
+  };
+  let timer;
+  function mount(form, lang) {
+    clearInterval(timer);
+    if (!form) return;
+    const copy = labels[lang] || labels.en;
+    const area = document.createElement('details');
+    area.className = 'ss132-details';
+    const heading = document.createElement('summary');
+    heading.textContent = copy[2];
+    const items = document.createElement('div');
+    items.className = 'ss135-actions';
+    area.append(heading,items);
+    const label = document.createElement('label');
+    const toggle = document.createElement('input');
+    toggle.type = 'checkbox';
+    label.append(toggle,document.createTextNode(' ' + copy[3]));
+    form.append(label,area);
+    const redraw = () => {
+      items.replaceChildren();
+      for (const saved of list()) {
+        const link = document.createElement('a');
+        try {
+          const url = new URL(saved.url);
+          if (url.protocol !== 'https:' || url.username || url.password) continue;
+          link.href = url.href;
+        } catch { continue; }
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'btn soft';
+        link.textContent = saved.title;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'btn soft';
+        remove.textContent = '×';
+        remove.setAttribute('aria-label',copy[1] + ' · ' + saved.title);
+        remove.onclick = () => { save(list().filter(x=>x.id!==saved.id)); redraw(); };
+        items.append(link,remove);
+      }
+      area.hidden = items.childElementCount === 0;
+      const ids = new Set(list().map(x=>x.id));
+      for (const button of form.closest('#screen').querySelectorAll('[data-ss135-favorite]')) {
+        showFavorite(button,ids.has(button.dataset.ss135Favorite),copy);
+      }
+    };
+    form.ss135Favorites = redraw;
+    let lastQuery;
+    const fingerprint = () => JSON.stringify(['city','lat','lon','radius','provider'].map(name => form.elements[name].value));
+    form.addEventListener('submit', () => { lastQuery = fingerprint(); });
+    toggle.onchange = () => {
+      clearInterval(timer);
+      if (!toggle.checked) return;
+      timer = setInterval(() => {
+        if (!form.isConnected) { clearInterval(timer); return; }
+        if (document.hidden || fingerprint() !== lastQuery || !form.elements.lat.value || !form.elements.lon.value) return;
+        form.requestSubmit();
+      },300000);
+    };
+    redraw();
+  }
+  function showFavorite(button, active, copy) {
+    button.setAttribute('aria-pressed',String(active));
+    button.setAttribute('aria-label',copy[active ? 1 : 0]);
+    button.textContent = active ? '★' : '☆';
+  }
+  function favorite(camera,detail,form,lang) {
+    if (!detail || !form?.ss135Favorites || camera.id == null) return null;
+    const copy = labels[lang] || labels.en;
+    const id = camera.sourceId || (camera.provider || 'windy') + ':' + camera.id;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ss135-favorite';
+    btn.dataset.ss135Favorite = id;
+    btn.onclick = () => {
+      const rows = list();
+      save(rows.some(x=>x.id===id) ? rows.filter(x=>x.id!==id) :
+        [{id,title:camera.title||'Webcam',url:detail.href},...rows].slice(0,30));
+      form.ss135Favorites();
+    };
+    showFavorite(btn,list().some(x=>x.id===id),copy);
+    return btn;
+  }
+  Object.assign(window.ss135,{ cameras:mount,favorite });
+})();
