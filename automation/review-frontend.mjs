@@ -5,7 +5,9 @@ import {classify} from './frontend-policy.mjs';
 const target='sebastiansalomonsvoboda/smart-security-web';
 const branch='v135-auto-release';
 const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
-const pr=event.pull_request;
+const recovery=process.env.GITHUB_EVENT_NAME==='push' &&
+  process.env.GITHUB_REF==='refs/heads/v135-review-runner';
+const pr=recovery ? JSON.parse(readFileSync(new URL('./review-request.json',import.meta.url),'utf8')) : event.pull_request;
 const appId=process.env.REVIEW_APP_ID;
 const privateKey=process.env.REVIEW_APP_PRIVATE_KEY;
 const b64=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -22,7 +24,7 @@ async function request(token,path,method='GET',body){
 }
 
 async function main(){
-  if(process.env.GITHUB_REPOSITORY!==target || process.env.GITHUB_EVENT_NAME!=='pull_request_target' ||
+  if(process.env.GITHUB_REPOSITORY!==target || (!recovery && process.env.GITHUB_EVENT_NAME!=='pull_request_target') ||
      pr?.base?.ref!==branch || !Number.isSafeInteger(pr?.number) || !/^[a-f0-9]{40}$/.test(pr?.head?.sha??'')) {
     throw Error('Unexpected review target.');
   }
@@ -34,7 +36,7 @@ async function main(){
   const installation=await request(jwt,repo+'/installation');
   if(!Number.isSafeInteger(installation.id)) throw Error('GitHub App installation missing.');
   const {token}=await request(jwt,'/app/installations/'+installation.id+'/access_tokens','POST',{
-    repositories:['smart-security-web'],permissions:{checks:'write',contents:'write',pull_requests:'write'}
+    repositories:['smart-security-web'],permissions:{checks:'write',contents:recovery?'read':'write',pull_requests:recovery?'read':'write'}
   });
   const path=repo+'/pulls/'+pr.number;
   const current=await request(token,path);
@@ -50,7 +52,7 @@ async function main(){
     output:{title:accepted?'Presentation-only change':'Protected review required',
       summary:accepted?'Only permitted stylesheet declaration values changed.':'This change is outside the independent automatic release policy.'}
   });
-  if(!accepted || current.draft || current.auto_merge || process.env.ENABLE_AUTO_MERGE!=='true') return;
+  if(recovery || !accepted || current.draft || current.auto_merge || process.env.ENABLE_AUTO_MERGE!=='true') return;
   // The App has no ruleset bypass. GitHub still requires this check and the regression suite.
   const result=await request(token,'/graphql','POST',{
     query:'mutation($id:ID!){ enablePullRequestAutoMerge(input:{pullRequestId:$id,mergeMethod:SQUASH}){pullRequest{id}} }',

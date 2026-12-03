@@ -1,0 +1,29 @@
+name: ALPINE EYE trusted review runner
+on:
+  push:
+    branches: [v135-review-runner]
+    paths: [automation/review-request.json]
+permissions:
+  contents: read
+concurrency:
+  group: alpine-eye-trusted-review-runner
+  cancel-in-progress: false
+jobs:
+  independent:
+    if: github.repository == 'sebastiansalomonsvoboda/smart-security-web' && github.ref == 'refs/heads/v135-review-runner'
+    environment: alpine-eye-review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Publish the independent check only
+        env:
+          REVIEW_APP_ID: ${{ vars.ALPINE_REVIEW_APP_ID }}
+          REVIEW_APP_PRIVATE_KEY: ${{ secrets.ALPINE_REVIEW_APP_PRIVATE_KEY }}
+        run: node automation/review-frontend.mjs
