@@ -3,28 +3,33 @@ on:
   pull_request_target:
     branches: [v135-auto-release]
     types: [opened, reopened, synchronize, ready_for_review]
-permissions:
-  contents: read
-concurrency:
-  group: alpine-frontend-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number
+        required: true
+        type: string
+      head_sha:
+        description: Exact pull request head SHA
+        required: true
+        type: string
+permissions: {}
 jobs:
-  independent:
-    if: github.repository == 'sebastiansalomonsvoboda/smart-security-web' && vars.ALPINE_REVIEW_ENABLED == 'true'
-    environment: alpine-eye-review
+  dispatch:
+    if: github.event_name == 'pull_request_target' && github.repository == 'sebastiansalomonsvoboda/smart-security-web' && vars.ALPINE_REVIEW_ENABLED == 'true'
+    permissions:
+      actions: write
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: 24
-      - name: Inspect pull request data with the trusted base revision
+      - name: Dispatch to protected review runner without App credentials
         env:
-          REVIEW_APP_ID: ${{ vars.ALPINE_REVIEW_APP_ID }}
-          REVIEW_APP_PRIVATE_KEY: ${{ secrets.ALPINE_REVIEW_APP_PRIVATE_KEY }}
-          ENABLE_AUTO_MERGE: ${{ vars.ALPINE_REVIEW_AUTO_MERGE }}
-        run: node automation/review-frontend.mjs
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          [[ "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
+          gh api --method POST repos/sebastiansalomonsvoboda/smart-security-web/actions/workflows/alpine-eye-independent.yml/dispatches \
+            -f ref=v135-review-runner -f "inputs[pr_number]=$PR_NUMBER" -f "inputs[head_sha]=$HEAD_SHA"
