@@ -21,11 +21,17 @@ const marker = "const ssLiveviewApi = 'https://liveview.smart-security.workers.d
 if (html.split(marker).length !== 2) throw new Error('The staging camera API marker has changed.');
 let staged = html.replace(marker,"const ssLiveviewApi = '/v135-stage/liveview';");
 if (profile === '--domain') {
-  const legacy = "const u=new URL('https://smart-security-ai.smart-security.workers.dev');";
-  if (staged.split(legacy).length !== 2) throw new Error('The legacy AI endpoint marker has changed.');
-  staged = staged.replace(legacy,"const u=new URL('/api/v135-beta/',location.origin);")
-    .replace("new URL('/health',u)","new URL('health',u)")
-    .replace("new URL('/ask',u)","new URL('ask',u)");
-  await writeFile(join(output,'ai-config.json'),JSON.stringify({endpoint:'/api/v135-beta/',mode:'beta'})+'\n');
+  // The deployed domain profile has no LEGACY_AI binding. Do not solicit a beta code.
+  const panel = /^function ss81Panel\(open=false\)\{[^\n]*$/m;
+  const sync = /^function ss81Sync\(/m;
+  const previous = staged.match(panel)?.[0];
+  if (!previous?.includes('type="password"') || !sync.test(staged)) throw new Error('The legacy AI panel marker has changed.');
+  const unavailable = "function ss81Panel(){return '<div class=\"note\" role=\"status\">'+aeCopy("+
+    "'Die ältere KI-Beta ist auf dieser Testadresse nicht verfügbar.',"+
+    "'The legacy AI beta is unavailable on this test address.',"+
+    "'L’ancienne IA bêta est indisponible sur cette adresse de test.',"+
+    "'La versione beta precedente dell’IA non è disponibile su questo indirizzo di prova.')+'</div>';}";
+  staged = staged.replace(panel,unavailable);
+  await writeFile(join(output,'ai-config.json'),JSON.stringify({mode:'closed'})+'\n');
 }
 await writeFile(join(output,'index.html'),staged);
