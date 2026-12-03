@@ -45,3 +45,21 @@ html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
   .shell .topbar[data-ae-header] .brand-sub { display:none; }
   #screen .ss-more-tools .ss42-more-row { min-height:44px; }
 }
+
+/* V135 type scale. Emergency numbers keep a stronger weight than labels. */
+@media screen {
+  body, .shell :is(p, .brand-sub, .quick-card small, .news-card small) {
+    font-weight:400!important;
+  }
+  .shell :is(h1,h2,h3,h4,h5,h6,.brand-title,.top-title,.group-title) {
+    font-weight:600!important;
+  }
+  body :is(button, .btn, [role="button"], .ss-sos-call, summary),
+  .shell :is(.nav-tab small,.quick-card strong,.ss42-more-row b,.news-card b,
+             .news-card .ss47-translation,.ss53-headline,.ss75-alert b) {
+    font-weight:500!important;
+  }
+  body :is(.em-hero .number,.ss-call-number,.ss-sos-number,.travel-mini-sos .travel-mini-cell strong) {
+    font-weight:700!important;
+  }
+}

@@ -92,6 +92,28 @@ for (const [lang,heading,missing] of [
       assert.equal(logo.source,'./icons/ALPINE_EYE_Master.svg');
       assert.ok(Math.abs(logo.ratio-154.11902/56.59015)<0.01);
       assert.match(logo.font,/Avenir Next/);
+      const originalViewport=page.viewportSize();
+      for (const width of [320,390]) {
+        await page.setViewportSize({width,height:844});
+        const home=page.locator('#screen.ss-home-screen');
+        const style=await home.evaluate(node=>{
+          const weight=selector=>getComputedStyle(node.querySelector(selector)).fontWeight;
+          const actions=[...node.querySelectorAll('[data-ae-actions] button')];
+          const boxes=actions.map(button=>button.getBoundingClientRect());
+          return {
+            heading:weight('.hero h1'),text:weight('.hero p'),
+            buttons:actions.map(button=>getComputedStyle(button).fontWeight),
+            actionFits:boxes.every(box=>box.top===boxes[0].top && box.right<=window.innerWidth),
+            overflow:node.scrollWidth>node.clientWidth
+          };
+        });
+        assert.deepEqual(style,{heading:'600',text:'400',buttons:['500','500','500'],actionFits:true,overflow:false});
+      }
+      await page.setViewportSize(originalViewport);
+      await page.locator('[data-ae-actions] [data-go="emergency"]').click();
+      const number=page.locator('.ss-sos-number').first();
+      assert.equal(await number.evaluate(node=>getComputedStyle(node).fontWeight),'700');
+      await page.locator('.nav-tab[data-tab="home"]').click();
       const hero = page.locator('[data-ae-actions]');
       const heroActions = await hero.locator('button').evaluateAll(buttons=>buttons.map(button=>{
         const box=button.getBoundingClientRect();
