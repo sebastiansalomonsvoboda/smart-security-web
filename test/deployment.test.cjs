@@ -1,0 +1,39 @@
+const assert=require('node:assert/strict');
+const {spawnSync}=require('node:child_process');
+const {test}=require('node:test');
+
+const fixture=`
+import assert from 'node:assert/strict';
+globalThis.fetch=async (target,options)=>{
+  assert.equal(options.method,'GET');
+  assert.equal(options.headers.Authorization,'Bearer fixture-only');
+  const url=new URL(target);
+  let result;
+  const account='00000000000000000000000000000001';
+  const zone='00000000000000000000000000000002';
+  if(url.pathname.endsWith('/zones')) result=[{id:zone,name:'alpine-eye.com',account:{id:account}}];
+  else if(url.pathname.endsWith('/d1/database')) result=[{name:'smart-security-v135-staging',uuid:'00000000-0000-4000-8000-000000000003'}];
+  else if(url.pathname.endsWith('/workers/domains')) result=process.env.COLLISION==='route'?[{hostname:'security.alpine-eye.com',service:'app',zone_id:zone}]:[];
+  else if(url.pathname.endsWith('/dns_records')) result=process.env.COLLISION==='dns'?[{name:'security.alpine-eye.com'}]:[];
+  else if(url.pathname.endsWith('/access/organizations')) result={auth_domain:'team.cloudflareaccess.com'};
+  else if(url.pathname.endsWith('/access/apps')) result=[];
+  else assert.fail('unexpected endpoint');
+  return Response.json({success:true,result});
+};
+`;
+for(const [collision,expected] of [
+  ['', 'Scoped Cloudflare preflight passed'],
+  ['route', 'Target hostname already has another owner'],
+  ['dns', 'Existing DNS record requires manual review']
+]){
+  test('Cloudflare preflight '+(collision||'is read-only'),()=>{
+    const result=spawnSync(process.execPath,['--import','data:text/javascript,'+encodeURIComponent(fixture),'automation/cloudflare.mjs','check'],{
+      encoding:'utf8',env:{...process.env,CLOUDFLARE_ACCOUNT_ID:'00000000000000000000000000000001',
+        CLOUDFLARE_API_TOKEN:'fixture-only',ACCESS_ISSUER:'https://team.cloudflareaccess.com',
+        ACCESS_EMAIL:'test@example.test',COLLISION:collision}
+    });
+    assert.equal(result.status,collision?1:0);
+    assert.match(result.stdout+result.stderr,new RegExp(expected));
+    assert.doesNotMatch(result.stdout+result.stderr,/fixture-only|test@example.test/);
+  });
+}

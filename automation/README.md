@@ -1,0 +1,27 @@
+# Geschützte ALPINE EYE Deployments
+
+Die Workflow-Definition liegt auf `v135-deployment-automation`. Sie hat keinen Push-Trigger. GitHub akzeptiert die manuelle Ausführung erst, wenn die Definition auf dem Default-Branch vorhanden ist. Auf dessen Freigabe warten, weil Änderungen an `main` bestehende Produktionsbuilds auslösen können. Beim späteren Start als Ref `v135-deployment-automation` auswählen. Produktionsworker, bestehende DNS-Ziele und das Corporate Design bleiben ausserhalb des Ablaufs.
+
+## Einmalige Einrichtung
+
+In GitHub unter **Settings → Environments** das Environment `alpine-eye-protected` anlegen. Nur den geschützten Branch `v135-deployment-automation` zulassen und einen Reviewer verlangen. Secrets nur in diesem Environment anlegen. Kein Cloudflare-Schlüssel in Git, CLI-Ausgaben oder Chat.
+
+| Typ | Name | Inhalt |
+|---|---|---|
+| Variable | `CLOUDFLARE_ACCOUNT_ID` | ID des bestehenden Cloudflare-Kontos |
+| Variable | `ALPINE_EYE_ACCESS_ISSUER` | HTTPS-Team-URL der bestehenden Zero-Trust-Organisation |
+| Secret | `ALPINE_EYE_ACCESS_EMAIL` | Autorisierte Test-E-Mail-Adresse |
+| Secret | `ALPINE_EYE_CLOUDFLARE_TOKEN` | Autorisierter API-Token für genau dieses Konto und diese Zone |
+| Secret | `ALPINE_EYE_BACKEND_READ_TOKEN` | Vorhandener oder neuer GitHub-Zugang mit **Contents: Read** ausschliesslich zum privaten Backend-Repo |
+
+Den Cloudflare-Token unter **My Profile → API Tokens** als benutzerdefinierten Token anlegen oder einen vorhandenen mit denselben Rechten verwenden. Konto: **Workers Scripts Write**, **Access: Apps and Policies Edit**, **Access: Organizations, Identity Providers, and Groups Read**, **D1 Read**. Zone `alpine-eye.com`: **Zone Read**, **DNS Read**, **Workers Routes Edit**. Der Workflow verwendet eine Worker Custom Domain. Cloudflare erzeugt dazu DNS und TLS. Es werden keine separaten DNS-Schreibrechte, keine SSL-Schreibrechte und kein globaler Schlüssel benötigt. Cloudflare kann Namen für Rechte unterschiedlich als Write oder Edit anzeigen. Falls Wrangler für die Kontoermittlung einen HTTP-403 meldet, nur dann **Account Settings Read** für dieses Konto ergänzen.
+
+[GitHub Environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) · [Cloudflare-Token](https://dash.cloudflare.com/profile/api-tokens) · [Worker-Rollen](https://developers.cloudflare.com/workers/authorization/workers/) · [Cloudflare Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
+
+## Ablauf und Grenzen
+
+1. **check** starten. Der Runner prüft lokal die App und den gepinnten Backend-Stand. Cloudflare-Preflight prüft die aktive Zone, das vorhandene Staging-D1-Ziel, Access-Team, Hostname und DNS-Kollisionen. Neue Schreibrechte sind erst beim nächsten Schritt praktisch verifiziert.
+2. **deploy** nach bestandenem Preflight starten. Der Runner legt bei Bedarf eine exakte E-Mail-Access-Anwendung an. Abweichende vorhandene Policies werden nicht überschrieben. Nach bestätigter Access-Regel veröffentlicht er die zwei dedizierten Worker mit abgeschalteten Entwicklungs- und Preview-URLs, bindet das vorhandene Staging-D1 und hängt nur den Zielhost an. Danach muss jeder anonyme Prüfpfad zur Access-Anmeldung der erwarteten Organisation führen. Bei unerwartetem Ergebnis schlägt der Job fehl. In diesem Fall keine Freigabe erteilen. Die Worker erzwingen zusätzlich JWT vor Auslieferung geschützter Inhalte.
+3. Einmal mit der autorisierten E-Mail anmelden und mindestens Health, LIVE VIEW, PWA und Push auf dem Zielgerät abnehmen. Die App- und API-Versionen aus den Wrangler-Ausgaben für **rollback** aufbewahren. **rollback** validiert beide Versions-IDs im jeweiligen dedizierten Worker, setzt sie ohne erzwungenen Override auf 100 Prozent und wiederholt die Access-Prüfung. D1-Daten werden vom Worker-Rollback nicht zurückgesetzt. Die bestehende SMART-SECURITY-Produktion ist der unveränderte Rückfall. Der Workflow löscht keine Ressourcen und hat keinen Modus für öffentliche Freischaltung.
+
+Es werden keine Datenbanken angelegt oder migriert. Die vorhandene Staging-Datenbank muss das V135-Schema enthalten. Die dedizierte API aktiviert keinen Cron. KI-Beta, OpenAI, Wetter und E-Mail bleiben ohne separate, genehmigte Konfiguration geschlossen. Der Workflow braucht keine kostenpflichtigen GitHub-Runner oder Cloudflare-Features. Für weitere Apps ein eigenes geprüftes Profil, eigene Worker und eine eigene GitHub-Concurrency-Gruppe anlegen. Die CLI und das API-Skript bilden die Basis. Keine Benutzerwerte unkontrolliert als Worker- oder Routennamen annehmen.
