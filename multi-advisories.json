@@ -2,7 +2,7 @@
   "version": 1,
   "sources": {
     "CA": {
-      "generated": "2026-12-02T18:40:51+00:00",
+      "generated": "2026-12-02T20:40:16+00:00",
       "countries": {
         "AL": {
           "level": 0,
@@ -151,7 +151,7 @@
         },
         "CR": {
           "level": 1,
-          "updated": "2026-12-02T16:09:11+00:00",
+          "updated": "2026-12-02T20:33:07+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "CI": {
@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-02T20:32:09.347029+00:00"
+      "checked_at": "2026-12-03T03:02:54.904742+00:00"
     },
     "AU": {
       "generated": null,
@@ -817,7 +817,7 @@
         },
         "BO": {
           "level": 1,
-          "updated": "2026-09-18",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/bolivia"
         },
         "BA": {
@@ -832,7 +832,7 @@
         },
         "BR": {
           "level": 1,
-          "updated": "2026-10-27",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/brazil"
         },
         "BN": {
@@ -887,7 +887,7 @@
         },
         "CR": {
           "level": 1,
-          "updated": "2026-11-25",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/costa-rica"
         },
         "HR": {
@@ -897,7 +897,7 @@
         },
         "CU": {
           "level": 2,
-          "updated": "2026-06-05",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/cuba"
         },
         "CY": {
@@ -927,7 +927,7 @@
         },
         "DO": {
           "level": 1,
-          "updated": "2026-07-14",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/dominican-republic"
         },
         "EC": {
@@ -942,7 +942,7 @@
         },
         "SV": {
           "level": 1,
-          "updated": "2026-11-18",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/el-salvador"
         },
         "EE": {
@@ -997,7 +997,7 @@
         },
         "GT": {
           "level": 1,
-          "updated": "2026-11-24",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/guatemala"
         },
         "GN": {
@@ -1012,7 +1012,7 @@
         },
         "HN": {
           "level": 1,
-          "updated": "2026-09-01",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/honduras"
         },
         "HK": {
@@ -1077,7 +1077,7 @@
         },
         "JO": {
           "level": 1,
-          "updated": "2026-12-02",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/jordan"
         },
         "KZ": {
@@ -1162,7 +1162,7 @@
         },
         "MX": {
           "level": 1,
-          "updated": "2026-11-24",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/mexico"
         },
         "MD": {
@@ -1207,12 +1207,12 @@
         },
         "NZ": {
           "level": 0,
-          "updated": "2026-09-09",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/pacific/new-zealand"
         },
         "NI": {
           "level": 1,
-          "updated": "2026-07-30",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/nicaragua"
         },
         "NG": {
@@ -1242,22 +1242,22 @@
         },
         "PA": {
           "level": 1,
-          "updated": "2026-09-17",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/panama"
         },
         "PG": {
           "level": 1,
-          "updated": "2026-11-19",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/pacific/papua-new-guinea"
         },
         "PY": {
           "level": 1,
-          "updated": "2026-10-20",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/paraguay"
         },
         "PE": {
           "level": 1,
-          "updated": "2026-10-02",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/peru"
         },
         "PH": {
@@ -1442,7 +1442,7 @@
         },
         "UY": {
           "level": 0,
-          "updated": "2026-05-18",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/uruguay"
         },
         "UZ": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-02T20:32:09.347029+00:00"
+      "checked_at": "2026-12-03T03:02:54.904742+00:00"
     }
   }
 }
