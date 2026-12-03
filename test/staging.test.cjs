@@ -8,6 +8,7 @@ test('staging uses one origin and preserves the Access assertion on its private 
     INTELLIGENCE:{async fetch(request) {
       assert.equal(new URL(request.url).origin,origin);
       if (!request.headers.has('Cf-Access-Jwt-Assertion')) return Response.json({error:'unauthenticated'},{status:401});
+      if (new URL(request.url).pathname.endsWith('/staging/access')) return new Response(null,{status:204});
       if (new URL(request.url).pathname.endsWith('/report')) {
         assert.equal(request.method,'POST');
         assert.equal(request.headers.get('Origin'),origin);
@@ -40,7 +41,7 @@ test('staging camera access only forwards authenticated reads to the existing LI
     return Response.json({webcams:[]});
   });
   const env={INTELLIGENCE:{async fetch(req){
-    return new Response(null,{status:req.headers.has('Cf-Access-Jwt-Assertion')?200:401});
+    return new Response(null,{status:req.headers.has('Cf-Access-Jwt-Assertion')?204:401});
   }}};
   const headers={'Cf-Access-Jwt-Assertion':'fixture-only'};
   assert.equal((await worker.fetch(new Request(root+'cameras?lat=47.5'),env)).status,401);
@@ -49,4 +50,25 @@ test('staging camera access only forwards authenticated reads to the existing LI
   const result=await worker.fetch(new Request(root+'cameras?lat=47.5',{headers}),env);
   assert.deepEqual(await result.json(),{webcams:[]});
   assert.equal(reads,1);
+});
+
+test('all staging assets fail closed for missing or rejected assertions and service failures',async()=>{
+  const {default:worker}=await import('../staging/worker.mjs');
+  const origin='https://staging.example.test';
+  const assets={async fetch(){assert.fail('unauthorized request reached assets');}};
+  for(const path of ['/','/index.html','/v135.js','/sw.js','/v135-config.json','/news.json','/icons/smart-security-192.png']) {
+    const request = new Request(origin+path);
+    assert.equal((await worker.fetch(request,{ASSETS:assets})).status,401);
+    for(const [upstream,expected] of [[401,401],[403,403],[200,503],[502,503]]) {
+      const result=await worker.fetch(new Request(request,{headers:{'Cf-Access-Jwt-Assertion':'fixture-only'}}),{
+        ASSETS:assets, INTELLIGENCE:{fetch:async()=>new Response('no',{status:upstream})}
+      });
+      assert.equal(result.status,expected);
+      assert.equal(result.headers.get('cache-control'),'private, no-store');
+    }
+  }
+  const unavailable=await worker.fetch(new Request(origin+'/sw.js',{headers:{'Cf-Access-Jwt-Assertion':'fixture-only'}}),{
+    ASSETS:assets,INTELLIGENCE:{fetch:async()=>{throw new Error('fixture outage');}}
+  });
+  assert.equal(unavailable.status,503);
 });
