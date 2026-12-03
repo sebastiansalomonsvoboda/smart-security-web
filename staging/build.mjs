@@ -3,8 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
-const brandBuild = process.argv[2] === '--brand';
-const output = join(root,'staging',brandBuild ? '.brand-assets' : '.assets');
+const profile = process.argv[2];
+const assetDirectory = profile === '--domain' ? '.domain-assets' : profile === '--brand' ? '.brand-assets' : '.assets';
+const output = join(root,'staging',assetDirectory);
 const files = [
   'v135.css','v135.js','v135.webmanifest','sw.js','icons',
   'ai-config.json','advisories.json','multi-advisories.json','news.json'
