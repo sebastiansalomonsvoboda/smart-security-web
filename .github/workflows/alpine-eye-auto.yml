@@ -48,7 +48,7 @@ jobs:
           }
           JS
   publish:
-    if: github.event_name == 'push' && vars.ALPINE_AUTO_BASELINE != ''
+    if: github.event_name == 'push' && vars.ALPINE_AUTO_BASELINE != '' && vars.ALPINE_REVIEW_AUTO_MERGE == 'true'
     needs: regression
     environment: alpine-eye-auto
     runs-on: ubuntu-latest

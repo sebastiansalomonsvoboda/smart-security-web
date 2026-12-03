@@ -2,15 +2,13 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync} from 'node:fs';
 
 const baseline=process.env.ALPINE_AUTO_BASELINE;
-const exact=new Set([
-  'index.html','v135.css','v135.js','occupancy/ui.mjs'
-]);
+const automaticFile='v135.css';
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'});
 function checkChanges(){
   if(!/^[a-f0-9]{40}$/.test(baseline??'')) throw Error('A reviewed automatic-release baseline is required.');
   git('merge-base','--is-ancestor',baseline,'HEAD');
   const paths=git('diff','--no-renames','--name-only','-z',baseline,'HEAD').split('\0').filter(Boolean);
-  if(paths.some(path=>!exact.has(path) && !/^test\/[a-z0-9.-]+\.test\.cjs$/.test(path))) {
+  if(paths.some(path=>path!==automaticFile)) {
     throw Error('Change requires protected review. Use the manual deployment workflow.');
   }
 }
