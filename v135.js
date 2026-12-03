@@ -328,6 +328,30 @@
       ...(body === undefined ? {} : { headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) })
     });
   }
+  async function reportGrant(body) {
+    const deadline = performance.now() + 45000;
+    const payload = JSON.stringify(body);
+    let transientRetries = 0;
+    while (performance.now() < deadline) {
+      let response;
+      try {
+        response = await fetch('/api/v135/report', {
+          method:'POST', credentials:'same-origin',
+          headers:{'Content-Type':'application/json'}, body:payload,
+          signal:AbortSignal.timeout(Math.max(1,Math.ceil(deadline-performance.now())))
+        });
+      } catch (error) {
+        if (++transientRetries > 1 || performance.now() >= deadline) throw error;
+      }
+      if (response?.ok && response.status !== 202) return response.json();
+      if (response && response.status !== 202 &&
+          (![502,503,504].includes(response.status) || ++transientRetries > 1)) throw Error(String(response.status));
+      const seconds = Number(response?.headers.get('Retry-After')) || 1;
+      await new Promise(resolve => setTimeout(resolve,
+        Math.max(0,Math.min(3000,Math.max(1000,seconds*1000),deadline-performance.now()))));
+    }
+    throw Error('report_timeout');
+  }
   function sources(items, lang) {
     return items.map(item => `<li>${escape(item.text)}
       ${item.preview && url(item.href) ? `<a href="${escape(url(item.href))}" target="_blank" rel="noopener noreferrer"><img class="ss135-preview" src="${escape(item.preview)}" alt="${escape(item.text)}" loading="lazy"></a>` : ''}
@@ -394,13 +418,13 @@
   async function report(root, values, place, lang) {
     const params = new URLSearchParams({ lat:place.latitude, lon:place.longitude, radius:10 });
     const configured = (await configuration())?.api === '/api/v135';
-    const recommendation = configured ? await api('/report','POST',{
+    const grant = configured ? reportGrant({
       country:place.country_code, city:place.name, start:values.start, end:values.end, lang:lng(lang), ai:values.ai === 'on', ...(values.ai === 'on' ? {profile:values.profile} : {})
-    }) : null;
-    const [official, news, cameras, weather] = await Promise.allSettled([
+    }) : Promise.resolve(null);
+    const [recommendation, [official, news, cameras, weather]] = await Promise.all([grant,Promise.allSettled([
       feed('multi-advisories.json'), feed('news.json'), json(root.ss135Bridge.cameraApi + '/cameras?' + params),
       configured ? api('/weather','POST',{lat:place.latitude,lon:place.longitude,start:values.start,end:values.end}) : Promise.resolve(null)
-    ]);
+    ])]);
     const now = new Date().toISOString();
     const code = place.country_code;
     const levels = {

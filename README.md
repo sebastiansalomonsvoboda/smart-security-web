@@ -35,10 +35,22 @@ Der separate Worker unter `staging/` erzeugt mit `node staging/build.mjs` seine 
 
 ## ALPINE EYE · V135 Rebranding
 
-Die Web-Oberfläche bereitet ALPINE EYE als Textmarke in der kompakten Kopfzeile vor. Der freigegebene AE-Logo-Master war in den verfügbaren Projektdateien nicht vorhanden und wurde angefordert. Es wurden keine Ersatzgrafiken angelegt. Bestehende App-Icons, das E-Book und historische PDF-Marken bleiben bis zur Freigabe ihrer jeweiligen Originaldateien unverändert.
+Die kompakte App-Kopfzeile bindet den freigegebenen AE-Logo-Master `icons/ALPINE_EYE_Master.svg` im Originalseitenverhältnis ein. Die Schriftfamilie beginnt mit Avenir Next und fällt auf Avenir oder die Systemschrift zurück, wenn die jeweilige Schrift auf dem Gerät fehlt.
+
+**Offen sind die freigegebenen AE-App-Icons.** Manifest, Startbildschirm und Benachrichtigungen nutzen weiterhin die vorhandenen SMART SECURITY Icons. Für E-Book und historisches PDF-Material gelten die bestehenden Originaldateien.
 
 Im goldenen Startseitenbereich führen Notruf, AE INTELLIGENCE und LIVE VIEW in einer Zeile zu den bestehenden Funktionen. Der Offline-Safety-Bot bleibt über seinen Schnellzugriff und die untere Navigation erreichbar. Unter «Mehr» finden sich acht Einträge im zweispaltigen Raster, einschliesslich TRAVEL REPORT, SMART ALERT und AE PREMIUM. Das bestehende Partnerfeld ist inaktiv. Die aktualisierten Beschriftungen sind auf DE, EN, FR und IT verfügbar.
 
-Die vom Betreiber gemeldete erfolgreiche Access-Anmeldung vom 03.12.2026 um 01:21:36 ist festgehalten. Der öffentliche Staging-Endpunkt ist laut Betreiber zurzeit unerreichbar. Dieser Branch enthält ausschliesslich die lokal geprüfte Web-Oberfläche. Die Staging-Sperre, Worker-Namen, Secrets und Monetarisierung wurden nicht geändert. Vor einer späteren Staging-Abnahme sind der unveränderte AE-Logo-Master und ein erreichbarer geschützter Host erforderlich.
+Die vom Betreiber gemeldete erfolgreiche Access-Anmeldung vom 03.12.2026 um 01:21:36 ist festgehalten. Laut Betreiber ist der öffentliche Staging-Endpunkt derzeit unerreichbar. Die spätere Staging-Abnahme benötigt einen erreichbaren geschützten Host und die D1-Migration `0003_report_jobs.sql`.
 
-Geprüft: 13 lokale Tests bestanden, darunter zehn Chromium-Browserläufe in DE, EN, FR und IT mit iPhone-, Android-, Tablet- und Desktop-Profilen. Bei 320 und 390 Pixel Breite bleiben die drei Aktionen in einer Zeile und der Partnerbereich sichtbar. Die lokalen Tests decken Navigation, bestehende LIVE-VIEW-Funktionen sowie die Staging-Zugriffssperre ab. Es fand kein Cloudflare-Deployment und kein Live-Staging-Test statt.
+Der Browser gibt der Berichtsanfrage insgesamt bis zu 45 Sekunden. Er fragt laufende Berichte im angegebenen Abstand erneut ab und wiederholt einen vorübergehenden Netzwerk- oder Gateway-Fehler einmal innerhalb dieser Frist. Die getrennten Quellenabrufe beginnen parallel. Das Backend hat 30 Sekunden für die KI-Anfrage.
+
+Lokal bestanden 13 von 13 Web-Tests. Die Chromium-Suite prüft iPhone-, Android-, Tablet- und Desktop-Profile, DE, EN, FR und IT, die Original-SVG-Proportionen, die bestehende LIVE VIEW und den Staging-Zugriffsschutz. Der TRAVEL-REPORT-Test auf dem iPhone-Profil simuliert einen 503, einen laufenden Auftrag und eine anschliessende KI-Antwort nach 12,5 Sekunden. Für die visuelle Prüfung von Avenir Next auf einem physischen Apple-Gerät und die Abnahme mit Cloudflare und echter KI steht der nächste geschützte Staging-Lauf aus.
+
+### App-Icons und Favicons für die geschützte Abnahme
+
+Das V135-Manifest führt «Alpine Eye» als Anzeigenamen und Kurzname. Die Manifest-ID und der Startpfad bleiben `./`. Der Apple-Touch-Link, die Manifest-Icons und das Benachrichtigungsicon zeigen vorläufig auf die vorhandenen SMART-SECURITY-PNGs. Im V135-HTML ist kein eigenes Favicon verlinkt und im Manifest ist kein Maskable-Icon eingetragen.
+
+Sobald die freigegebenen Dateien vorliegen, die freigegebenen Standard-PNGs (192 und 512 px) im Manifest mit `purpose: "any"` eintragen. Separat freigegebene Maskable-PNGs mit `purpose: "maskable"` hinterlegen und prüfen, dass das Monogramm in der mittleren kreisförmigen Sicherheitszone bleibt. Danach das freigegebene Apple Touch Icon (180 px) und die Favicons in `index.html` verlinken sowie den Icon-Pfad in `sw.js` auf die freigegebene Benachrichtigungsgrafik umstellen. Der Build kopiert das gesamte Verzeichnis `icons/`. Der SVG-Master in der Kopfzeile bleibt unverändert.
+
+Der Service Worker verarbeitet Push und Benachrichtigungsklicks. Er hat keinen Fetch-Handler und nutzt keinen Cache Storage. Deshalb gibt es keine Cache-Version zu erhöhen. Bei der Icon-Freigabe neue Dateinamen verwenden und eine Neuinstallation sowie das Update einer vorhandenen Installation auf iOS und Android getrennt prüfen.

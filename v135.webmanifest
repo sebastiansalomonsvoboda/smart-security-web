@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "SMART SECURITY",
-  "short_name": "SMART SECURITY",
+  "name": "Alpine Eye",
+  "short_name": "Alpine Eye",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

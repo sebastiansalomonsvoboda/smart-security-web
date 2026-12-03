@@ -39,10 +39,13 @@ for (const [lang,heading,missing] of [
         };
         Object.defineProperty(navigator,'share',{value:async data=>{window.sharedReport=data.text;}});
       },lang);
-      await page.route('**/*',route=>{
+      await page.route('**/*',async route=>{
         const url=new URL(route.request().url());
         if(url.origin===origin){
           if(url.pathname==='/') return route.fulfill({contentType:'text/html',body:readFileSync(path.join(root,'index.html'))});
+          if(url.pathname==='/icons/ALPINE_EYE_Master.svg') return route.fulfill({
+            contentType:'image/svg+xml',body:readFileSync(path.join(root,'icons/ALPINE_EYE_Master.svg'))
+          });
           if(url.pathname==='/v135.js') return route.fulfill({contentType:'application/javascript',body:readFileSync(path.join(root,'v135.js'))});
           if(url.pathname==='/v135.css') return route.fulfill({contentType:'text/css',body:readFileSync(path.join(root,'v135.css'))});
           if(url.pathname==='/v135-config.json') return route.fulfill({json:{api:'/api/v135'}});
@@ -51,6 +54,11 @@ for (const [lang,heading,missing] of [
           }}}}}});
           if(url.pathname==='/api/v135/report') {
             calls.push(route.request().postDataJSON());
+            if (lang==='de') {
+              if (calls.length===1) return route.fulfill({status:503,json:{error:'report_retry'}});
+              if (calls.length===2) return route.fulfill({status:202,headers:{'Retry-After':'1'},json:{error:'report_pending'}});
+              await new Promise(resolve=>setTimeout(resolve,12500));
+            }
             return route.fulfill({json:{text:'Test recommendation',created:new Date().toISOString()}});
           }
           if(url.pathname==='/api/v135/weather') return route.fulfill({status:503,json:{error:'not_ready'}});
@@ -76,6 +84,14 @@ for (const [lang,heading,missing] of [
       await page.goto(origin+'/');
       assert.match(await page.title(), /ALPINE EYE V135/);
       assert.match(await page.locator('[data-ae-header] .brand-title').textContent(),/ALPINE EYE/);
+      const logo=await page.locator('[data-ae-header] img.ae-monogram').evaluate(async image=>{
+        await image.decode();
+        const box=image.getBoundingClientRect();
+        return {ratio:box.width/box.height, source:image.getAttribute('src'), font:getComputedStyle(image).fontFamily};
+      });
+      assert.equal(logo.source,'./icons/ALPINE_EYE_Master.svg');
+      assert.ok(Math.abs(logo.ratio-154.11902/56.59015)<0.01);
+      assert.match(logo.font,/Avenir Next/);
       const hero = page.locator('[data-ae-actions]');
       const heroActions = await hero.locator('button').evaluateAll(buttons=>buttons.map(button=>{
         const box=button.getBoundingClientRect();
@@ -117,6 +133,8 @@ for (const [lang,heading,missing] of [
       assert.match(await generated.textContent(),/Test recommendation/);
       assert.match(await generated.textContent(),/112/);
       assert.equal(await generated.locator('img.ss135-preview').count(),1);
+      assert.equal(calls.length,lang==='de'?3:1);
+      assert.ok(calls.every(body=>JSON.stringify(body)===JSON.stringify(calls[0])));
       assert.equal(calls[0].lang,lang);
       assert.equal(calls[0].ai,true);
       assert.equal(calls[0].profile,'family');
