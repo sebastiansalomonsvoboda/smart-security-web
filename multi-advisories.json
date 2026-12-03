@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-03T03:02:54.904742+00:00"
+      "checked_at": "2026-12-03T09:08:55.065970+00:00"
     },
     "AU": {
       "generated": null,
@@ -762,12 +762,12 @@
         },
         "DZ": {
           "level": 1,
-          "updated": "2026-06-04",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/africa/algeria"
         },
         "AO": {
           "level": 1,
-          "updated": "2026-06-02",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/africa/angola"
         },
         "AR": {
@@ -797,7 +797,7 @@
         },
         "BD": {
           "level": 1,
-          "updated": "2026-09-17",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/asia/bangladesh"
         },
         "BE": {
@@ -807,12 +807,12 @@
         },
         "BZ": {
           "level": 1,
-          "updated": "2026-11-06",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/belize"
         },
         "BJ": {
           "level": 1,
-          "updated": "2026-08-06",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/africa/benin"
         },
         "BO": {
@@ -827,7 +827,7 @@
         },
         "BW": {
           "level": 0,
-          "updated": "2026-10-09",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/africa/botswana"
         },
         "BR": {
@@ -837,7 +837,7 @@
         },
         "BN": {
           "level": 0,
-          "updated": "2026-09-14",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/asia/brunei-darussalam"
         },
         "BG": {
@@ -847,17 +847,17 @@
         },
         "BF": {
           "level": 3,
-          "updated": "2026-10-28",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/africa/burkina-faso"
         },
         "BI": {
           "level": 2,
-          "updated": "2026-05-28",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/africa/burundi"
         },
         "KH": {
           "level": 1,
-          "updated": "2026-09-22",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/asia/cambodia"
         },
         "CM": {
@@ -867,7 +867,7 @@
         },
         "CA": {
           "level": 0,
-          "updated": "2026-10-26",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/canada"
         },
         "CL": {
@@ -877,7 +877,7 @@
         },
         "CN": {
           "level": 1,
-          "updated": "2026-12-02",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/asia/china"
         },
         "CO": {
@@ -1007,7 +1007,7 @@
         },
         "HT": {
           "level": 3,
-          "updated": "2026-07-06",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/haiti"
         },
         "HN": {
@@ -1017,7 +1017,7 @@
         },
         "HK": {
           "level": 1,
-          "updated": "2026-08-13",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/asia/hong-kong"
         },
         "HU": {
@@ -1032,7 +1032,7 @@
         },
         "IN": {
           "level": 1,
-          "updated": "2026-10-29",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/asia/india"
         },
         "ID": {
@@ -1067,12 +1067,12 @@
         },
         "JM": {
           "level": 1,
-          "updated": "2026-11-18",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/americas/jamaica"
         },
         "JP": {
           "level": 0,
-          "updated": "2026-09-15",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/asia/japan"
         },
         "JO": {
@@ -1277,7 +1277,7 @@
         },
         "QA": {
           "level": 1,
-          "updated": "2026-12-01",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/qatar"
         },
         "RO": {
@@ -1297,7 +1297,7 @@
         },
         "SA": {
           "level": 3,
-          "updated": "2026-11-26",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/saudi-arabia"
         },
         "SN": {
@@ -1427,7 +1427,7 @@
         },
         "AE": {
           "level": 1,
-          "updated": "2026-10-08",
+          "updated": "2026-12-03",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/united-arab-emirates"
         },
         "GB": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-03T03:02:54.904742+00:00"
+      "checked_at": "2026-12-03T09:08:55.065970+00:00"
     }
   }
 }
