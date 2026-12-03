@@ -2,10 +2,12 @@ name: ALPINE EYE automatic web updates
 on:
   push:
     branches: [v135-auto-release]
+  pull_request:
+    branches: [v135-auto-release]
 permissions:
   contents: read
 concurrency:
-  group: alpine-eye-security-domain-push
+  group: ${{ github.event_name == 'push' && 'alpine-eye-security-domain-push' || format('alpine-eye-auto-pr-{0}', github.event.pull_request.number) }}
   cancel-in-progress: false
 
 jobs:
@@ -46,7 +48,7 @@ jobs:
           }
           JS
   publish:
-    if: vars.ALPINE_AUTO_BASELINE != ''
+    if: github.event_name == 'push' && vars.ALPINE_AUTO_BASELINE != ''
     needs: regression
     environment: alpine-eye-auto
     runs-on: ubuntu-latest
