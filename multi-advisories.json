@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-04T02:49:16.175574+00:00"
+      "checked_at": "2026-12-04T07:55:47.387094+00:00"
     },
     "AU": {
       "generated": null,
@@ -842,7 +842,7 @@
         },
         "BG": {
           "level": 0,
-          "updated": "2026-12-01",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/bulgaria"
         },
         "BF": {
@@ -892,7 +892,7 @@
         },
         "HR": {
           "level": 0,
-          "updated": "2026-10-16",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/croatia"
         },
         "CU": {
@@ -907,7 +907,7 @@
         },
         "CZ": {
           "level": 0,
-          "updated": "2026-11-23",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/czech-republic"
         },
         "CD": {
@@ -917,7 +917,7 @@
         },
         "DK": {
           "level": 0,
-          "updated": "2026-06-30",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/denmark"
         },
         "DJ": {
@@ -947,7 +947,7 @@
         },
         "EE": {
           "level": 0,
-          "updated": "2026-11-27",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/estonia"
         },
         "ET": {
@@ -962,7 +962,7 @@
         },
         "FI": {
           "level": 0,
-          "updated": "2026-08-03",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/finland"
         },
         "FR": {
@@ -1022,12 +1022,12 @@
         },
         "HU": {
           "level": 0,
-          "updated": "2026-09-30",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/hungary"
         },
         "IS": {
           "level": 0,
-          "updated": "2026-10-29",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/iceland"
         },
         "IN": {
@@ -1037,7 +1037,7 @@
         },
         "ID": {
           "level": 1,
-          "updated": "2026-12-03",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/asia/indonesia"
         },
         "IR": {
@@ -1107,7 +1107,7 @@
         },
         "LV": {
           "level": 0,
-          "updated": "2026-06-30",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/latvia"
         },
         "LB": {
@@ -1122,7 +1122,7 @@
         },
         "LT": {
           "level": 0,
-          "updated": "2026-06-30",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/lithuania"
         },
         "MG": {
@@ -1147,7 +1147,7 @@
         },
         "MT": {
           "level": 0,
-          "updated": "2026-10-07",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/malta"
         },
         "MR": {
@@ -1227,7 +1227,7 @@
         },
         "NO": {
           "level": 0,
-          "updated": "2026-07-16",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/norway"
         },
         "OM": {
@@ -1267,12 +1267,12 @@
         },
         "PL": {
           "level": 0,
-          "updated": "2026-10-18",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/poland"
         },
         "PT": {
           "level": 0,
-          "updated": "2026-10-16",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/portugal"
         },
         "QA": {
@@ -1282,7 +1282,7 @@
         },
         "RO": {
           "level": 0,
-          "updated": "2026-08-31",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/romania"
         },
         "RU": {
@@ -1327,12 +1327,12 @@
         },
         "SK": {
           "level": 0,
-          "updated": "2026-06-30",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/slovakia"
         },
         "SI": {
           "level": 0,
-          "updated": "2026-06-30",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/europe/slovenia"
         },
         "ZA": {
@@ -1352,7 +1352,7 @@
         },
         "LK": {
           "level": 1,
-          "updated": "2026-11-26",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/asia/sri-lanka"
         },
         "SE": {
@@ -1367,12 +1367,12 @@
         },
         "TW": {
           "level": 0,
-          "updated": "2026-10-27",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/asia/taiwan"
         },
         "TJ": {
           "level": 1,
-          "updated": "2026-07-30",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/asia/tajikistan"
         },
         "TZ": {
@@ -1382,7 +1382,7 @@
         },
         "TH": {
           "level": 1,
-          "updated": "2026-12-01",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/asia/thailand"
         },
         "BS": {
@@ -1412,7 +1412,7 @@
         },
         "TM": {
           "level": 1,
-          "updated": "2026-11-09",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/asia/turkmenistan"
         },
         "UG": {
@@ -1447,7 +1447,7 @@
         },
         "UZ": {
           "level": 1,
-          "updated": "2026-01-23",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/asia/uzbekistan"
         },
         "VE": {
@@ -1457,7 +1457,7 @@
         },
         "VN": {
           "level": 0,
-          "updated": "2026-12-01",
+          "updated": "2026-12-04",
           "url": "https://www.smartraveller.gov.au/destinations/asia/vietnam"
         },
         "ZM": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-04T02:49:16.175574+00:00"
+      "checked_at": "2026-12-04T07:55:47.387094+00:00"
     }
   }
 }
