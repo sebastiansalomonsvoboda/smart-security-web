@@ -1,4 +1,4 @@
-import {locations,normalizeOccupancy} from './data.mjs';
+import {locations,normalizeOccupancy} from './data.mjs?v=136';
 
 const labels={
   de:['Mehr','Besucherauslastung','Besucherbereich','Unsicherheit','Datenquelle','Stand','Datenqualität','Keine freigegebenen Daten','Keine Angabe','Offizielle Auslastungsanzeige öffnen','Aggregierte Zählung','Empirisch validierte Prognose','Personen','Geprüft','Eingeschränkt'],
@@ -53,6 +53,19 @@ const trackerCSS=`
 .ss-occupancy .ss-occ-band{height:8px;border-radius:5px;background:#e6e8eb;position:relative;margin:6px 0}
 .ss-occupancy .ss-occ-band span{position:absolute;height:100%;border-radius:5px;background:#b69a60}
 .ss-occupancy .ss-occ-band[hidden]{display:none}
+.ss-occupancy .ss-occ-directory .ss-occupancy-card{margin:4px 0;border-radius:10px}
+.ss-occupancy .ss-occ-directory .ss-occupancy-card>summary{padding:8px 10px}
+.ss-occupancy .ss-occ-directory .ss-occupancy-card>summary h2{font-size:.95rem}
+.ss-occupancy .ss-occ-directory .ss-occ-tag{margin:2px 0 0 14px;font-size:.76rem}
+.ss-occupancy .ss-occ-directory .ss-occ-reading{margin:4px 0 0 14px;font-size:1.4rem}
+.ss-occupancy .ss-occ-directory .ss-occ-status{margin:2px 0 0 14px;font-size:.76rem}
+.ss-occupancy .ss-occ-directory .ss-occ-band{margin:5px 0 4px 14px;height:8px}
+.ss-occupancy .ss-occ-directory .ss-occ-body{padding:0 10px 5px 24px}
+.ss-occupancy .ss-occ-directory .ss-occ-body a{min-height:36px}
+.ss-occupancy .ss-occ-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.ss-occupancy .ss-occ-nav button{flex:1;min-height:44px;margin:0}
+.ss-occupancy .ss-occ-summary-note{font-size:.75rem;color:#45546a;margin:4px 0}
+.ss-occupancy .ss-occ-directory [hidden]{display:none!important}
 `;
 function linkTo(parent,url,text,cls) {
   const link=add(parent,'a',text);
@@ -78,18 +91,18 @@ async function mount(root, language) {
   const style=add(root,'style',trackerCSS);
   const number=new Intl.NumberFormat(lang);
   const date=new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeStyle:'short'});
-  const button=add(root,'button',back);
+  const nav=add(root,'nav','');
+  nav.className='ss-occ-nav';
+  const button=add(nav,'button',back);
   button.type='button';
   button.className='back';
   button.dataset.go='more';
-  add(root,'h1','LIVE TRACKER – GLOBAL OCCUPANCY');
-  add(root,'p',subtitle);
+  add(root,'h1','LIVE TRACKER');
+  add(root,'p',subtitle).className='ss-occ-summary-note';
   const summary=add(root,'section','');
   summary.className='ss-occupancy-summary';
-  const enabled=locations.filter(location=>location.source).length;
-  add(summary,'strong',enabled?copy.active:copy.inactive);
   add(summary,'p',copy.explain);
-  const cameraButton=add(summary,'button',copy.liveview);
+  const cameraButton=add(nav,'button',copy.liveview);
   cameraButton.type='button';
   cameraButton.className='btn soft';
   cameraButton.dataset.go='liveview';
@@ -138,16 +151,16 @@ async function mount(root, language) {
     const body=add(card,'div','');
     body.className='ss-occ-body';
     city.cards.push(card);
-    const reading=add(body,'p','—');
+    const reading=add(title,'p','—');
     reading.className='ss-occ-reading';
-    const status=add(body,'p',location.source?copy.pending:copy.notConnected);
+    const status=add(title,'p',location.source?copy.pending:copy.notConnected);
     status.className='ss-occ-status';
     reading.setAttribute('aria-label',range+': '+missing);
     const details=add(body,'dl','');
     details.hidden=!location.source;
     reading.hidden=!location.source;
     status.hidden=!location.source;
-    const band=add(body,'div','');
+    const band=add(title,'div','');
     band.className='ss-occ-band'; band.hidden=true;
     band.setAttribute('aria-hidden','true');
     const interval=add(band,'span','');
@@ -163,7 +176,7 @@ async function mount(root, language) {
       linkTo(body,location.official,location.infoName+' · '+dir.external+' ↗','ss-occ-external');
       if(location.id!=='ch-baden-fortyseven') add(body,'p',dir.hint);
     }
-    if (location.info) linkTo(body,location.info,location.infoName+' ↗');
+    if (location.info && !location.official) linkTo(body,location.info,location.infoName+' ↗');
     for(const entry of location.additionalInfo||[]) linkTo(body,entry.url,entry.name+' ↗');
     sectionsById.set(location.id,{fields,reading,status,card,tag,location,band,interval});
   });
@@ -191,23 +204,24 @@ async function mount(root, language) {
   operatorSection.reading.hidden=false;
   operatorSection.status.hidden=false;
   operatorSection.status.textContent=copy.pending;
+  operatorSection.tag.textContent=dir.external;
 
   async function refresh() {
     if (!root.isConnected) return;
     let values;
     try {
-      const response=await fetch('/api/occupancy',{signal:AbortSignal.timeout(7000)});
+      const response=await fetch('/api/occupancy',{cache:'no-store',signal:AbortSignal.timeout(7000)});
       if (response.ok) values=await response.json();
     } catch { /* A failed refresh clears old values. */ }
     if (!root.isConnected) return;
-    let nextRefresh=300000;
+    let nextRefresh=60000;
     const op=values?.operatorFortyseven;
     const valid=Number.isInteger(op?.percent)&&op.percent>=0&&op.percent<=100&&Number.isFinite(Date.parse(op.retrievedAt))&&Date.now()-Date.parse(op.retrievedAt)>=0&&Date.now()-Date.parse(op.retrievedAt)<300000;
     const o=operatorSection;
     o.reading.textContent=valid?number.format(op.percent)+' %':'—';
     o.reading.setAttribute('aria-label',o.reading.textContent);
     o.status.textContent=valid?operatorLabel+' '+date.format(new Date(op.retrievedAt)):copy.pending;
-    o.tag.textContent=valid?o.reading.textContent+' · '+operatorLabel:copy.pending;
+    o.tag.textContent=dir.external;
     o.band.hidden=!valid;
     o.interval.style.left='0%';
     o.interval.style.width=valid?op.percent+'%':'0%';
@@ -242,10 +256,12 @@ async function mount(root, language) {
     });
     setTimeout(()=>{
       if (!root.isConnected) return;
-      operatorSection.reading.textContent='—';
-      operatorSection.tag.textContent=copy.pending;
-      operatorSection.status.textContent=copy.pending;
-      operatorSection.band.hidden=true;
+      if (!valid || Date.now()-Date.parse(op.retrievedAt)>=300000) {
+        operatorSection.reading.textContent='—';
+        operatorSection.tag.textContent=dir.external;
+        operatorSection.status.textContent=copy.pending;
+        operatorSection.band.hidden=true;
+      }
       sections.forEach(({fields,reading:headline,status,tag,band},index)=>{
         const location=locations[index];
         if (location.source && !normalizeOccupancy(location,values?.[location.id])) {
