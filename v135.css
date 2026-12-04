@@ -76,3 +76,7 @@ html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
 /* The closed domain AI profile still uses the compact V134 chat controls. */
 #screen.ss-bot-screen #ss94-mode[data-ai-unavailable] { cursor:default; flex:1!important; white-space:normal; }
 #screen.ss-bot-screen #ss94-mode[data-ai-unavailable]::after { content:none!important; }
+
+#screen.ss-bot-screen .chat-submit textarea { flex:1; min-width:0; }
+#screen.ss-bot-screen #ss95-menu { flex-basis:44px; }
+#screen.ss-bot-screen #ss95-menu > summary { width:44px; }
