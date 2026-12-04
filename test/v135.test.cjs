@@ -82,7 +82,7 @@ for (const [lang,heading,missing] of [
       });
 
       await page.goto(origin+'/');
-      assert.match(await page.title(), /ALPINE EYE SECURITY V136/);
+      assert.match(await page.title(), /ALPINE EYE SECURITY V137/);
       assert.match(await page.locator('[data-ae-header] .brand-title').textContent(),/ALPINE EYE/);
       const logo=await page.locator('[data-ae-header] img.ae-monogram').evaluate(async image=>{
         await image.decode();
@@ -92,6 +92,18 @@ for (const [lang,heading,missing] of [
       assert.equal(logo.source,'./icons/ALPINE_EYE_Master.svg');
       assert.ok(Math.abs(logo.ratio-154.11902/56.59015)<0.01);
       assert.match(logo.font,/Avenir Next/);
+      const product=await page.locator('[data-ae-header] .ae-security-word').evaluate(node=>{
+        const style=getComputedStyle(node);
+        const brand=getComputedStyle(node.parentElement);
+        return {label:node.textContent,color:style.color,weight:style.fontWeight,
+          border:style.borderInlineStartWidth,borderColor:style.borderInlineStartColor,
+          smaller:parseFloat(style.fontSize)<parseFloat(brand.fontSize),
+          tracking:parseFloat(style.letterSpacing)>0,
+          eyeColor:getComputedStyle(node.parentElement.firstElementChild).color};
+      });
+      assert.deepEqual(product,{label:'SECURITY',color:'rgb(255, 255, 255)',weight:'400',
+        border:'1px',borderColor:'rgba(214, 186, 128, 0.72)',smaller:true,tracking:true,
+        eyeColor:'rgb(214, 186, 128)'});
       const originalViewport=page.viewportSize();
       for (const width of [320,390]) {
         await page.setViewportSize({width,height:844});
