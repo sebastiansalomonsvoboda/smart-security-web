@@ -23,3 +23,9 @@ Lokal wird ohne bestätigte Quelle kein Feed abgerufen. Der private Staging-Endp
 ## Anzeige und öffentliche Informationsquellen
 
 Die drei Karten unterscheiden Standortinformationen, externe Auslastungsanzeige und tatsächlich angebundene Live-Messung. Ein Gedankenstrich zeigt fehlende Messwerte an, nicht null Personen. Die FORTYSEVEN-Anzeige kann auf der Betreiberseite geöffnet werden; für Baden und Ennetbaden sind die offiziellen Standortseiten verlinkt. Diese Links werden nicht als Messdaten behandelt. Die Darstellung bleibt viersprachig und führt zurück zu LIVE VIEW.
+
+### V138-Finalisierung
+
+Der bisherige Laufzeitpfad lud die öffentliche FORTYSEVEN-HTML-Seite und suchte nach einem Prozentsatz neben «Besucheraufkommen». Für jede nicht passende Anzeige gab der Code lediglich keinen Wert zurück. Der einmalige direkte HTTP-Test aus der Entwicklungsumgebung scheiterte bereits am Egress-Proxy. Der öffentlich abrufbare Seitenindex enthält «Aktuelle Gästeanzahl», aber keinen dazugehörigen Wert im geprüften Ausschnitt. Das FAQ bestätigt die Betreiberanzeige in der Seitenleiste. Ein Ausfall beim Betreiber oder ein bestimmtes Widget-Format lassen sich daraus nicht ableiten.
+
+Der alte HTML-Abruf wurde wegen fehlender dokumentierter Freigabe aus dem Kandidaten entfernt. Die Karte führt weiterhin zur offiziellen Anzeige. Ohne registrierte Quelle ruft der Client keinen leeren internen Feed periodisch ab. Anbieterfreigabe und dokumentierter Abruf bleiben Voraussetzung für die direkte Anzeige. Ein Testzugang sollte die Einheit, den Erfassungszeitpunkt, die Aktualisierungsfrequenz, die Freigabe zur Weiteranzeige und nötige Cache-Limits klären. Für die öffentlichen Brunnen sind die Gemeinden die Ansprechpartner für autorisierte, aggregierte Zählwerte. Besucherbewertungen und Reservierungsverfügbarkeit ersetzen keine Messung.

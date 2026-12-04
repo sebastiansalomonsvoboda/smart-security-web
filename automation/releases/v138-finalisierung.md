@@ -1,0 +1,8 @@
+# V138 Prüffassung
+
+Basis `feb8e41559f179ca663af8acdaf0b59bff3c856e`. Der Header bleibt ohne Versionsbadge. Die Versionsanzeige unter Einstellungen, das Logo, die KI-Anbindung, LIVE VIEW und die pausierte Sicherung werden durch diese Änderung nicht umgestellt.
+
+- LIVE TRACKER. Betreiberlink und Standortverzeichnis in vier Sprachen erhalten. Fehlende autorisierte Daten führen sauber zur Betreiberanzeige oder zu Standortinformationen. Der nicht freigegebene FORTYSEVEN-HTML-Abruf und seine damalige Prozent-Interpretation sind aus der Laufzeit entfernt. Die vorhandene private Adapter-Schnittstelle bleibt für einen tatsächlich autorisierten Feed erhalten. Details in `occupancy/README.md`.
+- FREE/PREMIUM. Vergleich im aktuellen Kandidaten geprüft. In den ausgelieferten App-Einstiegspunkten wurde kein Bronze-, Silber-, Gold-Paket und kein öffentlicher Bereich «Werbepartner werden» gefunden. Bereits bestehende unveröffentlichte Vorarbeit bleibt in Git erhalten. Keine Änderung an Preisen, Zahlungen, Ads oder Berechtigungen.
+- Datenschutz. Vier Sprachfassungen und exakte Pfadprüfung sind vorhanden. Die Betreiberangaben sind im privaten Entwurf vorhanden. Weitere Freigabepunkte und der getrennte Datenschutz-Rollout sind in `legal/RELEASE.md` gebündelt. Den Cloudflare-Access-Schutz und die Datenbank nicht ändern. Die veröffentlichte Seite muss im privaten Browserfenster auf dem exakten Pfad HTTPS 200 zeigen.
+- PANOMAX. Original mit sechs Seiten geprüft. Endgültiger Eintrag erst nach bestätigter öffentlicher Erreichbarkeit. Der Nachreichungsvermerk wird dann im vorhandenen Formularfeld ersetzt und die beantragte Nutzung für Web, Android und iOS jeweils FREE/PREMIUM beibehalten.

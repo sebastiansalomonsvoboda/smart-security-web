@@ -17,3 +17,12 @@ Der vollständige Entwurf in Deutsch, Englisch, Französisch und Italienisch lie
 4. Falls die vorhandene Access-Konfiguration eine app-spezifische Anpassung der Anmeldeseite erlaubt, den absoluten Link dort ergänzen. Eine kontoweite Seite, die andere Apps beeinflusst, bleibt unverändert. [Cloudflare-Anmeldeseiten](https://developers.cloudflare.com/cloudflare-one/reusable-components/custom-pages/access-custom-pages/)
 5. Bei einem Fehler zuerst den öffentlichen Pfad-Override zurücknehmen. Falls nötig die zuvor aktive Web-Version wieder aktivieren. Keine Änderung an D1, R2, KI-Worker, anderen Apps oder alten Plattformen.
 6. Erst nach der anonymen HTTPS-Abnahme auf Seite 5 des sechsseitigen offiziellen PANOMAX-Originals den freigegebenen Link ergänzen und den Nachreichungsvermerk entfernen. Seiten 1–4 und 6 unverändert übernehmen. Dateiversion, Seitenzahl und Link auf Seite 5 prüfen. Das PDF bleibt ein reines Formular.
+
+## Gebündelte persönliche Bestätigung
+
+Die Betreiberidentität und die Kontaktangaben liegen bereits vor und sind im privaten Entwurf erfasst. Erneut zu bestätigen sind nur die noch offenen Betriebsangaben.
+
+- **Cloudflare und Statistik.** Aktive Reichweitenmessung, Beacon-Injektion, gegebenenfalls weitere Tracker, Zwecke und Logs inklusive verbindlicher Aufbewahrungsfrist. Die Access-Sitzungsdauer ist separat von der Protokollaufbewahrung zu behandeln.
+- **Verarbeitung und Empfänger.** Für die überprüften LIVE-Funktionen einschliesslich Geo, Karten, Wetter, Kameras, Übersetzungen, KI, Push und E-Mail die tatsächlich verwendeten Anbieter und relevanten Auslandsstaaten bzw. vertraglichen Schutzgarantien bestätigen. Der lesende Inventarlauf kann Cloudflare-Bindungen bestätigen, aber keine Verträge oder Drittanbieter-Aufbewahrung.
+- **Löschung und Fristen.** Produktive D1-Daten, Access-/Worker-Protokolle, KI-Quoten, KI-Anbieteraufbewahrung und getrennt die tatsächlich aktive Backup-Aufbewahrung bestätigen. Der R2-Probebetrieb mit einer harmlosen Datei bleibt von produktiven Datensicherungen getrennt.
+- **PANOMAX.** Das sechsseitige Original enthält die Web-App, Android und iOS als geplante Apps sowie FREE/PREMIUM. Seite 5 braucht nach dem HTTP-200-Nachweis den Datenschutzlink. Die kommerzielle Beschreibung soll die Nutzung in den sechs Kombinationen als beantragten Lizenzumfang formulieren. Schriftliche PANOMAX-Freigabe und Konditionen bleiben separat.

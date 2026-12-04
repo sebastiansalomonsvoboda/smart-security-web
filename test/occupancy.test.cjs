@@ -4,7 +4,7 @@ const {test}=require('node:test');
 const {chromium}=require('playwright');
 
 test('occupancy accepts only registered, fresh aggregate data and projects the public fields',async()=>{
-  const {locations,normalizeOccupancy,occupancyResponse,parseOperatorPercent}=await import('../occupancy/data.mjs');
+  const {locations,normalizeOccupancy,occupancyResponse}=await import('../occupancy/data.mjs');
   const now=Date.parse('2026-12-03T12:00:00Z');
   const source={method:'aggregated_count',quality:'verified',maxAgeMs:60000};
   const location={...locations[0],source};
@@ -15,12 +15,11 @@ test('occupancy accepts only registered, fresh aggregate data and projects the p
     {min:9},{max:-1},{uncertainty:0.3},{method:'validated_model'},
     {updatedAt:'2026-12-03T12:01:00Z'},{updatedAt:'2026-12-03T11:58:00Z'},{updatedAt:'soon'}
   ]) assert.equal(normalizeOccupancy(location,{...reading,...changes},now),null);
-  assert.equal(parseOperatorPercent('<b>54%</b> Besucher-<br>aufkommen'),54);
-  assert.equal(parseOperatorPercent('101% Besucheraufkommen'),null);
-  assert.equal(parseOperatorPercent('54% Rabatt'),null);
-  assert.equal(parseOperatorPercent('54% Besucheraufkommen 22% Besucheraufkommen'),null);
-  const original=global.fetch; global.fetch=async()=>new Response('54% Besucher- aufkommen');
-  try {const result=await (await occupancyResponse({fetch(){assert.fail('unapproved feed called');}})).json();assert.equal(result.operatorFortyseven.percent,54);} finally {global.fetch=original;}
+  const original=global.fetch;
+  global.fetch=async()=>assert.fail('unapproved external request');
+  try {
+    assert.deepEqual(await (await occupancyResponse({fetch(){assert.fail('unapproved feed called');}})).json(),{});
+  } finally {global.fetch=original;}
 });
 
 test('authenticated staging serves an empty occupancy feed and anonymous requests are denied',async()=>{
@@ -38,12 +37,11 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
   try {
     for(const [lang,status] of Object.entries({
-      de:'Messwert fehlt',en:'Measurement unavailable',fr:'Mesure indisponible',it:'Misurazione non disponibile'
+      de:'Externe Auslastungsanzeige',en:'External occupancy display',fr:'Indicateur externe',it:'Indicatore esterno'
     })){
       const page=await browser.newPage({viewport:{width:390,height:844}});
       try {
         let feedCalls=0;
-        let operatorAvailable=false;
         await page.addInitScript(lang=>{
           localStorage.setItem('ss-lang',lang);
           if(lang==='it') Intl.DisplayNames=undefined;
@@ -52,7 +50,7 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
         await page.route('**/*',route=>{
           const url=new URL(route.request().url());
           if(url.hostname!=='app.example.test') return route.abort();
-          if(url.pathname==='/api/occupancy'){feedCalls++;return route.fulfill({json:operatorAvailable?{operatorFortyseven:{percent:54,retrievedAt:new Date().toISOString()}}:{}});}
+          if(url.pathname==='/api/occupancy'){feedCalls++;return route.fulfill({json:{}});}
           const file=url.pathname==='/'?'index.html':url.pathname.slice(1);
           const type=file.endsWith('.html')?'text/html':/\.m?js$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':'application/json';
           try{return route.fulfill({body:readFileSync(file),contentType:type});}
@@ -86,14 +84,13 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),0);
         await page.locator('#ss-occ-search').fill('');
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),3);
-        assert.ok(feedCalls>=1);
+        assert.equal(feedCalls,0);
         assert.equal(await page.locator('.ss-occupancy').evaluate(node=>node.scrollWidth>node.clientWidth),false);
-        operatorAvailable=true;
         await page.locator('.ss-occ-nav [data-go="liveview"]').click();
         await page.locator('#screen [data-go="occupancy"]').click();
         assert.equal(await page.locator('.ss-occupancy-card').count(),3);
-        await page.locator('.ss-occ-reading').filter({hasText:'54'}).waitFor({state:'visible'});
-        assert.equal(await page.locator('.ss-occ-band:visible').count(),1);
+        assert.equal(await page.locator('.ss-occ-reading:visible').count(),0);
+        assert.equal(await page.locator('.ss-occ-band:visible').count(),0);
         assert.equal(await page.locator('.ss-occupancy-card[open]').count(),0);
         assert.equal(await page.locator('.ss-occupancy-card a:visible').count(),0);
         assert.doesNotMatch(await page.locator('.topbar').innerText(),/\bV\d{2,}\b/);
