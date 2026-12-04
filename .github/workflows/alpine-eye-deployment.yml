@@ -57,7 +57,14 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
+      - name: Read-only V138 recovery inventory
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Request V138 read-only recovery inventory'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+        run: node automation/v138-inventory.mjs
       - name: Read pinned backend revision
+        if: github.event_name != 'push' || github.event.head_commit.message != 'Request V138 read-only recovery inventory'
         env:
           GH_TOKEN: ${{ secrets.ALPINE_EYE_BACKEND_READ_TOKEN }}
         run: |
@@ -68,6 +75,7 @@ jobs:
           gh api "repos/$repo/tarball/$ref" > "$RUNNER_TEMP/alpine-eye-backend.tgz"
           tar -xzf "$RUNNER_TEMP/alpine-eye-backend.tgz" --strip-components=1 -C backend
       - name: Regression tests
+        if: github.event_name != 'push' || github.event.head_commit.message != 'Request V138 read-only recovery inventory'
         run: |
           set -euo pipefail
           npm ci --prefix backend/v135
@@ -79,6 +87,7 @@ jobs:
           node staging/build.mjs --domain
           cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
       - name: Cloudflare preflight and protected operation
+        if: github.event_name != 'push' || github.event.head_commit.message != 'Request V138 read-only recovery inventory'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
