@@ -40,6 +40,19 @@ const trackerCSS=`
 .ss-occupancy .ss-occ-body{padding:0 12px 12px}
 .ss-occupancy .ss-occ-directory [hidden]{display:none!important}
 .ss-occupancy .ss-occ-external{border:1px solid #a38b58;border-radius:8px;padding:8px;margin:10px 0 4px}
+.ss-occupancy .ss-occupancy-summary{padding:8px 10px;margin:6px 0;font-size:.82rem}
+.ss-occupancy .ss-occ-directory label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ss-occupancy .ss-occ-country-title{margin:10px 0 3px}
+.ss-occupancy .ss-occ-city-title{margin:6px 0 3px}
+.ss-occupancy .ss-occ-directory summary{padding:8px 10px}
+.ss-occupancy .ss-occ-body{padding:0 10px 8px;font-size:.85rem}
+.ss-occupancy .ss-occ-body h3{font-size:.85rem;margin:6px 0 0}
+.ss-occupancy .ss-occ-body p{margin:4px 0}
+.ss-occupancy .ss-occ-body a{font-size:.85rem;min-height:44px;padding:4px 0;margin:0;border:0}
+.ss-occupancy .ss-occ-reading{font-size:1.3rem}
+.ss-occupancy .ss-occ-band{height:8px;border-radius:5px;background:#e6e8eb;position:relative;margin:6px 0}
+.ss-occupancy .ss-occ-band span{position:absolute;height:100%;border-radius:5px;background:#b69a60}
+.ss-occupancy .ss-occ-band[hidden]{display:none}
 `;
 function linkTo(parent,url,text,cls) {
   const link=add(parent,'a',text);
@@ -131,6 +144,13 @@ async function mount(root, language) {
     status.className='ss-occ-status';
     reading.setAttribute('aria-label',range+': '+missing);
     const details=add(body,'dl','');
+    details.hidden=!location.source;
+    reading.hidden=!location.source;
+    status.hidden=!location.source;
+    const band=add(body,'div','');
+    band.className='ss-occ-band'; band.hidden=true;
+    band.setAttribute('aria-hidden','true');
+    const interval=add(band,'span','');
     const fields=[range,uncertainty,source,updated,quality].map(label=>{
       add(details,'dt',label);
       return add(details,'dd',missing);
@@ -140,12 +160,12 @@ async function mount(root, language) {
     add(body,'h3',dir.sources);
     if (location.source?.url) linkTo(body,location.source.url,location.source.name+' ↗');
     if (location.official) {
-      linkTo(body,location.official,copy.external+' ↗','ss-occ-external');
+      linkTo(body,location.official,location.infoName+' · '+dir.external+' ↗','ss-occ-external');
       add(body,'p',dir.hint);
     }
-    if (location.info) linkTo(body,location.info,copy.info+' · '+location.infoName+' ↗');
-    for(const entry of location.additionalInfo||[]) linkTo(body,entry.url,copy.info+' · '+entry.name+' ↗');
-    sectionsById.set(location.id,{fields,reading,status,card,tag,location});
+    if (location.info) linkTo(body,location.info,location.infoName+' ↗');
+    for(const entry of location.additionalInfo||[]) linkTo(body,entry.url,entry.name+' ↗');
+    sectionsById.set(location.id,{fields,reading,status,card,tag,location,band,interval});
   });
   const sections=locations.map(location=>sectionsById.get(location.id));
   function filter(){
@@ -179,7 +199,7 @@ async function mount(root, language) {
     let nextRefresh=60000;
     locations.forEach((location,index)=>{
       if (!location.source) return;
-      const {fields,reading:headline,status,tag}=sections[index];
+      const {fields,reading:headline,status,tag,band,interval}=sections[index];
       const reading=normalizeOccupancy(location,values?.[location.id]);
       if (!reading) {
         for (const field of [0,1,3,4]) fields[field].textContent=missing;
@@ -187,10 +207,15 @@ async function mount(root, language) {
         headline.setAttribute('aria-label',range+': '+missing);
         status.textContent=copy.pending;
         tag.textContent=copy.pending;
+        band.hidden=true;
         return;
       }
       fields[0].textContent=number.format(reading.min)+'–'+number.format(reading.max)+' '+people;
-      headline.textContent=fields[0].textContent;
+      headline.textContent=number.format(Math.round((reading.min+reading.max)/2))+' ± '+number.format(reading.uncertainty)+' '+people;
+      const scale=Math.max(1,reading.max+reading.uncertainty);
+      interval.style.left=(100*reading.min/scale)+'%';
+      interval.style.width=(100*(reading.max-reading.min)/scale)+'%';
+      band.hidden=false;
       headline.setAttribute('aria-label',range+': '+fields[0].textContent);
       status.textContent=reading.method==='aggregated_count'?count:forecast;
       tag.textContent=fields[0].textContent+' · '+status.textContent;
@@ -203,7 +228,7 @@ async function mount(root, language) {
     });
     setTimeout(()=>{
       if (!root.isConnected) return;
-      sections.forEach(({fields,reading:headline,status,tag},index)=>{
+      sections.forEach(({fields,reading:headline,status,tag,band},index)=>{
         const location=locations[index];
         if (location.source && !normalizeOccupancy(location,values?.[location.id])) {
           for (const field of [0,1,3,4]) fields[field].textContent=missing;
@@ -211,6 +236,7 @@ async function mount(root, language) {
           headline.setAttribute('aria-label',range+': '+missing);
           status.textContent=copy.pending;
           tag.textContent=copy.pending;
+          band.hidden=true;
         }
       });
       refresh();
