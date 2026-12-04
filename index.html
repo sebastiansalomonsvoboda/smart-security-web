@@ -1296,7 +1296,7 @@
 <script type="module" src="./occupancy/ui.mjs?v=136"></script>
 </head><body>
 <div class="shell">
-<header class="topbar" data-ae-header><div class="brand"><img class="ae-monogram" src="./icons/ALPINE_EYE_Master.svg" width="154.11902" height="56.59015" alt=""><div><div class="brand-title">ALPINE <span>EYE</span> <span class="ae-security-word">SECURITY</span> <span class="ss50-version" aria-label="Version 138">V138</span></div><div class="brand-sub">Simple Steps. Safer Life.</div></div></div><button id="langToggle" class="lang" aria-label="Sprache wechseln">EN</button></header>
+<header class="topbar" data-ae-header><div class="brand"><img class="ae-monogram" src="./icons/ALPINE_EYE_Master.svg" width="154.11902" height="56.59015" alt=""><div><div class="brand-title">ALPINE <span>EYE</span> <span class="ae-security-word">SECURITY</span></div><div class="brand-sub">Simple Steps. Safer Life.</div></div></div><button id="langToggle" class="lang" aria-label="Sprache wechseln">EN</button></header>
 <div class="scrollpane" id="screen" tabindex="-1"></div>
 <nav class="bottom-nav" aria-label="Hauptnavigation">
 <button class="nav-tab selected" data-tab="home"><span class="ss-nav-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20 21 7a4 4 0 0 1 6 0l14 13v17a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5Z"/><path d="M0 -4 Q.8 -.8 4 0 Q.8 .8 0 4 Q-.8 .8 -4 0 Q-.8 -.8 0 -4Z" transform="translate(24 28) scale(2)" fill="currentColor" stroke="none"/></svg></span><small data-i18n="home">Start</small></button>
@@ -1875,6 +1875,10 @@ function more() {
       <summary>${aeCopy('Einstellungen','Settings','Réglages','Impostazioni')}</summary>
       <div class="ss42-more-list">
         <button type="button" class="ss42-more-row" data-ss42-language><span class="ss42-more-icon">${appLang.toUpperCase()}</span><span><b>${T('Sprache','Language')}</b><small>${SS47_LANGS[appLang].name} · 20</small></span><span aria-hidden="true">›</span></button>${state.checkStarted?ss43ExportButton('all'):`<button type="button" class="ss42-more-row" data-go="check"><span class="ss42-more-icon">${ssMenuIcons.check}</span><span><b>${T('PDF / Teilen','PDF / Share')}</b><small>${T('Über deine Checklisten','From your checklists')}</small></span><span aria-hidden="true">›</span></button>`}<details class="ss-sos-details ss42-privacy"><summary>${T('Standort & Datenschutz','Location & privacy')}</summary><p>${T('Keine Hintergrundortung. Standort nur auf Anfrage und nach Zustimmung. Die App speichert Sprache, Länderauswahl und Checklisten lokal.','No background tracking. Location only on request and with consent. Language, country selection and checklists are stored locally.')}</p><p>${T('Werbung und Abonnements sind noch nicht aktiviert.','Ads and subscriptions are not active yet.')}</p></details>
+        <details class="ss92-info ss-about-app">
+          <summary class="ss42-more-row"><span class="ss42-more-icon" aria-hidden="true">ⓘ</span><span><b>${aeCopy('Über ALPINE EYE SECURITY','About ALPINE EYE SECURITY','À propos d’ALPINE EYE SECURITY','Informazioni su ALPINE EYE SECURITY')}</b></span><span aria-hidden="true">›</span></summary>
+          <div class="ss92-info-body"><small>${aeCopy('Version:','Version:','Version :','Versione:')} V138</small></div>
+        </details>
       </div>
     </details>`;
 }
@@ -3044,7 +3048,7 @@ html[dir=rtl] .bottom-nav{direction:ltr}html[dir=rtl] .risk-score,html[dir=rtl] 
 <style>/* V49 compact fare results */ .ss44-result .ss-fare-row{margin:5px 0;min-height:0}.ss44-result .ss-fare-row a{display:inline-block;font-size:12px;margin:3px 5px 0 0}.ss44-result .ss44-amount{min-width:78px;text-align:right}.ss47-news-status{font-size:11px;line-height:1.4}.ss49-version{font-size:10px}</style>
 <style>
 /* V50 one-screen primary actions; all details remain available and normal scrolling is retained. */
-.topbar .brand-title .ss50-version{font-size:9px;vertical-align:2px;line-height:1;color:#f4dfb0;border:1px solid #d3b57288;border-radius:5px;padding:2px 4px;letter-spacing:0;white-space:nowrap}
+
 #screen .ss50-home-details{background:#fff;border:1px solid #d8dde4;border-radius:10px;margin:5px 0;padding:0 8px;color:#1c283b}
 #screen .ss50-home-details summary{min-height:44px;padding:12px 0;font-size:13px;font-weight:600;cursor:pointer}
 #screen.ss-home-screen .hero .hero-actions{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));gap:4px;margin-top:4px}
@@ -3083,7 +3087,7 @@ html[dir=rtl] .bottom-nav{direction:ltr}html[dir=rtl] .risk-score,html[dir=rtl] 
 #screen.ss-bot-screen .ss-bot-suggestions,#screen.ss-bot-screen .ss-bot-info{margin:3px 0}
 #screen.ss-bot-screen .ss-bot-suggestions summary,#screen.ss-bot-screen .ss-bot-info summary{min-height:36px;padding:7px 5px}
 #screen .ss42-more-row{min-height:44px;padding:4px 7px}#screen .ss42-more-list{gap:4px}
-@media(max-width:360px){.topbar .brand-title{font-size:13px}.topbar .brand-title .ss50-version{font-size:8px;padding:1px 3px}#screen.ss-travel-screen .ss-travel-statuspair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:360px){.topbar .brand-title{font-size:13px}#screen.ss-travel-screen .ss-travel-statuspair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style><style>#screen.ss-bot-screen .ss50-bot-details{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;margin:0}#screen.ss-bot-screen .ss50-bot-details:has(details[open]){grid-template-columns:1fr}#screen.ss-bot-screen .ss50-bot-details details{min-width:0;margin:2px 0}#screen.ss-bot-screen .ss50-bot-details summary{min-height:44px;display:list-item;padding:10px 5px;box-sizing:border-box;overflow-wrap:anywhere}#screen.ss-bot-screen .ss-bot-mainpanel{gap:3px;padding:4px;margin:3px 0}#screen.ss-bot-screen .ss-bot-mainpanel .chatbox{max-height:clamp(76px,15dvh,150px)}#screen.ss-bot-screen .ss-bot-mainpanel .ss-bot-compose{padding:4px}#screen.ss-bot-screen .ss-bot-mainpanel .ss-bot-support{padding:2px}#screen.ss-bot-screen .ss-bot-mainpanel .ss-bot-status:empty,#screen.ss-bot-screen #ss-bot-status:empty{display:none}#screen.ss-sos-screen .ss-sos-details{margin:2px 0}</style><style id="ss51-navy-travel">
 /* V51: restore original navy/gold signature on the two travel cards only. */
 #screen.ss-travel-screen .ss-travel-statuspair{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:5px;margin:4px 0}

@@ -172,6 +172,12 @@ for (const place of cases) {
         assert.ok(await settings.locator('[data-ss42-language]').isVisible());
         assert.ok(await settings.locator('[data-go="check"]').isVisible());
         assert.ok(await settings.locator('.ss42-privacy summary').isVisible());
+        const about = settings.locator('.ss-about-app');
+        const version = about.locator('small');
+        assert.equal(await version.isVisible(), false);
+        await about.locator('summary').click();
+        assert.ok(await version.isVisible());
+        assert.equal(await version.textContent(), 'Version: V138');
         await settings.locator(':scope > summary').click();
         await page.locator('.ss42-more-row[data-go="liveview"]').click();
         await page.locator('#ss126-form').waitFor();
@@ -183,7 +189,7 @@ for (const place of cases) {
         await page.locator('.nav-tab[data-tab="home"]').click();
         await action.click();
         assert.match(await page.title(), /ALPINE EYE SECURITY V138/);
-        assert.equal(await page.locator('.ss50-version').textContent(), 'V138');
+        assert.doesNotMatch(await page.locator('.topbar').innerText(), /\bV\d{2,}\b/);
         const select = page.locator('[name="provider"]');
         await select.locator('option[value="feratel"][disabled]').waitFor({ state: 'attached' });
         const radius = page.locator('[name="radius"]');

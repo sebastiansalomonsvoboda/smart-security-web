@@ -142,6 +142,17 @@ for (const [lang,heading,missing] of [
       await page.locator('#screen .back[data-go="home"]').click();
       await hero.waitFor();
       await page.locator('.nav-tab[data-tab="more"]').click();
+      const about=page.locator('.ss-about-app');
+      await about.locator('xpath=ancestor::details[1]').locator(':scope > summary').click();
+      const labels={
+        de:['Über ALPINE EYE SECURITY','Version: V138'],
+        en:['About ALPINE EYE SECURITY','Version: V138'],
+        fr:['À propos d’ALPINE EYE SECURITY','Version : V138'],
+        it:['Informazioni su ALPINE EYE SECURITY','Versione: V138']
+      };
+      assert.equal(await about.locator('summary b').textContent(),labels[lang][0]);
+      await about.locator('summary').click();
+      assert.equal(await about.locator('small').innerText(),labels[lang][1]);
       assert.equal(await page.locator('.ss-more-tools').evaluate(grid=>getComputedStyle(grid).gridTemplateColumns.split(' ').length),2);
       await page.locator('.ss-more-tools [data-go="premium"]').click();
       assert.equal(await page.locator('#screen h1').textContent(),'AE PREMIUM');

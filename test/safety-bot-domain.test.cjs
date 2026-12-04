@@ -32,7 +32,7 @@ test('closed domain Safety-Bot keeps compact controls and a usable composer',asy
           try { return route.fulfill({contentType:types[path.extname(name)]||'application/octet-stream',body:readFileSync(path.join(assets,name))}); } catch { return route.fulfill({status:404,body:''}); }
         });
         await page.goto('https://security.alpine-eye.com/');
-        assert.match(await page.locator('.brand-title').textContent(),/ALPINE EYE SECURITY V138/);
+        assert.equal((await page.locator('.brand-title').textContent()).trim(),'ALPINE EYE SECURITY');
         await page.locator('.nav-tab[data-tab="travel"]').click();
         await page.locator('#risk-refresh').evaluate(node=>node.click());
         await page.locator('#riskMount').getByText(/Feed abgerufen/).waitFor({state:'attached',timeout:5000});
