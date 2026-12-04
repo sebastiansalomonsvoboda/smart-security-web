@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03T19:41:43+00:00",
+  "generated": "2026-12-03T20:40:15+00:00",
   "source": "https://data.international.gc.ca/travel-voyage/index-alpha-eng.json",
   "countries": {
     "AF": {
@@ -606,9 +606,9 @@
     },
     "GW": {
       "level": 1,
-      "updated": "2026-11-30T18:39:45+00:00",
+      "updated": "2026-12-03T20:23:50+00:00",
       "regional": true,
-      "update": "Editorial change",
+      "update": "Full TAA review",
       "url": "https://travel.gc.ca/travelling/advisories"
     },
     "GY": {
