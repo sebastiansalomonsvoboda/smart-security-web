@@ -18,7 +18,11 @@ Der geschützte GitHub-Lauf [47377486057](https://github.com/sebastiansalomonsvo
 
 ## Persönliche Abnahme und Backend-Nachweis
 
-Der Projektinhaber bestätigte auf seinem iPhone `AE INTELLIGENCE ON`, eine ausführliche Online-Antwort mit Webrecherche, Quellenlinks und Zeitstempel sowie das unveränderte ALPINE-EYE-Design. Das ist ein beobachteter Nutzertest. Test am 04.12.2026, Antwortzeitpunkt 18:49:44 MEZ (17:49:44 UTC), auf iPhone mit Chrome unter https://v138-test.alpine-eye.com. Frage: «Wie ist die aktuelle Sicherheitslage in Zürich?» Die Antwort enthielt laut Testbericht Sicherheitshinweise, Notrufnummern und praktische Schutzmassnahmen. Die vollständigen Ziel-URLs, der vollständige Antworttext und ein OpenAI-Nutzungsbeleg liegen nicht vor.
+Der Projektinhaber bestätigte auf seinem iPhone `AE INTELLIGENCE ON`, eine ausführliche Online-Antwort mit Webrecherche, Quellenlinks und Zeitstempel sowie das unveränderte ALPINE-EYE-Design. Das ist ein beobachteter Nutzertest. Test am 04.12.2026, Antwortzeitpunkt 18:49:44 MEZ (17:49:44 UTC), auf iPhone mit Chrome unter https://v138-test.alpine-eye.com. Frage: «Wie ist die aktuelle Sicherheitslage in Zürich?» Die Antwort enthielt laut Testbericht Sicherheitshinweise, Notrufnummern und praktische Schutzmassnahmen. Die vollständigen Ziel-URLs und der vollständige Antworttext liegen nicht vor.
+
+### Ergänzender OpenAI-Nutzungsnachweis
+
+Laut dem vom Projektinhaber gemeldeten OpenAI-Nutzungsabgleich vom 04.12.2026 zeigte das Dashboard für den Zeitraum 00:00–18:22 Uhr (vermutlich UTC) eine API-Anfrage, 10’294 Tokens und angezeigte Gesamtkosten von 0,01 USD. Unter der UTC-Annahme liegt der Antwortzeitpunkt des iPhone-Tests (17:49:44 UTC beziehungsweise 18:49:44 MEZ) in diesem Fenster. Die zeitliche Übereinstimmung ergänzt den beobachteten Funktionstest. Die Zeitzone der Anzeige und die Zuordnung der aggregierten Nutzung zum einzelnen V138-Aufruf wurden nicht unabhängig bestätigt.
 
 ### Quellenprüfung für Zürich
 
@@ -29,7 +33,7 @@ Der Projektinhaber bestätigte auf seinem iPhone `AE INTELLIGENCE ON`, eine ausf
 
 Die Seiten wurden über ihre Titel identifiziert. Ohne Linkziele oder Antworttext konnte ich die Zuordnung zu einzelnen Aussagen, die angegebenen Notrufnummern und den damaligen Abrufstand der dynamischen Seiten nicht prüfen. Für akute Vorfälle zuerst datierte Originalmeldungen von Stadt- und Kantonspolizei heranziehen. [Stadt Zürich](https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen.html) · [Kanton Zürich](https://www.zh.ch/de/news-uebersicht.html)
 
-Im gepinnten Backend führt der Online-Modus einen POST an OpenAI Responses mit erzwungener Websuche aus. Eine erfolgreiche Antwort mit `live: true` erfordert laut Code einen vom Anbieter als abgeschlossen gemeldeten `web_search_call`. Quellenlinks werden aus dessen Zitationsannotationen übernommen. Der angezeigte Abrufzeitpunkt belegt das Alter der Antwort. Die Aktualität jeder Quelle muss anhand ihres eigenen Publikations- oder Änderungsdatums geprüft werden. Der Codebeleg ersetzt keinen Zugriff auf die Nutzungsdaten des tatsächlichen Aufrufs. Für die Zuordnung den UTC-Zeitpunkt mit der OpenAI-Projektnutzung abgleichen. Für die Quellenprüfung zuerst offizielle Primärquellen und deren Datum mit den konkreten Aussagen abgleichen.
+Im gepinnten Backend führt der Online-Modus einen POST an OpenAI Responses mit erzwungener Websuche aus. Eine erfolgreiche Antwort mit `live: true` erfordert laut Code einen vom Anbieter als abgeschlossen gemeldeten `web_search_call`. Quellenlinks werden aus dessen Zitationsannotationen übernommen. Der angezeigte Abrufzeitpunkt belegt das Alter der Antwort. Die Aktualität jeder Quelle muss anhand ihres eigenen Publikations- oder Änderungsdatums geprüft werden. Die Zuordnung zu einer einzelnen API-Anfrage bleibt separat zu bestätigen. Für die Quellenprüfung zuerst offizielle Primärquellen und deren Datum mit den konkreten Aussagen abgleichen.
 
 ## Verschlüsseltes D1-Backup in privatem R2
 
