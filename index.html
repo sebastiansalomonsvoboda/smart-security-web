@@ -1284,6 +1284,15 @@
   #screen .ss-more-group > summary { min-height: 44px; padding: 12px 10px; font-size: 13px; font-weight: 750; cursor: pointer; }
   #screen .ss-more-group > .ss42-more-list { margin: 0 5px 5px; }
 </style>
+<style>
+#screen .ss-occupancy-card{margin-block:9px;border-inline-start:3px solid #D6BA80;}
+#screen .ss-occupancy-card h2{font-size:1rem;overflow-wrap:anywhere;}
+#screen .ss-occupancy-card p{margin-block:4px;}
+#screen .ss-occupancy-card dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:4px 8px;}
+#screen .ss-occupancy-card dd{margin:0;overflow-wrap:anywhere;}
+#screen .ss-occupancy-card dt{overflow-wrap:anywhere;}
+#screen .ss-occupancy-card a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;}
+</style>
 </head><body>
 <div class="shell">
 <header class="topbar"><div class="brand"><div class="brandmark">✦</div><div><div class="brand-title">SMART <span>SECURITY</span> <span class="ss50-version" aria-label="Version 134.3">V134.3</span></div><div class="brand-sub">Simple Steps. Safer Life.</div></div></div><button id="langToggle" class="lang" aria-label="Sprache wechseln">EN</button></header>
@@ -1834,13 +1843,75 @@ document.addEventListener('submit', async event => {
   }
 });
 
+const ssMountOccupancy=(()=>{
+const locations = [
+  {id:'ch-baden-hot-fountain',name:'Heisser Brunnen Baden',city:'Baden',country:'CH',source:null},
+  {id:'ch-ennetbaden-hot-fountain',name:'Heisser Brunnen Ennetbaden',city:'Ennetbaden',country:'CH',source:null},
+  {id:'ch-baden-fortyseven',name:'FORTYSEVEN Thermalbad Baden',city:'Baden',country:'CH',source:null,
+   official:'https://www.fortyseven.ch/'}
+];
+
+
+const labels={
+  de:['Mehr','Besucherauslastung','Besucherbereich','Unsicherheit','Datenquelle','Stand','Datenqualität','Keine freigegebenen Daten','Keine Angabe','Offizielle Auslastungsanzeige öffnen','Aggregierte Zählung','Empirisch validierte Prognose','Personen','Geprüft','Eingeschränkt'],
+  en:['More','Visitor occupancy','Visitor range','Uncertainty','Data source','Updated','Data quality','No authorised data','Unavailable','Open official occupancy display','Aggregated count','Empirically validated forecast','people','Verified','Limited'],
+  fr:['Plus','Fréquentation','Fourchette de visiteurs','Incertitude','Source','Mise à jour','Qualité des données','Aucune donnée autorisée','Indisponible','Ouvrir l’indicateur officiel','Comptage agrégé','Prévision validée empiriquement','personnes','Vérifiée','Limitée'],
+  it:['Altro','Affluenza','Intervallo di visitatori','Incertezza','Fonte','Aggiornamento','Qualità dei dati','Nessun dato autorizzato','Non disponibile','Apri l’indicatore ufficiale','Conteggio aggregato','Previsione validata empiricamente','persone','Verificata','Limitata']
+};
+
+function add(parent,tag,text) {
+  const child=document.createElement(tag);
+  child.textContent=text;
+  parent.append(child);
+  return child;
+}
+
+function mount(root, language) {
+  if (!root) return;
+  const lang=Object.hasOwn(labels,language)?language:'en';
+  const [back,subtitle,range,uncertainty,source,updated,quality,unapproved,missing,official,count,forecast,people,verified,limited]=labels[lang];
+  const number=new Intl.NumberFormat(lang);
+  const date=new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeStyle:'short'});
+  const button=add(root,'button',back);
+  button.type='button';
+  button.className='back';
+  button.dataset.go='more';
+  add(root,'h1','LIVE TRACKER – GLOBAL OCCUPANCY');
+  add(root,'p',subtitle);
+
+  locations.forEach(location=>{
+    const card=add(root,'article','');
+    card.className='panel ss-occupancy-card';
+    add(card,'h2',location.name);
+    add(card,'p',new Intl.DisplayNames([lang],{type:'region'}).of(location.country));
+    const details=add(card,'dl','');
+    const fields=[range,uncertainty,source,updated,quality].map(label=>{
+      add(details,'dt',label);
+      return add(details,'dd',missing);
+    });
+    if (location.source) fields[2].textContent=location.source.name;
+    fields[4].textContent=location.source ? missing : unapproved;
+    if (location.official) {
+      const link=add(card,'a',official);
+      link.href=location.official;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+    }
+  });
+
+
+}
+return mount;
+})();
+
 function more() {
   const tools = [
     ['ai', '✦', 'SMART SECURITY AI', T('Kostenlose KI-Beta', 'Free AI beta')],
     ['transport', ss42TaxiIcon, T('Transport', 'Transport'), T('Taxi, Uber & Bolt', 'Taxi, Uber & Bolt')],
     ['topics', ssMenuIcons.topics, T('Tipps & Tricks', 'Tips & Tricks'), T('10 Sicherheitsthemen', '10 safety topics')],
     ['check', ssMenuIcons.check, T('Checkliste', 'Checklist'), T('5 Bereiche', '5 categories')],
-    ['liveview', '◉', 'LIVE VIEW', T('Öffentliche Webcams', 'Public webcams')]
+    ['liveview', '◉', 'LIVE VIEW', T('Öffentliche Webcams', 'Public webcams')],
+    ['occupancy', '◌', 'LIVE TRACKER', ({de:'Besucherauslastung',en:'Visitor occupancy',fr:'Fréquentation',it:'Affluenza'}[appLang] || 'Visitor occupancy')]
   ];
   const premium = ['premium', '✦', 'SMART SECURITY Premium', T('Geplantes Abo · noch nicht buchbar', 'Planned subscription · not available')];
   const row = ([route, icon, title, subtitle]) =>
@@ -2693,8 +2764,9 @@ function ss42ShareLocation(){
  $('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>{request++;d.remove();},{once:true});d.showModal();const known=ssGeoFresh();if(known)setPosition(known);else locate.focus();
 }
 const ss62NavLabels={"de":["Start","Reiselage","Safety-Bot","Mehr"],"en":["Home","Travel","Safety Bot","More"],"fr":["Accueil","Voyage","Bot","Plus"],"it":["Home","Viaggio","Bot","Altro"],"es":["Inicio","Viaje","Bot","Más"],"pt":["Início","Viagem","Bot","Mais"],"nl":["Start","Reis","Bot","Meer"],"tr":["Ana","Seyahat","Bot","Diğer"],"ar":["الرئيسية","السفر","المساعد","المزيد"],"ru":["Главная","Поездка","Бот","Ещё"],"zh-CN":["首页","旅行","助手","更多"],"zh-TW":["首頁","旅遊","助手","更多"],"ja":["ホーム","渡航","ボット","その他"],"ko":["홈","여행","도우미","더 보기"],"th":["หน้าแรก","เดินทาง","บอต","เพิ่มเติม"],"id":["Beranda","Wisata","Bot","Lainnya"],"hi":["होम","यात्रा","बॉट","अधिक"],"vi":["Trang chủ","Du lịch","Bot","Thêm"],"pl":["Start","Podróż","Bot","Więcej"],"el":["Αρχική","Ταξίδι","Βοηθός","Άλλα"]};
-function render(keepScroll=false){botStopSpeaking();const previousScroll=keepScroll?screen.scrollTop:0;document.documentElement.lang=appLang;document.documentElement.dir=appLang==='ar'?'rtl':'ltr';document.querySelector('.brand-sub').textContent=T('Einfache Schritte. Sicherer leben.','Simple Steps. Safer Life.');document.querySelector('.bottom-nav').setAttribute('aria-label',T('Hauptnavigation','Main navigation'));document.getElementById('langToggle').textContent=appLang.toUpperCase();document.getElementById('langToggle').setAttribute('aria-label',T('Sprache','Language'));tabs.forEach(t=>{t.classList.toggle('selected',(t.dataset.tab===state.tab||(t.dataset.tab==='more'&&['topics','check','premium','transport','ai','liveview'].includes(state.tab))));const captions={home:T('Start','Home'),travel:T('Reiselage','Travel'),topics:T('Tipps & Tricks','Tips & Tricks'),check:T('Checkliste','Checklist'),emergency:'SOS',more:T('Mehr','More'),bot:'Safety-Bot'};const compact=ss62NavLabels[appLang]||ss62NavLabels.en;const short={home:compact[0],travel:compact[1],bot:compact[2],more:compact[3],emergency:'SOS'};t.querySelector('small').textContent=short[t.dataset.tab]||captions[t.dataset.tab];t.setAttribute('aria-label',captions[t.dataset.tab]);t.title=captions[t.dataset.tab];if(t.classList.contains('selected'))t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
- screen.classList.toggle('ss54-transport-screen',state.tab==='transport'&&!state.topic);screen.classList.toggle('ss-bot-screen',state.tab==='bot'&&!state.topic);screen.classList.toggle('ss-sos-screen',state.tab==='emergency'&&!state.topic);screen.classList.toggle('ss-travel-screen',state.tab==='travel'&&!state.topic);screen.classList.toggle('ss-home-screen',state.tab==='home'&&!state.topic);screen.classList.toggle('ss-check-screen',state.tab==='check'&&!state.topic);screen.classList.toggle('ss-check-active-overview',state.tab==='check'&&!state.topic&&state.checkStarted&&!state.checkCategory);screen.innerHTML=state.topic?detail(state.topic):({home,travel,topics,check,emergency,bot,premium,transport,more,ai,liveview}[state.tab]||home)();
+function render(keepScroll=false){botStopSpeaking();const previousScroll=keepScroll?screen.scrollTop:0;document.documentElement.lang=appLang;document.documentElement.dir=appLang==='ar'?'rtl':'ltr';document.querySelector('.brand-sub').textContent=T('Einfache Schritte. Sicherer leben.','Simple Steps. Safer Life.');document.querySelector('.bottom-nav').setAttribute('aria-label',T('Hauptnavigation','Main navigation'));document.getElementById('langToggle').textContent=appLang.toUpperCase();document.getElementById('langToggle').setAttribute('aria-label',T('Sprache','Language'));tabs.forEach(t=>{t.classList.toggle('selected',(t.dataset.tab===state.tab||(t.dataset.tab==='more'&&['topics','check','premium','transport','ai','liveview','occupancy'].includes(state.tab))));const captions={home:T('Start','Home'),travel:T('Reiselage','Travel'),topics:T('Tipps & Tricks','Tips & Tricks'),check:T('Checkliste','Checklist'),emergency:'SOS',more:T('Mehr','More'),bot:'Safety-Bot'};const compact=ss62NavLabels[appLang]||ss62NavLabels.en;const short={home:compact[0],travel:compact[1],bot:compact[2],more:compact[3],emergency:'SOS'};t.querySelector('small').textContent=short[t.dataset.tab]||captions[t.dataset.tab];t.setAttribute('aria-label',captions[t.dataset.tab]);t.title=captions[t.dataset.tab];if(t.classList.contains('selected'))t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
+ screen.classList.toggle('ss54-transport-screen',state.tab==='transport'&&!state.topic);screen.classList.toggle('ss-bot-screen',state.tab==='bot'&&!state.topic);screen.classList.toggle('ss-sos-screen',state.tab==='emergency'&&!state.topic);screen.classList.toggle('ss-travel-screen',state.tab==='travel'&&!state.topic);screen.classList.toggle('ss-home-screen',state.tab==='home'&&!state.topic);screen.classList.toggle('ss-check-screen',state.tab==='check'&&!state.topic);screen.classList.toggle('ss-check-active-overview',state.tab==='check'&&!state.topic&&state.checkStarted&&!state.checkCategory);screen.innerHTML=state.topic?detail(state.topic):({home,travel,topics,check,emergency,bot,premium,transport,more,ai,liveview,occupancy:()=>'<section class="ss-occupancy" data-occupancy></section>'}[state.tab]||home)();
+ ssMountOccupancy(screen.querySelector('[data-occupancy]'),appLang);
  const providerSelect = screen.querySelector('#ss126-form [name="provider"]');
  document.querySelector('.shell').classList.toggle('ss-liveview-shell', Boolean(providerSelect));
  if (providerSelect) ssLoadProviders(providerSelect);
