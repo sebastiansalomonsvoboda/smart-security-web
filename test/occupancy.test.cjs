@@ -90,7 +90,7 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
         assert.equal(await page.locator('.ss-occ-band:visible').count(),1);
         assert.equal(await page.locator('.ss-occupancy-card[open]').count(),0);
         assert.equal(await page.locator('.ss-occupancy-card a:visible').count(),0);
-        assert.equal(await page.locator('.ss50-version').textContent(),'V136');
+        assert.equal(await page.locator('.ss50-version').textContent(),'V137');
       } finally {await page.close();}
     }
   } finally {await browser.close();}
