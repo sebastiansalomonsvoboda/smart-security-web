@@ -110,6 +110,12 @@ jobs:
           path: ${{ runner.temp }}/alpine-eye-v138-probe.age
           if-no-files-found: error
           retention-days: 3
+      - name: Inspect LIVE privacy settings without changing them
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Inspect LIVE privacy configuration'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+        run: node automation/privacy-live-inventory.mjs
       - name: Read-only V138 recovery inventory
         if: github.event_name == 'push' && github.event.head_commit.message == 'Request V138 read-only recovery inventory'
         env:
@@ -174,7 +180,7 @@ jobs:
           ACCESS_EMAIL: ${{ secrets.ALPINE_EYE_ACCESS_EMAIL }}
         run: node automation/cloudflare.mjs v138-test
       - name: Read pinned backend revision
-        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host' && github.event.head_commit.message != 'Verify private V138 R2 encryption probe')
+        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host' && github.event.head_commit.message != 'Verify private V138 R2 encryption probe' && github.event.head_commit.message != 'Inspect LIVE privacy configuration')
         env:
           GH_TOKEN: ${{ secrets.ALPINE_EYE_BACKEND_READ_TOKEN }}
         run: |
@@ -185,7 +191,7 @@ jobs:
           gh api "repos/$repo/tarball/$ref" > "$RUNNER_TEMP/alpine-eye-backend.tgz"
           tar -xzf "$RUNNER_TEMP/alpine-eye-backend.tgz" --strip-components=1 -C backend
       - name: Regression tests
-        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host' && github.event.head_commit.message != 'Verify private V138 R2 encryption probe')
+        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host' && github.event.head_commit.message != 'Verify private V138 R2 encryption probe' && github.event.head_commit.message != 'Inspect LIVE privacy configuration')
         run: |
           set -euo pipefail
           npm ci --prefix backend/v135
@@ -197,7 +203,7 @@ jobs:
           node staging/build.mjs --domain
           cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
       - name: Cloudflare preflight and protected operation
-        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host' && github.event.head_commit.message != 'Verify private V138 R2 encryption probe')
+        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host' && github.event.head_commit.message != 'Verify private V138 R2 encryption probe' && github.event.head_commit.message != 'Inspect LIVE privacy configuration')
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
