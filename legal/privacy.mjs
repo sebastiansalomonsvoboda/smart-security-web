@@ -18,7 +18,7 @@ body{margin:0}header{background:#081326;color:#d6ba80}header div,main{max-width:
 header div{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
 header strong,h1,h2{font-weight:600}nav{display:flex;flex-wrap:wrap;gap:.3rem}a{color:inherit}
 nav a{padding:.65rem;border-radius:.2rem}nav a[aria-current]{background:#d6ba80;color:#081326}
-main{line-height:1.65;padding-bottom:3rem}h1{line-height:1.2;font-size:clamp(1.7rem,5vw,2.6rem)}h2{font-size:1.25rem}section{margin-top:1.6rem}
+main{overflow-wrap:anywhere;line-height:1.65;padding-bottom:3rem}h1{line-height:1.2;font-size:clamp(1.7rem,5vw,2.6rem)}h2{font-size:1.25rem}section{margin-top:1.6rem}
 :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style></head><body><header><div><strong>ALPINE EYE SECURITY</strong><nav aria-label="Languages">${navigation}</nav></div></header>
 <main><h1>${escape(page.title)}</h1><p>${escape(page.state)}</p>${sections}</main></body></html>`;
