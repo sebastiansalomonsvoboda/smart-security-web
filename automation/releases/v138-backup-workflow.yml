@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       database:
-        description: Approved D1 database to export
+        description: Harmless decryption probe or isolated D1 export
         type: choice
         required: true
-        default: alpine-eye-v138-test
+        default: probe
         options:
           - alpine-eye-v138-test
-          - smart-security-v135-staging
+          - probe
 permissions:
   contents: read
 concurrency:
@@ -34,9 +34,8 @@ jobs:
       - name: Export, encrypt, upload and verify
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_V138_D1_BACKUP_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_V138_D1_TOKEN }}
           V138_BACKUP_RECIPIENT: ${{ vars.ALPINE_EYE_V138_BACKUP_RECIPIENT }}
-          V138_R2_BUCKET: alpine-eye-v138-backups
           AWS_ACCESS_KEY_ID: ${{ secrets.ALPINE_EYE_V138_R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.ALPINE_EYE_V138_R2_SECRET_ACCESS_KEY }}
           DATABASE: ${{ inputs.database }}
