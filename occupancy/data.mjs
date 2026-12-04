@@ -1,55 +1,173 @@
-export const locations = [
-  {id:'ch-baden-hot-fountain',name:'Heisser Brunnen Baden',city:'Baden',country:'CH',source:null,
-   info:'https://www.baden.ch/de/home/politik-verwaltung/medien/aktuelle-meldungen.html/901/news/11256/newsarchive/1',infoName:'Stadt Baden',additionalInfo:[{name:'DeinBaden',url:'https://www.deinbaden.ch/de/ort/heisse-brunnen'}]},
-  {id:'ch-ennetbaden-hot-fountain',name:'Heisser Brunnen Ennetbaden',city:'Ennetbaden',country:'CH',source:null,
-   info:'https://www.ennetbaden.ch/freizeit/heisse-brunnen/',infoName:'Gemeinde Ennetbaden',additionalInfo:[{name:'Bagni Popolari',url:'https://bagnopopolare.ch/projekte/heisse-brunnen/'}]},
-  {id:'ch-baden-fortyseven',name:'FORTYSEVEN Thermalbad Baden',city:'Baden',country:'CH',source:null,
-   official:'https://www.fortyseven.ch/',info:'https://www.fortyseven.ch/kontakt',infoName:'FORTYSEVEN'}
+export const zurichFeed = 'https://data.stadt-zuerich.ch/dataset/ssd_spo_badi_aktuell/download/crowd-monitor.csv';
+const zurich = {
+  name: 'Open Data Zürich · CC0',
+  url: 'https://data.stadt-zuerich.ch/dataset/ssd_spo_badi_aktuell',
+  adapter: 'zurich',
+  method: 'sensor_count',
+  quality: 'limited',
+  maxAgeMs: 30 * 60_000
+};
+const pools = [
+  ['blaesi','Hallenbad Bläsi'], ['bungertwies','Hallenbad Bungertwies'], ['city','Hallenbad City'],
+  ['leimbach','Hallenbad Leimbach'], ['oerlikon','Hallenbad Oerlikon'], ['kaeferberg','Wärmebad Käferberg']
 ];
 
-// Source metadata is reviewed in code. The feed cannot enable a location or choose a source.
+export const locations = [
+  {id:'ch-baden-hot-fountain',name:'Heisser Brunnen Baden',city:'Baden',region:'Aargau',category:'thermal',country:'CH',source:null,
+   info:'https://www.baden.ch/de/home/politik-verwaltung/medien/aktuelle-meldungen.html/901/news/11256/newsarchive/1',infoName:'Stadt Baden',additionalInfo:[{name:'DeinBaden',url:'https://www.deinbaden.ch/de/ort/heisse-brunnen'}]},
+  {id:'ch-ennetbaden-hot-fountain',name:'Heisser Brunnen Ennetbaden',city:'Ennetbaden',region:'Aargau',category:'thermal',country:'CH',source:null,
+   info:'https://www.ennetbaden.ch/freizeit/heisse-brunnen/',infoName:'Gemeinde Ennetbaden',additionalInfo:[{name:'Bagni Popolari',url:'https://bagnopopolare.ch/projekte/heisse-brunnen/'}]},
+  {id:'ch-baden-fortyseven',name:'FORTYSEVEN Thermalbad Baden',city:'Baden',region:'Aargau',category:'thermal',country:'CH',source:null,
+   official:'https://www.fortyseven.ch/',info:'https://www.fortyseven.ch/kontakt',infoName:'FORTYSEVEN'},
+  ...pools.map(([id,name])=>({
+    id:'ch-zurich-'+id,name,city:'Zürich',region:'Zürich',category:'pool',country:'CH',source:zurich,
+    official:'https://www.stadt-zuerich.ch/badi-aktuell',infoName:'Stadt Zürich'
+  }))
+];
+
+export const maxHistoryMs = 24 * 60 * 60_000;
+export const refreshMs = 60_000;
+
+function timestamp(value) {
+  // Require an explicit timezone. Never interpret an ambiguous local time as UTC.
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-](?:0\d|1\d|2[0-3]):?[0-5]\d)$/.test(value)) return NaN;
+  const date = Date.parse(value.slice(0,10)+'T00:00:00Z');
+  if (!Number.isFinite(date) || new Date(date).toISOString().slice(0,10)!==value.slice(0,10) || value.slice(11,13)>'23') return NaN;
+  return Date.parse(value.replace(' ','T'));
+}
+const nonnegative = n => Number.isSafeInteger(n) && n>=0;
+
 export function normalizeOccupancy(location, value, now=Date.now()) {
   const source=location.source;
   if (!source || !value || value.method!==source.method ||
-      !['aggregated_count','validated_model'].includes(value.method) ||
-      !['verified','limited'].includes(source.quality)) return null;
-  const integers=[value.min,value.max,value.uncertainty];
-  if (!integers.every(n=>Number.isSafeInteger(n) && n>=0) || value.min>value.max) return null;
-  if (typeof value.updatedAt!=='string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(value.updatedAt)) return null;
-  const updated=Date.parse(value.updatedAt);
-  const canonical=value.updatedAt.includes('.')?value.updatedAt:value.updatedAt.replace('Z','.000Z');
-  if (!Number.isFinite(updated) || new Date(updated).toISOString()!==canonical || updated>now || !Number.isSafeInteger(source.maxAgeMs) ||
-      source.maxAgeMs<=0 || now-updated>source.maxAgeMs) return null;
-  return {min:value.min,max:value.max,uncertainty:value.uncertainty,method:value.method,updatedAt:value.updatedAt};
+      !['aggregated_count','validated_model','sensor_count','operator'].includes(value.method) ||
+      !['verified','limited'].includes(source.quality) || !Number.isSafeInteger(source.maxAgeMs) || source.maxAgeMs<=0) return null;
+  const observed=timestamp(value.updatedAt);
+  if (!Number.isFinite(observed) || observed>now || now-observed>maxHistoryMs) return null;
+  const reading={method:source.method,updatedAt:new Date(observed).toISOString()};
+  if (value.closed===true) return {...reading,closed:true};
+  if (nonnegative(value.visitors)) reading.visitors=value.visitors;
+  if (nonnegative(value.capacity) && value.capacity>0) reading.capacity=value.capacity;
+  if (typeof value.percent==='number' && Number.isFinite(value.percent) && value.percent>=0 && value.percent<=100) reading.percent=value.percent;
+  if ([value.min,value.max,value.uncertainty].every(nonnegative) && value.min<=value.max) {
+    Object.assign(reading,{min:value.min,max:value.max,uncertainty:value.uncertainty});
+  }
+  return ['visitors','percent','min'].some(key=>Object.hasOwn(reading,key)) ? reading : null;
 }
 
-// Public operator display: relative percentage, not a person count or measurement timestamp.
-export function parseOperatorPercent(html) {
-  const text=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&shy;|&#173;|\u00ad/gi,'');
-  const matches=[...text.matchAll(/\b(\d{1,3})\s*%\s*Besucher\s*-?\s*aufkommen\b/gi)].map(m=>Number(m[1]));
-  return matches.length && matches.every(n=>n===matches[0]&&n<=100) ? matches[0] : null;
+export function occupancyStatus(location, entry, last, now=Date.now()) {
+  if (!location.source) return location.official ? 'external' : 'info';
+  if (last && now-Date.parse(last.updatedAt)<=maxHistoryMs) {
+    if (entry?.state==='ok' && now-Date.parse(last.updatedAt)<location.source.maxAgeMs) {
+      return last.closed ? 'closed' : 'fresh';
+    }
+    if (entry) return 'stale';
+  }
+  return entry?.state==='error' ? 'error' : entry ? 'missing' : 'loading';
 }
-export async function operatorReading(fetcher=fetch) {
-  try {
-    const response=await fetcher('https://www.fortyseven.ch/',{redirect:'error',signal:AbortSignal.timeout(5000),headers:{Accept:'text/html'}});
-    if(!response.ok) return null;
-    const percent=parseOperatorPercent(await response.text());
-    return percent===null?null:{percent,retrievedAt:new Date().toISOString()};
-  } catch {return null;}
+
+export function occupancyLevel(source, percent) {
+  const limits=source?.thresholds;
+  if (!Number.isFinite(percent) || percent<0 || percent>100 || !Array.isArray(limits) || limits.length!==3 ||
+      !limits.every(n=>Number.isFinite(n)) || !(0<limits[0] && limits[0]<limits[1] && limits[1]<limits[2] && limits[2]<=100)) return 'unknown';
+  return ['low','medium','high','veryHigh'][limits.filter(limit=>percent>=limit).length];
 }
-export async function occupancyResponse(binding) {
-  const active=locations.filter(location=>location.source);
-  const readings=await Promise.allSettled(active.map(async location=>{
-    const response=await binding.fetch('https://occupancy.internal/readings/'+location.id,{
-      redirect:'error',signal:AbortSignal.timeout(5000)
-    });
-    return response.ok ? normalizeOccupancy(location,await response.json()) : null;
-  }));
-  const operator=await operatorReading();
-  const result=Object.fromEntries(active.flatMap((location,index)=>{
-    const result=readings[index];
-    return result.status==='fulfilled' && result.value ? [[location.id,result.value]] : [];
-  }));
-  if(operator) result.operatorFortyseven=operator;
-  return Response.json(result,{headers:{'Cache-Control':'private, no-store'}});
+
+// The city publishes a comma/semicolon-delimited header and double-quoted fields.
+function csvRows(text) {
+  const first=text.replace(/^\uFEFF/,'').split(/\r?\n/,1)[0];
+  const separator=first.includes(';') ? ';' : ',';
+  const rows=[];
+  let row=[], field='', quoted=false, endedQuote=false;
+  for (let i=0;i<text.length;i++) {
+    const char=text[i];
+    if (i===0 && char==='\uFEFF') continue;
+    if (quoted) {
+      if (char!=='"') field+=char;
+      else if (text[i+1]==='"') {field+='"';i++;}
+      else {quoted=false;endedQuote=true;}
+    } else if (char===separator || char==='\n' || char==='\r') {
+      row.push(field);
+      field='';
+      endedQuote=false;
+      if (char!==separator) {
+        if(row.some(Boolean)) rows.push(row);
+        row=[];
+        if (char==='\r' && text[i+1]==='\n') i++;
+      }
+    } else if (char==='"' && !field && !endedQuote) quoted=true;
+    else if (char==='"' || endedQuote) throw Error('invalid CSV quoting');
+    else field+=char;
+  }
+  if (quoted) throw Error('unterminated CSV field');
+  if (field || row.length) rows.push([...row,field]);
+  return rows;
+}
+
+const nameKey = value => value.normalize('NFC').trim().toLocaleLowerCase('de-CH');
+
+export function parseZurichReadings(text, now=Date.now()) {
+  const [header,...rows]=csvRows(text);
+  const names=['name','retrievaltime','currentfill','uid'];
+  const columns=names.map(name=>header?.indexOf(name)??-1);
+  if (columns.includes(-1)) throw Error('missing Zürich feed columns');
+  const registered=new Map(locations.filter(place=>place.source?.adapter==='zurich')
+    .map(place=>[nameKey(place.name),place]));
+  const result=Object.create(null);
+  for (const row of rows) {
+    if (row.length!==header.length) continue;
+    const [name,updatedAt,fill,uid]=columns.map(column=>row[column].trim());
+    const location=registered.get(nameKey(name));
+    if (!location || !uid || !/^\d+$/.test(fill)) continue;
+    const reading=normalizeOccupancy(location,{updatedAt,visitors:Number(fill),method:zurich.method},now);
+    if (reading && (!result[location.id] || reading.updatedAt>result[location.id].updatedAt)) result[location.id]=reading;
+  }
+  return result;
+}
+
+export async function withTimeout(ms, run) {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),ms);
+  try { return await run(controller.signal); }
+  finally { clearTimeout(timer); }
+}
+
+export function createOccupancyService(fetcher=fetch, clock=Date.now) {
+  let cityCache, pending;
+  async function city() {
+    if (cityCache && clock()<cityCache.expires) return cityCache;
+    if (!pending) {
+      pending=withTimeout(5500,async signal=>{
+        const response=await fetcher(zurichFeed,{redirect:'error',signal,headers:{Accept:'text/csv'}});
+        if (!response.ok) throw Error('Zürich feed unavailable');
+        const text=await response.text();
+        if (text.length>150_000) throw Error('oversized feed');
+        return {state:'ok',readings:parseZurichReadings(text,clock()),expires:clock()+60_000};
+      }).catch(()=>({state:'error',readings:{},expires:clock()+15_000})).then(value=>{
+        cityCache=value;
+        return value;
+      }).finally(()=>{pending=null;});
+    }
+    return pending;
+  }
+
+  return async function occupancyResponse(binding) {
+    const registered=locations.filter(location=>location.source);
+    const cityResult=await city();
+    const entries=await Promise.all(registered.map(async location=>{
+      if (location.source.adapter==='zurich') {
+        const reading=cityResult.readings[location.id];
+        return [location.id,reading ? {state:'ok',reading} : {state:cityResult.state==='error'?'error':'missing'}];
+      }
+      try {
+        const reading=await withTimeout(5000,async signal=>{
+          const response=await binding.fetch('https://occupancy.internal/readings/'+location.id,{redirect:'error',signal});
+          if (!response.ok) throw Error('provider unavailable');
+          return normalizeOccupancy(location,await response.json(),clock());
+        });
+        return [location.id,reading?{state:'ok',reading}:{state:'missing'}];
+      } catch {return [location.id,{state:'error'}];}
+    }));
+    return Response.json({version:2,entries:Object.fromEntries(entries)},{headers:{'Cache-Control':'private, no-store'}});
+  };
 }

@@ -6,7 +6,7 @@
     return response.json();
   };
   const check=(value,message)=>{if(!value)throw Error(message);};
-  check(/ALPINE EYE SECURITY V138/.test(document.title),'V138 title not detected.');
+  check(document.querySelector('meta[name="alpine-eye-version"]')?.content==='V138' || /ALPINE EYE SECURITY V138/.test(document.title),'V138 release not detected.');
   const status=await read('/api/v135-beta/health');
   check(status.ready===true,'AI provider is not configured or enabled.');
   check((await read('/api/v135/staging/health')).ready===true,'Staging D1 is not ready.');

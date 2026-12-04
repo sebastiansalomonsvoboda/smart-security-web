@@ -1,4 +1,4 @@
-import {occupancyResponse} from '../occupancy/data.mjs';
+import {createOccupancyService} from '../occupancy/data.mjs';
 import {privacyResponse} from '../legal/privacy.mjs';
 
 const API = '/api/v135/';
@@ -38,6 +38,7 @@ async function authorize(env, url, assertion) {
 }
 
 export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
+  const occupancyResponse = createOccupancyService(fetcher);
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
