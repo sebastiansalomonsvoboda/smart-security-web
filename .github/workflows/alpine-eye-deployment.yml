@@ -86,6 +86,30 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
+      - name: Prepare V138 encryption tooling
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Verify private V138 R2 encryption probe'
+        run: |
+          bash -n automation/v138-backup-d1.sh
+          aws --version
+          sudo apt-get update
+          sudo apt-get install -y age
+      - name: Encrypt and verify a harmless file in EU R2
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Verify private V138 R2 encryption probe'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          V138_BACKUP_RECIPIENT: ${{ vars.ALPINE_EYE_V138_BACKUP_RECIPIENT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.ALPINE_EYE_V138_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.ALPINE_EYE_V138_R2_SECRET_ACCESS_KEY }}
+          V138_PROBE_OUTPUT: ${{ runner.temp }}/alpine-eye-v138-probe.age
+        run: bash automation/v138-backup-d1.sh probe
+      - name: Publish only the encrypted probe for iPhone recovery verification
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Verify private V138 R2 encryption probe'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: alpine-eye-v138-probe
+          path: ${{ runner.temp }}/alpine-eye-v138-probe.age
+          if-no-files-found: error
+          retention-days: 3
       - name: Read-only V138 recovery inventory
         if: github.event_name == 'push' && github.event.head_commit.message == 'Request V138 read-only recovery inventory'
         env:
@@ -150,7 +174,7 @@ jobs:
           ACCESS_EMAIL: ${{ secrets.ALPINE_EYE_ACCESS_EMAIL }}
         run: node automation/cloudflare.mjs v138-test
       - name: Read pinned backend revision
-        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host')
+        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host' && github.event.head_commit.message != 'Verify private V138 R2 encryption probe')
         env:
           GH_TOKEN: ${{ secrets.ALPINE_EYE_BACKEND_READ_TOKEN }}
         run: |
@@ -161,7 +185,7 @@ jobs:
           gh api "repos/$repo/tarball/$ref" > "$RUNNER_TEMP/alpine-eye-backend.tgz"
           tar -xzf "$RUNNER_TEMP/alpine-eye-backend.tgz" --strip-components=1 -C backend
       - name: Regression tests
-        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host')
+        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host' && github.event.head_commit.message != 'Verify private V138 R2 encryption probe')
         run: |
           set -euo pipefail
           npm ci --prefix backend/v135
@@ -173,7 +197,7 @@ jobs:
           node staging/build.mjs --domain
           cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
       - name: Cloudflare preflight and protected operation
-        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host')
+        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host' && github.event.head_commit.message != 'Verify private V138 R2 encryption probe')
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
