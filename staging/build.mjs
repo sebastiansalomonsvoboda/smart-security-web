@@ -4,7 +4,8 @@ import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const profile = process.argv[2];
-const assetDirectory = profile === '--domain' ? '.domain-assets' : profile === '--brand' ? '.brand-assets' : '.assets';
+const enableAi = profile === '--domain' && process.argv.includes('--enable-ai');
+const assetDirectory = profile === '--domain' ? (enableAi ? '.domain-ai-assets' : '.domain-assets') : profile === '--brand' ? '.brand-assets' : '.assets';
 const output = join(root,'staging',assetDirectory);
 const files = [
   'v135.css','occupancy/data.mjs','occupancy/ui.mjs','v135.js','v135.webmanifest','sw.js','icons',
@@ -21,7 +22,6 @@ const marker = "const ssLiveviewApi = 'https://liveview.smart-security.workers.d
 if (html.split(marker).length !== 2) throw new Error('The staging camera API marker has changed.');
 let staged = html.replace(marker,"const ssLiveviewApi = '/v135-stage/liveview';");
 if (profile === '--domain') {
-  // The deployed domain profile has no LEGACY_AI binding. Do not solicit a beta code.
   const panel = /^function ss81Panel\(open=false\)\{[^\n]*$/m;
   const sync = /^function ss81Sync\(/m;
   const previous = staged.match(panel)?.[0];
@@ -31,7 +31,13 @@ if (profile === '--domain') {
     "'The legacy AI beta is unavailable on this test address.',"+
     "'L’ancienne IA bêta est indisponible sur cette adresse de test.',"+
     "'La versione beta precedente dell’IA non è disponibile su questo indirizzo di prova.')+'</div>';}";
-  staged = staged.replace(panel,unavailable);
-  await writeFile(join(output,'ai-config.json'),JSON.stringify({mode:'closed'})+'\n');
+  if(enableAi){
+    const legacy="const u=new URL('https://smart-security-ai.smart-security.workers.dev/');";
+    const credentials=/<label>[^<]*<input type="password" name="code"[^>]*><\/label><label class="ss81-check"><input type="checkbox" name="remember"[^>]*>[^<]*<\/label>/;
+    if(staged.split(legacy).length!==2 || !credentials.test(previous)) throw new Error('The legacy AI form marker has changed.');
+    staged=staged.replace(panel,previous.replace(credentials,''))
+      .replace(legacy,"const u=new URL('/api/v135-beta/',location.origin);");
+  } else staged=staged.replace(panel,unavailable);
+  await writeFile(join(output,'ai-config.json'),JSON.stringify(enableAi ? {mode:'private',endpoint:'/api/v135-beta/'} : {mode:'closed'})+'\n');
 }
 await writeFile(join(output,'index.html'),staged);

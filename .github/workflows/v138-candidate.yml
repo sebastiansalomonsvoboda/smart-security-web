@@ -1,0 +1,25 @@
+name: Validate the V138 AI candidate
+on:
+  push:
+    branches: [v138-ai-integration]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/alpine-test" --no-audit --no-fund playwright@1.58.2
+          export NODE_PATH="$RUNNER_TEMP/alpine-test/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          node --test test/*.test.cjs
+          node staging/build.mjs --domain --enable-ai
+          cmp icons/ALPINE_EYE_Master.svg staging/.domain-ai-assets/icons/ALPINE_EYE_Master.svg

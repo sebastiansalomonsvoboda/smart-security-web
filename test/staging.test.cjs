@@ -90,12 +90,14 @@ test('custom domain beta stays private and only forwards approved same-origin re
   let calls=0;
   const env={
     INTELLIGENCE:{fetch:async()=>new Response(null,{status:204})},
+    V138_AI_ENABLED:'true',LEGACY_AI_BETA_CODE:'server-only-test-code',
     LEGACY_AI:{async fetch(request){
       calls++;
       assert.equal(request.url,origin+'/ask');
       assert.equal(request.headers.get('Origin'),origin);
       assert.equal(request.headers.get('CF-Connecting-IP'),'192.0.2.1');
       assert.equal(request.headers.get('Cookie'),null);
+      assert.equal(request.headers.get('X-AE-Binding-Code'),'server-only-test-code');
       assert.equal(request.headers.get('Cf-Access-Jwt-Assertion'),null);
       assert.deepEqual(await request.json(),{consent:true});
       return Response.json({parts:[]});

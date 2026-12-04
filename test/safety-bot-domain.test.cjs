@@ -32,7 +32,7 @@ test('closed domain Safety-Bot keeps compact controls and a usable composer',asy
           try { return route.fulfill({contentType:types[path.extname(name)]||'application/octet-stream',body:readFileSync(path.join(assets,name))}); } catch { return route.fulfill({status:404,body:''}); }
         });
         await page.goto('https://security.alpine-eye.com/');
-        assert.match(await page.locator('.brand-title').textContent(),/ALPINE EYE SECURITY V137/);
+        assert.match(await page.locator('.brand-title').textContent(),/ALPINE EYE SECURITY V138/);
         await page.locator('.nav-tab[data-tab="travel"]').click();
         await page.locator('#risk-refresh').evaluate(node=>node.click());
         await page.locator('#riskMount').getByText(/Feed abgerufen/).waitFor({state:'attached',timeout:5000});
@@ -67,5 +67,44 @@ test('closed domain Safety-Bot keeps compact controls and a usable composer',asy
         assert.equal(await page.locator('html.ss95-keyboard').count(),0);
       } finally {await page.close();}
     }
+  } finally {await browser.close();}
+});
+
+test('V138 private AI reuses the old response contract without a browser credential',async()=>{
+  execFileSync(process.execPath,['staging/build.mjs','--domain','--enable-ai'],{cwd:root});
+  const assets=path.join(root,'staging','.domain-ai-assets');
+  const origin='https://v138-test.alpine-eye.com';
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844}});
+    let requests=0;
+    await page.addInitScript(()=>localStorage.setItem('ss-lang','de'));
+    await page.route('**/*',async route=>{
+      const url=new URL(route.request().url());
+      if(url.origin!==origin) return route.abort();
+      if(url.pathname==='/api/v135-beta/health') return route.fulfill({json:{ready:true}});
+      if(url.pathname==='/api/v135-beta/ask'){
+        requests++;
+        const payload=route.request().postDataJSON();
+        assert.equal(payload.question,'Wie kann ich sicher reisen?');
+        assert.equal(payload.consent,true);
+        assert.equal(Object.hasOwn(payload,'code'),false);
+        return route.fulfill({json:{parts:[{text:'Testantwort',links:[]}]}});
+      }
+      const name=url.pathname==='/'?'index.html':url.pathname.slice(1);
+      const types={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json'};
+      try{return route.fulfill({contentType:types[path.extname(name)]||'application/octet-stream',body:readFileSync(path.join(assets,name))});}
+      catch{return route.fulfill({status:404});}
+    });
+    await page.goto(origin+'/');
+    await page.locator('.nav-tab[data-tab="bot"]').click();
+    await page.locator('#ss94-off').click();
+    assert.equal(await page.locator('input[type=password]').count(),0);
+    await page.locator('.ss81-form [name="consent"]').check();
+    await page.locator('.ss81-send').click();
+    await page.locator('#chat-input').fill('Wie kann ich sicher reisen?');
+    await page.locator('#chat-form button[type=submit]').click();
+    await page.locator('#chatbox').getByText('Testantwort',{exact:true}).waitFor({timeout:10000});
+    assert.equal(requests,1);
   } finally {await browser.close();}
 });

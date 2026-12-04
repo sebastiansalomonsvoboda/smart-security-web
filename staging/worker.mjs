@@ -2,7 +2,7 @@ import {occupancyResponse} from '../occupancy/data.mjs';
 
 const API = '/api/v135/';
 const BETA = '/api/v135-beta/';
-const DOMAIN_ORIGIN = 'https://security.alpine-eye.com';
+const DOMAIN_ORIGINS = new Set(['https://security.alpine-eye.com','https://v138-test.alpine-eye.com']);
 const CAMERAS = '/v135-stage/liveview/';
 const CAMERAS_ORIGIN = 'https://liveview.smart-security.workers.dev';
 
@@ -61,18 +61,18 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
         }
         if (url.pathname.startsWith(BETA)) {
           const path = url.pathname.slice(BETA.length);
-          if (url.origin !== DOMAIN_ORIGIN || request.headers.get('Sec-Fetch-Site') === 'cross-site' ||
-              (request.headers.has('Origin') && request.headers.get('Origin') !== DOMAIN_ORIGIN) ||
-              (request.method === 'POST' && request.headers.get('Origin') !== DOMAIN_ORIGIN)) return blocked(403);
+          if (!DOMAIN_ORIGINS.has(url.origin) || request.headers.get('Sec-Fetch-Site') === 'cross-site' ||
+              (request.headers.has('Origin') && request.headers.get('Origin') !== url.origin) ||
+              (request.method === 'POST' && request.headers.get('Origin') !== url.origin)) return blocked(403);
           if (!((path === 'health' && request.method === 'GET') || (path === 'ask' && request.method === 'POST'))) {
             return new Response(null,{status:404,headers:{'Cache-Control':'private, no-store'}});
           }
-          if (!env.LEGACY_AI) return Response.json({error:'not_ready'},{status:503,headers:{'Cache-Control':'private, no-store'}});
-          const headers = new Headers({Origin:DOMAIN_ORIGIN});
+          if (env.V138_AI_ENABLED!=='true' || !env.LEGACY_AI || !env.LEGACY_AI_BETA_CODE) return Response.json({error:'not_ready'},{status:503,headers:{'Cache-Control':'private, no-store'}});
+          const headers = new Headers({Origin:url.origin,'X-AE-Binding-Code':env.LEGACY_AI_BETA_CODE});
           for (const name of ['Content-Type','CF-Connecting-IP']) {
             if (request.headers.has(name)) headers.set(name,request.headers.get(name));
           }
-          const reply = await env.LEGACY_AI.fetch(new Request(new URL('/'+path,DOMAIN_ORIGIN),{
+          const reply = await env.LEGACY_AI.fetch(new Request(new URL('/'+path,url.origin),{
             method:request.method,headers,body:request.body,duplex:'half',redirect:'manual'
           }));
           return privateResponse(reply);
