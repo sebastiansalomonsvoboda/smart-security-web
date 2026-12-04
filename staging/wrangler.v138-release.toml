@@ -1,0 +1,23 @@
+# Use only after authenticated V138 acceptance and production approval.
+name = "alpine-eye-security-v135"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+keep_vars = true
+
+[vars]
+V138_AI_ENABLED = "true"
+
+[assets]
+directory = ".domain-ai-assets"
+binding = "ASSETS"
+run_worker_first = true
+
+[[services]]
+binding = "INTELLIGENCE"
+service = "alpine-eye-security-api-v135"
+
+[[services]]
+binding = "LEGACY_AI"
+service = "alpine-eye-legacy-beta-v135"
