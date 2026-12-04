@@ -23,6 +23,20 @@ export function normalizeOccupancy(location, value, now=Date.now()) {
   return {min:value.min,max:value.max,uncertainty:value.uncertainty,method:value.method,updatedAt:value.updatedAt};
 }
 
+// Public operator display: relative percentage, not a person count or measurement timestamp.
+export function parseOperatorPercent(html) {
+  const text=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&shy;|&#173;|\u00ad/gi,'');
+  const matches=[...text.matchAll(/\b(\d{1,3})\s*%\s*Besucher\s*-?\s*aufkommen\b/gi)].map(m=>Number(m[1]));
+  return matches.length && matches.every(n=>n===matches[0]&&n<=100) ? matches[0] : null;
+}
+export async function operatorReading(fetcher=fetch) {
+  try {
+    const response=await fetcher('https://www.fortyseven.ch/',{redirect:'error',signal:AbortSignal.timeout(5000),headers:{Accept:'text/html'}});
+    if(!response.ok) return null;
+    const percent=parseOperatorPercent(await response.text());
+    return percent===null?null:{percent,retrievedAt:new Date().toISOString()};
+  } catch {return null;}
+}
 export async function occupancyResponse(binding) {
   const active=locations.filter(location=>location.source);
   const readings=await Promise.allSettled(active.map(async location=>{
@@ -31,8 +45,11 @@ export async function occupancyResponse(binding) {
     });
     return response.ok ? normalizeOccupancy(location,await response.json()) : null;
   }));
-  return Response.json(Object.fromEntries(active.flatMap((location,index)=>{
+  const operator=await operatorReading();
+  const result=Object.fromEntries(active.flatMap((location,index)=>{
     const result=readings[index];
     return result.status==='fulfilled' && result.value ? [[location.id,result.value]] : [];
-  })),{headers:{'Cache-Control':'private, no-store'}});
+  }));
+  if(operator) result.operatorFortyseven=operator;
+  return Response.json(result,{headers:{'Cache-Control':'private, no-store'}});
 }

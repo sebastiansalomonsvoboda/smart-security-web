@@ -161,7 +161,7 @@ async function mount(root, language) {
     if (location.source?.url) linkTo(body,location.source.url,location.source.name+' ↗');
     if (location.official) {
       linkTo(body,location.official,location.infoName+' · '+dir.external+' ↗','ss-occ-external');
-      add(body,'p',dir.hint);
+      if(location.id!=='ch-baden-fortyseven') add(body,'p',dir.hint);
     }
     if (location.info) linkTo(body,location.info,location.infoName+' ↗');
     for(const entry of location.additionalInfo||[]) linkTo(body,entry.url,entry.name+' ↗');
@@ -186,7 +186,11 @@ async function mount(root, language) {
   search.addEventListener('input',filter);
   filter();
 
-  if (!locations.some(location=>location.source)) return;
+  const operatorSection=sectionsById.get('ch-baden-fortyseven');
+  const operatorLabel={de:'Betreiberangabe · Abruf',en:'Operator display · retrieved',fr:'Indication exploitant · consultée',it:'Indicazione gestore · consultata'}[lang];
+  operatorSection.reading.hidden=false;
+  operatorSection.status.hidden=false;
+  operatorSection.status.textContent=copy.pending;
 
   async function refresh() {
     if (!root.isConnected) return;
@@ -196,7 +200,17 @@ async function mount(root, language) {
       if (response.ok) values=await response.json();
     } catch { /* A failed refresh clears old values. */ }
     if (!root.isConnected) return;
-    let nextRefresh=60000;
+    let nextRefresh=300000;
+    const op=values?.operatorFortyseven;
+    const valid=Number.isInteger(op?.percent)&&op.percent>=0&&op.percent<=100&&Number.isFinite(Date.parse(op.retrievedAt))&&Date.now()-Date.parse(op.retrievedAt)>=0&&Date.now()-Date.parse(op.retrievedAt)<300000;
+    const o=operatorSection;
+    o.reading.textContent=valid?number.format(op.percent)+' %':'—';
+    o.reading.setAttribute('aria-label',o.reading.textContent);
+    o.status.textContent=valid?operatorLabel+' '+date.format(new Date(op.retrievedAt)):copy.pending;
+    o.tag.textContent=valid?o.reading.textContent+' · '+operatorLabel:copy.pending;
+    o.band.hidden=!valid;
+    o.interval.style.left='0%';
+    o.interval.style.width=valid?op.percent+'%':'0%';
     locations.forEach((location,index)=>{
       if (!location.source) return;
       const {fields,reading:headline,status,tag,band,interval}=sections[index];
@@ -228,6 +242,10 @@ async function mount(root, language) {
     });
     setTimeout(()=>{
       if (!root.isConnected) return;
+      operatorSection.reading.textContent='—';
+      operatorSection.tag.textContent=copy.pending;
+      operatorSection.status.textContent=copy.pending;
+      operatorSection.band.hidden=true;
       sections.forEach(({fields,reading:headline,status,tag,band},index)=>{
         const location=locations[index];
         if (location.source && !normalizeOccupancy(location,values?.[location.id])) {
