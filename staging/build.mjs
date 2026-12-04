@@ -2,9 +2,12 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import {copyApprovedImages} from './approved-images.mjs';
+import {privacyPublicationReady} from '../legal/privacy-copy.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const profile = process.argv[2];
+const enablePrivacy=profile==='--domain' && process.argv.includes('--enable-privacy');
+if(enablePrivacy && !privacyPublicationReady) throw new Error('Privacy copy has not been approved for publication.');
 const enableAi = profile === '--domain' && process.argv.includes('--enable-ai');
 const assetDirectory = profile === '--domain' ? (enableAi ? '.domain-ai-assets' : '.domain-assets') : profile === '--brand' ? '.brand-assets' : '.assets';
 const output = join(root,'staging',assetDirectory);
@@ -24,6 +27,19 @@ const marker = "const ssLiveviewApi = 'https://liveview.smart-security.workers.d
 if (html.split(marker).length !== 2) throw new Error('The staging camera API marker has changed.');
 let staged = html.replace(marker,"const ssLiveviewApi = '/v135-stage/liveview';");
 if (profile === '--domain') {
+  if (enablePrivacy) {
+    const legalMarker='<!-- ALPINE-LEGAL-SETTINGS -->';
+    if(staged.split(legalMarker).length!==2) throw new Error('Legal settings marker missing or duplicated.');
+    staged=staged.replace(legalMarker,`
+      <section class="ss42-more-list" aria-labelledby="alpine-legal-title">
+        <h3 id="alpine-legal-title">\${aeCopy('Rechtliches','Legal','Mentions légales','Informazioni legali')}</h3>
+        <a class="ss42-more-row" href="/datenschutz?lang=\${encodeURIComponent(appLang)}">
+          <span class="ss42-more-icon" aria-hidden="true">▤</span>
+          <b>\${aeCopy('Datenschutz / Datenschutzerklärung','Privacy notice','Déclaration de confidentialité','Informativa sulla privacy')}</b>
+          <span aria-hidden="true">›</span>
+        </a>
+      </section>`);
+  }
   const panel = /^function ss81Panel\(open=false\)\{[^\n]*$/m;
   const sync = /^function ss81Sync\(/m;
   const previous = staged.match(panel)?.[0];

@@ -1,4 +1,5 @@
 import {occupancyResponse} from '../occupancy/data.mjs';
+import {privacyResponse} from '../legal/privacy.mjs';
 
 const API = '/api/v135/';
 const BETA = '/api/v135-beta/';
@@ -41,6 +42,8 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
     async fetch(request, env) {
       const url = new URL(request.url);
       try {
+        const privacy=privacyResponse(request,env);
+        if(privacy) return privacy;
         const assertion = accessAssertion(request);
         if (!assertion || assertion.length > 12000) {
           console.warn('v135_web_access','missing_or_oversized_assertion');

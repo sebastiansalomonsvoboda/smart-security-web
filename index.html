@@ -1876,6 +1876,7 @@ function more() {
       <div class="ss42-more-list">
         <button type="button" class="ss42-more-row" data-ss42-language><span class="ss42-more-icon">${appLang.toUpperCase()}</span><span><b>${T('Sprache','Language')}</b><small>${SS47_LANGS[appLang].name} · 20</small></span><span aria-hidden="true">›</span></button>${state.checkStarted?ss43ExportButton('all'):`<button type="button" class="ss42-more-row" data-go="check"><span class="ss42-more-icon">${ssMenuIcons.check}</span><span><b>${T('PDF / Teilen','PDF / Share')}</b><small>${T('Über deine Checklisten','From your checklists')}</small></span><span aria-hidden="true">›</span></button>`}<details class="ss-sos-details ss42-privacy"><summary>${T('Standort & Datenschutz','Location & privacy')}</summary><p>${T('Keine Hintergrundortung. Standort nur auf Anfrage und nach Zustimmung. Die App speichert Sprache, Länderauswahl und Checklisten lokal.','No background tracking. Location only on request and with consent. Language, country selection and checklists are stored locally.')}</p><p>${T('Werbung und Abonnements sind noch nicht aktiviert.','Ads and subscriptions are not active yet.')}</p></details>
       </div>
+      <!-- ALPINE-LEGAL-SETTINGS -->
     </details>`;
 }
 let ssAiBack='more';
