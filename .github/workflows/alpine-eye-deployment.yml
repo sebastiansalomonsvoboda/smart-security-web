@@ -44,7 +44,7 @@ jobs:
           node staging/build.mjs --domain
           cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
   protected:
-    name: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Request protected deployment to security.alpine-eye.com' && 'Review protected deployment to security.alpine-eye.com' || 'Protected Cloudflare operation' }}
+    name: ${{ github.event_name == 'push' && (github.event.head_commit.message == 'Request protected deployment to security.alpine-eye.com' || startsWith(github.event.head_commit.message, 'Merge pull request #')) && 'Review protected deployment to security.alpine-eye.com' || 'Protected Cloudflare operation' }}
     if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/v135-deployment-automation'
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -89,11 +89,11 @@ jobs:
           BACKEND_VERSION: ${{ inputs.backend_version }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = push ]; then
-            if [ "$PUSH_COMMIT_MESSAGE" = 'Request protected deployment to security.alpine-eye.com' ]; then
-              node automation/cloudflare.mjs deploy
-            else
-              node automation/cloudflare.mjs check
-            fi
+            case "$PUSH_COMMIT_MESSAGE" in
+              'Request protected deployment to security.alpine-eye.com'|'Merge pull request #'[0-9]*)
+                node automation/cloudflare.mjs deploy ;;
+              *) node automation/cloudflare.mjs check ;;
+            esac
           else
             node automation/cloudflare.mjs "$OPERATION"
           fi
