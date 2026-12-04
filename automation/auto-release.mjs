@@ -18,6 +18,9 @@ async function publish(){
   const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token,ACCESS_ISSUER:issuer,GITHUB_RUN_ID:run,GITHUB_RUN_ATTEMPT:attempt}=process.env;
   if (!/^[a-f0-9]{32}$/i.test(account??'') || !token || !/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com\/?$/.test(issuer??'') ||
       !/^\d+$/.test(run??'') || !/^\d+$/.test(attempt??'')) throw Error('Automatic environment configuration incomplete.');
+  const reviewedVersion=process.env.ALPINE_AUTO_BASELINE_VERSION;
+  if(!uuid.test(reviewedVersion??'')) throw Error('The reviewed Cloudflare baseline version is required.');
+  const tagPrefix='alpine-auto-'+baseline+'-';
   const apiRoot='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers';
   const base=apiRoot+'/scripts/'+app.worker;
   async function api(path,method='GET',body,root=base){
@@ -49,12 +52,18 @@ async function publish(){
   });
   await ingress();
   const previous=await current();
+  if(previous!==reviewedVersion){
+    const deployed=await api('/versions/'+previous);
+    if(!new RegExp('^'+tagPrefix+'[0-9]+-[0-9]+$').test(deployed?.annotations?.['workers/tag']??'')){
+      throw Error('Active Worker belongs to another release baseline. Protected review is required.');
+    }
+  }
   const config=readFileSync('staging/wrangler.security.toml','utf8').replace(
     /^service = "smart-security-intelligence-staging"$/m,'service = '+JSON.stringify(app.backend));
   if(!config.includes('service = '+JSON.stringify(app.backend))) throw Error('Worker binding template changed.');
   const generated='staging/wrangler.auto.generated.toml';
   writeFileSync(generated,config,{flag:'wx'});
-  const tag='alpine-auto-'+run+'-'+attempt;
+  const tag=tagPrefix+run+'-'+attempt;
   execFileSync('npx',['--yes','wrangler@4.170.0','versions','upload','--tag',tag,'--config',generated],{stdio:'inherit'});
   const versions=await api('/versions?per_page=10','GET',undefined,apiRoot+'/workers/'+app.worker);
   const next=Array.isArray(versions) ? versions.filter(item=>item.annotations?.['workers/tag']===tag) : null;

@@ -74,4 +74,5 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_AUTO_TOKEN }}
           ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+          ALPINE_AUTO_BASELINE_VERSION: ${{ vars.ALPINE_AUTO_BASELINE_VERSION }}
         run: node automation/auto-release.mjs publish
