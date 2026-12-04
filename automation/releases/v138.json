@@ -1,0 +1,9 @@
+{
+  "version": "V138",
+  "previousProtectedRelease": "8247701d2f622f3cf6fc979315df0f74fe9d8c3d",
+  "previousProtectedRun": 47357915589,
+  "legacyAiRepository": "sebastiansalomonsvoboda/smart-security-ai",
+  "legacyAiRef": "18141ec83f74f5f171bfba5214d76396ad5ea66e",
+  "legacyAiConfig": "wrangler.security-beta.toml",
+  "testWebConfig": "staging/wrangler.v138-test.toml"
+}

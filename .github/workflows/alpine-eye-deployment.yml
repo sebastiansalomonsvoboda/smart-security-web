@@ -63,8 +63,30 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
         run: node automation/v138-inventory.mjs
+      - name: Fetch the pinned V138 AI source
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Provision private V138 AI test worker'
+        env:
+          GH_TOKEN: ${{ secrets.ALPINE_EYE_BACKEND_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          repo=$(node -p "require('./automation/releases/v138.json').legacyAiRepository")
+          ref=$(node -p "require('./automation/releases/v138.json').legacyAiRef")
+          mkdir backend
+          gh api "repos/$repo/tarball/$ref" > "$RUNNER_TEMP/v138-ai.tgz"
+          tar -xzf "$RUNNER_TEMP/v138-ai.tgz" --strip-components=1 -C backend
+      - name: Test the private V138 AI build
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Provision private V138 AI test worker'
+        run: |
+          npm test --prefix backend/v135
+          node automation/v138-provision-ai.mjs --validate
+      - name: Provision only the private V138 AI test worker
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Provision private V138 AI test worker'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+        run: node automation/v138-provision-ai.mjs
       - name: Read pinned backend revision
-        if: github.event_name != 'push' || github.event.head_commit.message != 'Request V138 read-only recovery inventory'
+        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker')
         env:
           GH_TOKEN: ${{ secrets.ALPINE_EYE_BACKEND_READ_TOKEN }}
         run: |
@@ -75,7 +97,7 @@ jobs:
           gh api "repos/$repo/tarball/$ref" > "$RUNNER_TEMP/alpine-eye-backend.tgz"
           tar -xzf "$RUNNER_TEMP/alpine-eye-backend.tgz" --strip-components=1 -C backend
       - name: Regression tests
-        if: github.event_name != 'push' || github.event.head_commit.message != 'Request V138 read-only recovery inventory'
+        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker')
         run: |
           set -euo pipefail
           npm ci --prefix backend/v135
@@ -87,7 +109,7 @@ jobs:
           node staging/build.mjs --domain
           cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
       - name: Cloudflare preflight and protected operation
-        if: github.event_name != 'push' || github.event.head_commit.message != 'Request V138 read-only recovery inventory'
+        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker')
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
