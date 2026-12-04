@@ -20,7 +20,7 @@ function apiStage(path) {
 
 async function main() {
   const mode=process.argv[2];
-  const test=mode==='v138-test';
+  const test=mode==='v138-test'||mode==='v138-test-check';
   const app=JSON.parse(readFileSync(new URL('./alpine-eye.json',import.meta.url)));
   if(test) Object.assign(app,{
     hostname:'v138-test.alpine-eye.com',worker:'alpine-eye-security-v138-test',
@@ -28,6 +28,7 @@ async function main() {
   });
   const account=process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
   const token=process.env.CLOUDFLARE_API_TOKEN?.trim();
+  const d1Token=test?process.env.V138_D1_TOKEN?.trim():token;
   const issuer=process.env.ACCESS_ISSUER?.trim().replace(/\/$/,'');
   const email=process.env.ACCESS_EMAIL?.trim();
   if (!/^[a-f0-9]{32}$/i.test(account ?? '')) throw new PreflightError('CLOUDFLARE_ACCOUNT_ID missing or invalid.');
@@ -38,11 +39,13 @@ async function main() {
   const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
   async function api(path,method='GET',body) {
     const stage=apiStage(path);
+    const credential=path.startsWith(accountPath+'/d1/')?d1Token:token;
+    if(!credential) throw new PreflightError('V138 D1 token missing. Set ALPINE_EYE_V138_D1_TOKEN in the protected environment.');
     let response;
     try {
       response=await fetch('https://api.cloudflare.com/client/v4'+path,{
         method,redirect:'error',signal:AbortSignal.timeout(30000),
-        headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+        headers:{Authorization:'Bearer '+credential,'Content-Type':'application/json'},
         ...(body===undefined?{}:{body:JSON.stringify(body)})
       });
     } catch { throw new PreflightError(stage+' could not reach the Cloudflare API.'); }
@@ -68,40 +71,58 @@ async function main() {
     if(rows.length!==1) throw new PreflightError('Expected exactly one '+description+'.');
     return rows[0];
   }
-  function wrangler(args,cwd,input) {
-    execFileSync('npx',['--yes','wrangler@4.170.0',...args],{cwd,input,stdio:[input===undefined?'inherit':'pipe','inherit','inherit']});
+  function wrangler(args,cwd,input,credential=token) {
+    execFileSync('npx',['--yes','wrangler@4.170.0',...args],{cwd,input,env:{...process.env,CLOUDFLARE_API_TOKEN:credential},stdio:[input===undefined?'inherit':'pipe','inherit','inherit']});
   }
-  const zones=await list('/zones?name='+app.zone+'&status=active');
+  const access=accountPath+'/access/apps';
+  const ai='alpine-eye-legacy-beta-v135';
+  const aiPath=accountPath+'/workers/scripts/'+ai;
+  const probes=[
+    ()=>list('/zones?name='+app.zone+'&status=active'),
+    ()=>list(accountPath+'/d1/database?name='+app.database),
+    ()=>list(accountPath+'/workers/domains'),
+    ()=>api(accountPath+'/access/organizations'),
+    ()=>list(access),
+    async ()=>{
+      try{
+        const response=await fetch(issuer+'/cdn-cgi/access/certs',{redirect:'error',signal:AbortSignal.timeout(10000)});
+        if(response.ok&&(await response.json()).keys?.some(key=>key.kty==='RSA'&&
+          typeof key.kid==='string'&&typeof key.n==='string'&&typeof key.e==='string')) return;
+      } catch {}
+      throw new PreflightError('Cloudflare Access signing keys unavailable.');
+    },
+    async ()=>{
+      if(!test) return;
+      const results=await Promise.allSettled([api(aiPath+'/settings'),api(aiPath+'/subdomain')]);
+      const failed=results.filter(result=>result.status==='rejected');
+      if(failed.length) throw new PreflightError('Private AI inspection failed: '+failed.map(result=>result.reason.message).join(' | '));
+      return results.map(result=>result.value.result);
+    }
+  ];
+  const results=await Promise.allSettled(probes.map(probe=>probe()));
+  const errors=results.filter(result=>result.status==='rejected');
+  if(errors.length) throw new PreflightError(errors.map(result=>result.reason instanceof PreflightError?
+    result.reason.message:'Unexpected Cloudflare read preflight response.').join(' | '));
+  const [zones,databases,domains,organization,apps,,aiMetadata]=results.map(result=>result.value);
   const zone=only(zones.filter(z=>z.name===app.zone && z.account?.id===account),'active zone in the selected account');
-  const databases=await list(accountPath+'/d1/database?name='+app.database);
   let db=databases.length===0 && test ? null :
     only(databases.filter(row=>row.name===app.database && uuid.test(row.uuid)),'dedicated database');
   // D1's query endpoint uses POST even for a read-only SQL statement.
   async function verifySchema(){
-  const schema=await api(accountPath+'/d1/database/'+db.uuid+'/query','POST',{
-    sql:"SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('entitlements','usage','global_usage','report_cache','targets','events','subscriptions','email_settings','deliveries','monitor_status','report_jobs')"
-  });
-  if (schema.result?.[0]?.success!==true || schema.result[0].results?.[0]?.n!==11) {
-    throw new PreflightError('The staging database does not have the required V135 schema.');
-  }
+    const schema=await api(accountPath+'/d1/database/'+db.uuid+'/query','POST',{
+      sql:"SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('entitlements','usage','global_usage','report_cache','targets','events','subscriptions','email_settings','deliveries','monitor_status','report_jobs')"
+    });
+    if(schema.result?.[0]?.success!==true || schema.result[0].results?.[0]?.n!==11){
+      throw new PreflightError('The selected database does not have the required V135 schema.');
+    }
   }
   if(!test) await verifySchema();
-  const domains=await list(accountPath+'/workers/domains');
   const records=await list('/zones/'+zone.id+'/dns_records?name='+app.hostname);
   const routes=domains.filter(row=>row.hostname===app.hostname);
-  if (routes.length>1 || routes.some(row=>row.service!==app.worker || row.zone_id!==zone.id)) throw new PreflightError('Target hostname already has another owner.');
+  if(routes.length>1 || routes.some(row=>row.service!==app.worker || row.zone_id!==zone.id)) throw new PreflightError('Target hostname already has another owner.');
   if(!routes.length && records.some(row=>row.name===app.hostname)) throw new PreflightError('Existing DNS record requires manual review.');
-  const organization=(await api(accountPath+'/access/organizations')).result;
-  const team=organization?.auth_domain;
-  if (typeof team!=='string' || new URL(team.includes('://')?team:'https://'+team).origin!==issuer) throw new PreflightError('Access issuer does not match the selected account.');
-  const keysResponse=await fetch(issuer+'/cdn-cgi/access/certs',{
-    redirect:'error',signal:AbortSignal.timeout(10000)
-  });
-  if (!keysResponse.ok || !(await keysResponse.json()).keys?.some?.(
-    key=>key.kty==='RSA' && typeof key.kid==='string' && typeof key.n==='string' && typeof key.e==='string'
-  )) throw new PreflightError('Cloudflare Access signing keys unavailable.');
-  const access=accountPath+'/access/apps';
-  const apps=await list(access);
+  const team=organization.result?.auth_domain;
+  if(typeof team!=='string' || new URL(team.includes('://')?team:'https://'+team).origin!==issuer) throw new PreflightError('Access issuer does not match the selected account.');
   const usesHost=row=>[row.domain,...(row.destinations??[]).map(d=>d.uri),...(row.self_hosted_domains??[])].some(
     value=>typeof value==='string' && (value===app.hostname || value.startsWith(app.hostname+'/')));
   const matching=apps.filter(usesHost);
@@ -124,7 +145,15 @@ async function main() {
       throw new PreflightError('Expected Cloudflare Access login for '+path+' (HTTP '+response.status+').');
     }
   }
-  if(mode==='check'){
+  if(test){
+    const [settings,ingress]=aiMetadata;
+    if(ingress.enabled!==false||ingress.previews_enabled!==false||
+       domains.some(row=>row.service===ai)||
+       !settings.bindings?.some(row=>row.name==='OPENAI_API_KEY'&&row.type==='secret_text')){
+      throw new PreflightError('The private AI worker or its runtime secret could not be verified.');
+    }
+  }
+  if(mode==='check'||mode==='v138-test-check'){
     if(matching.length) await verifyPolicy(only(matching,'exact hostname Access application'));
     if(routes.length){if(!matching.length) throw new PreflightError('Existing domain has no exact Access application.');await verifyIngress();}
     console.log('Scoped Cloudflare preflight passed.');
@@ -141,24 +170,9 @@ async function main() {
     await verifyIngress();
     console.log('Dedicated workers rolled back and Access verified.');
   } else if(mode==='deploy'||test){
-    const ai='alpine-eye-legacy-beta-v135';
-    let credential;
-    if(test){
-      const aiPath=accountPath+'/workers/scripts/'+ai;
-      const settings=(await api(aiPath+'/settings')).result;
-      const ingress=(await api(aiPath+'/subdomain')).result;
-      if(ingress.enabled!==false||ingress.previews_enabled!==false||
-         domains.some(row=>row.service===ai)||
-         !settings.bindings?.some(row=>row.name==='OPENAI_API_KEY'&&row.type==='secret_text')){
-        throw new PreflightError('The private AI worker or its runtime secret could not be verified.');
-      }
-      credential=randomBytes(32).toString('hex');
-    }
+    const credential=test?randomBytes(32).toString('hex'):undefined;
     if(routes.length){if(!matching.length) throw new PreflightError('Existing domain has no exact Access application.');await verifyIngress();}
-    const application=matching.length ? only(matching,'exact hostname Access application') :
-      (await api(access,'POST',{name:test?'ALPINE EYE V138 protected test':'ALPINE EYE Security V135',type:'self_hosted',domain:app.hostname,
-        app_launcher_visible:false,session_duration:'24h',policies:[{name:'ALPINE EYE authorized tester',decision:'allow',include:[{email:{email}}]}]})).result;
-    await verifyPolicy(application);
+    if(matching.length) await verifyPolicy(only(matching,'exact hostname Access application'));
     if(test && !db){
       db=(await api(accountPath+'/d1/database','POST',{name:app.database})).result;
       if(db?.name!==app.database||!uuid.test(db.uuid)) throw new PreflightError('Unexpected V138 test database.');
@@ -169,13 +183,19 @@ async function main() {
       .replace(/\n\[triggers\][\s\S]*$/,'')
       .replace(/^keep_vars = true$/m,'keep_vars = false');
     if(!backendConfig.includes('name = '+JSON.stringify(app.backend))) throw new PreflightError('Backend template changed.');
-    writeFileSync(resolve(backend,'wrangler.domain.toml'),backendConfig+
-      '\nACCESS_ISSUER = '+JSON.stringify(issuer)+'\nACCESS_AUDIENCE = '+JSON.stringify(application.aud)+
-      '\n\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = '+JSON.stringify(app.database)+'\ndatabase_id = '+JSON.stringify(db.uuid)+'\n');
+    const d1Binding='\n\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = '+JSON.stringify(app.database)+'\ndatabase_id = '+JSON.stringify(db.uuid)+'\n';
     if(test){
-      wrangler(['d1','migrations','apply',app.database,'--remote','--config','wrangler.domain.toml'],backend);
+      writeFileSync(resolve(backend,'wrangler.v138-db.generated.toml'),backendConfig+d1Binding);
+      wrangler(['d1','migrations','apply',app.database,'--remote','--config','wrangler.v138-db.generated.toml'],backend,undefined,d1Token);
       await verifySchema();
     }
+    const application=matching.length ? only(matching,'exact hostname Access application') :
+      (await api(access,'POST',{name:test?'ALPINE EYE V138 protected test':'ALPINE EYE Security V135',type:'self_hosted',domain:app.hostname,
+        app_launcher_visible:false,session_duration:'24h',policies:[{name:'ALPINE EYE authorized tester',decision:'allow',include:[{email:{email}}]}]})).result;
+    await verifyPolicy(application);
+    writeFileSync(resolve(backend,'wrangler.domain.toml'),backendConfig+
+      '\nACCESS_ISSUER = '+JSON.stringify(issuer)+'\nACCESS_AUDIENCE = '+JSON.stringify(application.aud)+
+      d1Binding);
     const webConfig=readFileSync(test?'staging/wrangler.v138-test.toml':'staging/wrangler.security.toml','utf8')
       .replace(/^V138_AI_ENABLED = "false"$/m,'V138_AI_ENABLED = "true"')
       .replace(

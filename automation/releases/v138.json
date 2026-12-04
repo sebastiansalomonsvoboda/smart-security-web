@@ -5,5 +5,6 @@
   "legacyAiRepository": "sebastiansalomonsvoboda/smart-security-ai",
   "legacyAiRef": "18141ec83f74f5f171bfba5214d76396ad5ea66e",
   "legacyAiConfig": "wrangler.security-beta.toml",
+  "testWebRef": "d588ad1a4354c52a2fa16762070a0e346a3d7b29",
   "testWebConfig": "staging/wrangler.v138-test.toml"
 }

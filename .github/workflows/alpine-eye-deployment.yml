@@ -43,10 +43,39 @@ jobs:
           node --test test/deployment.test.cjs test/staging.test.cjs
           node staging/build.mjs --domain
           cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
+  v138_validate:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/v135-deployment-automation' && github.event.head_commit.message == 'Prepare protected V138 test host'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Check deployment logic and pinned build without Cloudflare credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node --check automation/cloudflare.mjs
+          node --test test/deployment.test.cjs
+          web_ref=$(node -p "require('./automation/releases/v138.json').testWebRef")
+          mkdir v138
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$web_ref" > "$RUNNER_TEMP/v138-web.tgz"
+          tar -xzf "$RUNNER_TEMP/v138-web.tgz" --strip-components=1 -C v138
+          unset GH_TOKEN
+          cd v138
+          node staging/build.mjs --domain --enable-ai
+          cmp icons/ALPINE_EYE_Master.svg staging/.domain-ai-assets/icons/ALPINE_EYE_Master.svg
   protected:
+    needs: [v138_validate]
     name: >-
       ${{ github.event_name == 'push' && (github.event.head_commit.message == 'Request protected deployment to security.alpine-eye.com' || startsWith(github.event.head_commit.message, 'Merge pull request #')) && 'Review protected deployment to security.alpine-eye.com' || 'Protected Cloudflare operation' }}
-    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/v135-deployment-automation'
+    if: >-
+      ${{ !cancelled() && (needs.v138_validate.result == 'success' || needs.v138_validate.result == 'skipped') &&
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/v135-deployment-automation' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: alpine-eye-protected
@@ -94,7 +123,7 @@ jobs:
           WEB_READ_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          web_ref=d588ad1a4354c52a2fa16762070a0e346a3d7b29
+          web_ref=$(node -p "require('./automation/releases/v138.json').testWebRef")
           mkdir v138
           GH_TOKEN="$WEB_READ_TOKEN" gh api "repos/$GITHUB_REPOSITORY/tarball/$web_ref" > "$RUNNER_TEMP/v138-web.tgz"
           tar -xzf "$RUNNER_TEMP/v138-web.tgz" --strip-components=1 -C v138
@@ -116,6 +145,7 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+          V138_D1_TOKEN: ${{ secrets.ALPINE_EYE_V138_D1_TOKEN }}
           ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
           ACCESS_EMAIL: ${{ secrets.ALPINE_EYE_ACCESS_EMAIL }}
         run: node automation/cloudflare.mjs v138-test

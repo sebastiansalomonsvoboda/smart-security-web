@@ -37,3 +37,11 @@ Lokal bestanden elf gezielte Prüfungen, darunter die Ablehnung bei DNS-Kollisio
 GitHub bestätigt erfolgreichen Checkout, Node-Setup, den Abruf der gepinnten privaten Backend-Revision sowie den vollständigen Regressionsschritt. Der anschliessende Cloudflare-Preflight endete mit Exitcode 1. Die Check-Annotation enthielt keine Cloudflare-Fehlerdetails und der Download der Runner-Logs wurde vom Netzwerkproxy abgewiesen. Damit ist die Cloudflare-Ursache für diesen Lauf offen. Der Push-Pfad führte ausschliesslich `check` aus.
 
 Kontrollierte Vorabfehler werden jetzt als GitHub-Annotation mit Prüfschritt und gegebenenfalls HTTP-Status und numerischem Cloudflare-Code ausgegeben. Umgebungswerte, Antworttexte und Zugangsdaten werden nicht ausgegeben. Zwölf lokale Schutz- und Preflight-Tests bestanden, einschliesslich des Tests für die bereinigte Annotation.
+
+### Geschützte V138-Testumgebung
+
+Der V138-Testlauf baut den gepinnten Web-Kandidaten und prüft die Deployment-Logik vor der GitHub-Reviewer-Freigabe. Die bestehenden geschützten Cloudflare-Secrets sind erst nach der Freigabe verfügbar. Der geschützte Job bündelt die Cloudflare-Leseprüfungen und das anschliessende Testdeployment in derselben Freigabe. Er prüft Zone, Worker-Routing, Access-Konfiguration und Signaturschlüssel, Zustand des privaten KI-Workers und D1-Zugriff. Bei einem abgewiesenen Lesezugriff endet der Lauf vor jeder Änderung.
+
+Für V138 verwendet der Lauf das zusätzliche Environment-Secret `ALPINE_EYE_V138_D1_TOKEN` in `alpine-eye-protected`. Tokenumfang ist **Account → D1 → Edit** für genau das Konto mit `alpine-eye.com`. Die bestehende Cloudflare-Automatisierung und der vorhandene KI-Schlüssel bleiben unverändert. Die D1-Berechtigung gilt kontoweit. Der Workflow verwendet sie ausschliesslich für die separate Datenbank `alpine-eye-v138-test`, die er anhand des exakten Namens auswählt. Er legt sie nur bei Bedarf an und prüft ihr Schema vor Änderungen an Access und Worker-Routen.
+
+Schreibrechte sind erst bei der tatsächlichen Cloudflare-Operation nachweisbar. Der Testhost wird erst nach Einrichtung und Verifikation seiner exakten Access-App angebunden. Der Lauf prüft danach die anonyme Weiterleitung. Die Anmeldung und eine echte Anbieterantwort sind separate Abnahmepunkte.
