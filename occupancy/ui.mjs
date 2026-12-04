@@ -78,7 +78,7 @@ function add(parent,tag,text='',className='') {
 }
 
 function linkTo(parent,url,text,cls) {
-  const link=add(parent,'a',text+' ↗',cls);
+  const link=add(parent,'a',text,cls);
   link.href=url;
   link.target='_blank';
   link.rel='noopener noreferrer';
@@ -186,7 +186,10 @@ function mount(root, language) {
   }
 
   function render() {
+    if (!root.isConnected) return;
+    clearTimeout(expiryTimer);
     const now=Date.now();
+    let nextExpiry=Infinity;
     for (const {location,card,headline,status,details,band,fill} of cards) {
       const entry=entries?.[location.id];
       const responseReading=entry?.state==='ok'?normalizeOccupancy(location,entry.reading,now):null;
@@ -267,7 +270,6 @@ function mount(root, language) {
   select.addEventListener('change',filter);
   refreshButton.addEventListener('click',refresh);
   // Re-evaluate age between network refreshes and after resuming a background tab.
-  const ageTimer=setInterval(render,5000);
   document.addEventListener('visibilitychange',()=>{
     if (document.hidden || !root.isConnected) return;
     render();
@@ -276,9 +278,9 @@ function mount(root, language) {
   const observer=new MutationObserver(()=>{if (!root.isConnected) cleanup();});
   observer.observe(root.parentNode,{childList:true});
   function cleanup() {
+    clearTimeout(expiryTimer);
     lifetime.abort();
     observer.disconnect();
-    clearInterval(ageTimer);
     clearTimeout(timer);
   }
   dispose=cleanup;

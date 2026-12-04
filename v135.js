@@ -246,7 +246,6 @@
     [['TRAVEL REPORT & PDF','TRAVEL REPORT & PDF','TRAVEL REPORT & PDF','TRAVEL REPORT e PDF'],[
       '—',['10 Berichte / Monat','10 reports / month','10 rapports / mois','10 rapporti / mese']]],
     [['SMART ALERT','SMART ALERT','SMART ALERT','SMART ALERT'],['—',['5 Reiseziele','5 destinations','5 destinations','5 destinazioni']]],
-    [['Werbung ausserhalb von SOS','Ads outside SOS','Publicité hors SOS','Pubblicità fuori SOS'],['✓','—']]
   ];
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c =>
     ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
@@ -281,8 +280,8 @@
     const index = ['de','en','fr','it'].indexOf(lng(lang));
     const v = names => Array.isArray(names) ? names[index] : names;
     return head(lang, 'AE PREMIUM') + `<section class="panel ss135-panel">
-      <p>${t(lang,'planned')}</p><strong>CHF 4.90 / ${v(['Monat','month','mois','mese'])} · CHF 39.90 / ${v(['Jahr','year','an','anno'])}</strong>
-      <table class="ss135-comparison"><thead><tr><th scope="col">${v(['Funktion','Feature','Fonction','Funzione'])}</th><th scope="col">BASIC</th><th scope="col">${lock}PREMIUM</th></tr></thead>
+      <p>${t(lang,'planned')}</p>
+      <table class="ss135-comparison"><thead><tr><th scope="col">${v(['Funktion','Feature','Fonction','Funzione'])}</th><th scope="col">FREE</th><th scope="col">PREMIUM</th></tr></thead>
       <tbody>${catalog.map(([feature, values]) => `<tr><th scope="row">${v(feature)}</th><td>${v(values[0])}</td><td>${v(values[1])}</td></tr>`).join('')}</tbody></table>
       <div class="ss135-actions">${button(t(lang,'report'),'data-go="travelreport"')}${button(t(lang,'alert'),'data-go="smartalert"')}</div></section>`;
   }

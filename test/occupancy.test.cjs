@@ -149,7 +149,12 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),1);
         await city.locator('summary').click();
         assert.match(await city.locator('dd').allTextContents().then(values=>values.join(' ')),/Open Data Zürich.*Europe\/Zurich/);
-        if(artifacts) await page.screenshot({path:artifacts+'/tracker-'+lang+'.png'});
+        if(artifacts) {
+          await filter.selectOption({label:info});
+          await operator.locator('summary').click();
+          await page.screenshot({path:artifacts+'/tracker-'+lang+'.png'});
+          await filter.selectOption('all');
+        }
         await filter.selectOption('all');
 
         mode='failure';

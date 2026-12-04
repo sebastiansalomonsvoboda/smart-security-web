@@ -144,7 +144,7 @@ for (const place of cases) {
 
         await page.locator('.nav-tab[data-tab="more"]').click();
         const tools = page.locator('.ss-more-tools');
-        const partner = page.locator('[data-ss-ad-slot="more-banner"]');
+        const partner = page.locator('[data-ae-partners]');
         assert.deepEqual(await tools.locator('[data-go]').evaluateAll(buttons =>
           buttons.map(button => button.dataset.go)), ['ai', 'liveview', 'travelreport', 'smartalert', 'transport', 'check', 'topics', 'premium']);
         if (isMobile) {
@@ -158,8 +158,8 @@ for (const place of cases) {
           assert.ok(await partnerFits());
           await page.setViewportSize(iphone.viewport);
         }
-        const info = page.locator('.ss-more-group').nth(0);
-        const settings = page.locator('.ss-more-group').nth(1);
+        const info = page.locator('.ss-more-group:not([data-ae-partners])').nth(0);
+        const settings = page.locator('.ss-more-group:not([data-ae-partners])').nth(1);
         assert.equal(await page.locator('.ss-more-group[open]').count(), 0);
         await info.locator(':scope > summary').click();
         assert.ok(await tools.locator('[data-go="premium"]').isVisible());

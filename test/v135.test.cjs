@@ -143,11 +143,16 @@ for (const [lang,heading,missing] of [
       await hero.waitFor();
       await page.locator('.nav-tab[data-tab="more"]').click();
       assert.equal(await page.locator('.ss-more-tools').evaluate(grid=>getComputedStyle(grid).gridTemplateColumns.split(' ').length),2);
+      const partners=page.locator('[data-ae-partners]');
+      await partners.locator('summary').click();
+      assert.doesNotMatch(await partners.innerText(), /Bronze|Silber|Silver|Argent|Argento|Gold|Oro|CHF/);
+      assert.equal(await partners.locator('a, form').count(),0);
       await page.locator('.ss-more-tools [data-go="premium"]').click();
       assert.equal(await page.locator('#screen h1').textContent(),'AE PREMIUM');
       const plan=page.locator('.ss135-comparison');
-      assert.equal(await plan.locator('thead th').nth(1).textContent(),'BASIC');
-      assert.match(await plan.locator('thead th').nth(2).textContent(),/PREMIUM/);
+      assert.equal(await plan.locator('thead th').nth(1).textContent(),'FREE');
+      assert.equal(await plan.locator('thead th').nth(2).textContent(),'PREMIUM');
+      assert.doesNotMatch(await page.locator('#screen').innerText(), /CHF|Bronze|Silber|Silver|Argent|Argento|Gold|Oro/);
       await page.locator('.ss135-actions [data-go="travelreport"]').click();
 
       const report=page.locator('[data-ss135="report"]');

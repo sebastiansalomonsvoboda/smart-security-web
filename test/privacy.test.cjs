@@ -11,7 +11,7 @@ test('the four draft languages are self-contained and disabled for publication',
   for(const language of ['de','en','fr','it']){
     const html=renderPrivacy(language);
     assert.match(html,new RegExp('<html lang="'+language+'">'));
-    assert.equal((html.match(/<section>/g)||[]).length,8);
+    assert.equal((html.match(/<section>/g)||[]).length,9);
     assert.equal((html.match(/aria-current="page"/g)||[]).length,1);
     assert.doesNotMatch(html,/<script|<iframe|<img|<link|\bhttps?:/i);
   }
