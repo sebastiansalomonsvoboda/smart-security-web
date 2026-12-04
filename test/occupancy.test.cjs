@@ -54,7 +54,11 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
           'Heisser Brunnen Baden','Heisser Brunnen Ennetbaden','FORTYSEVEN Thermalbad Baden'
         ]);
         assert.equal(await page.getByText(status,{exact:true}).count(),3);
-        assert.equal(await page.locator('.ss-occupancy-card a').getAttribute('href'),'https://www.fortyseven.ch/');
+        assert.deepEqual(await page.locator('.ss-occupancy-card .ss-occ-reading').allTextContents(),['—','—','—']);
+        assert.equal(await page.locator('.ss-occupancy-card .ss-occ-external').getAttribute('href'),'https://www.fortyseven.ch/');
+        assert.equal(await page.locator('.ss-occupancy-card a').count(),4);
+        assert.equal(await page.locator('.ss-occupancy-card a[href="https://www.ennetbaden.ch/freizeit/heisse-brunnen/"]').count(),1);
+        assert.equal(await page.locator('.ss-occupancy-summary [data-go="liveview"]').count(),1);
         assert.equal(feedCalls,0);
         assert.equal(await page.locator('.ss-occupancy').evaluate(node=>node.scrollWidth>node.clientWidth),false);
         await page.locator('.ss-occupancy [data-go="more"]').click();
