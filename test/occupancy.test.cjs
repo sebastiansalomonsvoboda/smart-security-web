@@ -66,6 +66,9 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),1);
         await page.locator('.ss-occupancy-card:visible summary').click();
         assert.equal(await page.locator('.ss-occupancy-card:visible[open] a:visible').count(),2);
+        assert.equal(await page.locator('.ss-occupancy-card:visible[open] dl:visible').count(),0);
+        assert.equal(await page.locator('.ss-occupancy-card:visible[open] .ss-occ-reading:visible').count(),0);
+        assert.equal(await page.locator('.ss-occ-band:visible').count(),0);
         await page.locator('#ss-occ-search').fill('not-a-location');
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),0);
         await page.locator('#ss-occ-search').fill('');
