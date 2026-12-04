@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import {copyApprovedImages} from './approved-images.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const profile = process.argv[2];
@@ -14,6 +15,7 @@ const files = [
 
 await rm(output,{recursive:true,force:true});
 await mkdir(join(output,'occupancy'),{recursive:true});
+await copyApprovedImages(join(root,'approved-images'),join(output,'media'));
 await Promise.all(files.map(file => cp(join(root,file),join(output,file),{recursive:true})));
 await writeFile(join(output,'v135-config.json'),JSON.stringify({api:'/api/v135'})+'\n');
 
