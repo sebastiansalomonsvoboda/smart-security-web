@@ -38,16 +38,17 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
   try {
     for(const [lang,status] of Object.entries({
-      de:'Keine freigegebenen Daten',en:'No authorised data',fr:'Aucune donnée autorisée',it:'Nessun dato autorizzato'
+      de:'Messwert fehlt',en:'Measurement unavailable',fr:'Mesure indisponible',it:'Misurazione non disponibile'
     })){
       const page=await browser.newPage({viewport:{width:390,height:844}});
       try {
         let feedCalls=0;
+        let operatorAvailable=false;
         await page.addInitScript(lang=>localStorage.setItem('ss-lang',lang),lang);
         await page.route('**/*',route=>{
           const url=new URL(route.request().url());
           if(url.hostname!=='app.example.test') return route.abort();
-          if(url.pathname==='/api/occupancy'){feedCalls++;return route.fulfill({json:{}});}
+          if(url.pathname==='/api/occupancy'){feedCalls++;return route.fulfill({json:operatorAvailable?{operatorFortyseven:{percent:54,retrievedAt:new Date().toISOString()}}:{}});}
           const file=url.pathname==='/'?'index.html':url.pathname.slice(1);
           const type=file.endsWith('.html')?'text/html':/\.m?js$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':'application/json';
           try{return route.fulfill({body:readFileSync(file),contentType:type});}
@@ -59,12 +60,12 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
         assert.deepEqual(await page.locator('.ss-occupancy-card h2').allTextContents(),[
           'FORTYSEVEN Thermalbad Baden','Heisser Brunnen Baden','Heisser Brunnen Ennetbaden'
         ]);
-        assert.equal(await page.getByText(status,{exact:true}).count(),3);
+        assert.equal(await page.getByText(status,{exact:true}).count(),1);
         assert.deepEqual(await page.locator('.ss-occupancy-card .ss-occ-reading').allTextContents(),['—','—','—']);
         assert.equal(await page.locator('.ss-occupancy-card .ss-occ-external').getAttribute('href'),'https://www.fortyseven.ch/');
-        assert.equal(await page.locator('.ss-occupancy-card a').count(),6);
+        assert.equal(await page.locator('.ss-occupancy-card a').count(),5);
         assert.equal(await page.locator('.ss-occupancy-card a[href="https://www.ennetbaden.ch/freizeit/heisse-brunnen/"]').count(),1);
-        assert.equal(await page.locator('.ss-occupancy-summary [data-go="liveview"]').count(),1);
+        assert.equal(await page.locator('.ss-occ-nav [data-go="liveview"]').count(),1);
         assert.equal(await page.locator('.ss-occupancy-card[open]').count(),0);
         assert.equal(await page.locator('.ss-occ-country-title').count(),1);
         assert.equal(await page.locator('.ss-occ-city-title').count(),2);
@@ -81,11 +82,15 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),3);
         assert.ok(feedCalls>=1);
         assert.equal(await page.locator('.ss-occupancy').evaluate(node=>node.scrollWidth>node.clientWidth),false);
-        await page.locator('.ss-occupancy [data-go="more"]').click();
-        assert.equal(await page.locator('[data-go="liveview"]').isVisible(),true);
-        await page.locator('[data-go="liveview"]').click();
+        operatorAvailable=true;
+        await page.locator('.ss-occ-nav [data-go="liveview"]').click();
         await page.locator('#screen [data-go="occupancy"]').click();
         assert.equal(await page.locator('.ss-occupancy-card').count(),3);
+        await page.locator('.ss-occ-reading').filter({hasText:'54'}).waitFor({state:'visible'});
+        assert.equal(await page.locator('.ss-occ-band:visible').count(),1);
+        assert.equal(await page.locator('.ss-occupancy-card[open]').count(),0);
+        assert.equal(await page.locator('.ss-occupancy-card a:visible').count(),0);
+        assert.equal(await page.locator('.ss50-version').textContent(),'V136');
       } finally {await page.close();}
     }
   } finally {await browser.close();}
