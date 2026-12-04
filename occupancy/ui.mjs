@@ -13,6 +13,12 @@ const displayCopy={
   fr:{inactive:'Aucune mesure en direct connectée',active:'Mesure en direct configurée',explain:'Seules les mesures confirmées sont affichées. Une valeur manquante ne signifie pas que le lieu est vide.',info:'Informations officielles du lieu',external:'Voir la fréquentation chez l’exploitant',externalHint:'Les thermes affichent la fréquentation sur leur site. Aucun flux direct dans ALPINE EYE.',liveview:'Ouvrir LIVE VIEW · webcams',notConnected:'Non connecté',pending:'Mesure indisponible'},
   it:{inactive:'Nessuna misurazione in diretta collegata',active:'Misurazione in diretta configurata',explain:'Vengono mostrate solo misurazioni confermate. Un dato mancante non significa che il luogo sia vuoto.',info:'Informazioni ufficiali sul luogo',external:'Visualizza l’affluenza sul sito del gestore',externalHint:'Le terme mostrano l’affluenza sul proprio sito. Nessun flusso diretto in ALPINE EYE.',liveview:'Apri LIVE VIEW · webcam',notConnected:'Non collegato',pending:'Misurazione non disponibile'}
 };
+const directoryCopy={
+  de:{search:'Ort, Standort oder Land suchen',results:'Standorte',none:'Keine passenden Standorte',external:'Externe Auslastungsanzeige',info:'Standortinfo · keine Live-Zahlen',feed:'Live-Datenquelle konfiguriert',sources:'Quellen',hint:'Aktuelle Auslastung auf der Betreiberwebsite. Kein direkter Live-Datenabruf in ALPINE EYE.'},
+  en:{search:'Search place, city or country',results:'locations',none:'No matching locations',external:'External occupancy display',info:'Location info · no live counts',feed:'Live data source configured',sources:'Sources',hint:'Current occupancy on the operator website. No direct live feed in ALPINE EYE.'},
+  fr:{search:'Rechercher un lieu, une ville ou un pays',results:'lieux',none:'Aucun lieu correspondant',external:'Indicateur externe',info:'Informations · aucun comptage en direct',feed:'Source de données configurée',sources:'Sources',hint:'Fréquentation actuelle sur le site de l’exploitant. Aucun flux direct dans ALPINE EYE.'},
+  it:{search:'Cerca luogo, città o paese',results:'luoghi',none:'Nessun luogo corrispondente',external:'Indicatore esterno',info:'Informazioni · nessun conteggio in diretta',feed:'Fonte dati configurata',sources:'Fonti',hint:'Affluenza attuale sul sito del gestore. Nessun flusso diretto in ALPINE EYE.'}
+};
 const trackerCSS=`
 .ss-occupancy .ss-occupancy-summary{padding:14px;margin:12px 0;border:1px solid #a38b58;border-radius:12px;overflow-wrap:anywhere}
 .ss-occupancy .ss-occupancy-summary p{margin:.4em 0}
@@ -23,6 +29,16 @@ const trackerCSS=`
 .ss-occupancy .ss-occupancy-card dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:5px 10px;margin:10px 0}
 .ss-occupancy .ss-occupancy-card dd{margin:0;overflow-wrap:anywhere}
 .ss-occupancy .ss-occupancy-card a{display:flex;align-items:center;min-height:44px;text-decoration:underline;overflow-wrap:anywhere}
+.ss-occupancy .ss-occ-directory input{width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid #a38b58;border-radius:10px;background:white;color:#081326}
+.ss-occupancy .ss-occ-directory label{display:block;font-weight:600;margin-bottom:6px}
+.ss-occupancy .ss-occ-country-title{font-size:1rem;margin:18px 0 6px}
+.ss-occupancy .ss-occ-city-title{font-size:.9rem;margin:12px 0 4px;color:#45546a}
+.ss-occupancy .ss-occ-directory .ss-occupancy-card{margin:6px 0;padding:0}
+.ss-occupancy .ss-occ-directory summary{min-height:44px;padding:10px 12px;cursor:pointer;overflow-wrap:anywhere}
+.ss-occupancy .ss-occ-directory summary h2{display:inline;font-size:1rem}
+.ss-occupancy .ss-occ-tag{display:block;font-size:.8rem;margin:4px 0 0 16px;color:#45546a}
+.ss-occupancy .ss-occ-body{padding:0 12px 12px}
+.ss-occupancy .ss-occ-directory [hidden]{display:none!important}
 .ss-occupancy .ss-occ-external{border:1px solid #a38b58;border-radius:8px;padding:8px;margin:10px 0 4px}
 `;
 function linkTo(parent,url,text,cls) {
@@ -65,30 +81,90 @@ async function mount(root, language) {
   cameraButton.className='btn soft';
   cameraButton.dataset.go='liveview';
 
-  const sections=locations.map(location=>{
-    const card=add(root,'article','');
+  const dir=directoryCopy[lang];
+  const directory=add(root,'section','');
+  directory.className='ss-occ-directory';
+  const label=add(directory,'label',dir.search);
+  label.htmlFor='ss-occ-search';
+  const search=add(directory,'input','');
+  search.id='ss-occ-search';
+  search.type='search';
+  search.placeholder=dir.search;
+  const resultCount=add(directory,'p','');
+  resultCount.setAttribute('role','status');
+  const empty=add(directory,'p',dir.none);
+  const countries=new Map();
+  const regions=new Intl.DisplayNames([lang],{type:'region'});
+  const collator=new Intl.Collator(lang);
+  const fold=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase(lang);
+  const countryName=location=>regions.of(location.country);
+  const ordered=[...locations].sort((a,b)=>collator.compare(countryName(a),countryName(b))||
+    collator.compare(a.city,b.city)||collator.compare(a.name,b.name));
+  const sectionsById=new Map();
+  ordered.forEach(location=>{
+    if (!countries.has(location.country)) {
+      const group=add(directory,'section','');
+      const heading=add(group,'h2',countryName(location));
+      heading.className='ss-occ-country-title';
+      countries.set(location.country,{group,cities:new Map()});
+    }
+    const country=countries.get(location.country);
+    if (!country.cities.has(location.city)) {
+      const group=add(country.group,'section','');
+      const heading=add(group,'h3',location.city);
+      heading.className='ss-occ-city-title';
+      country.cities.set(location.city,{group,cards:[]});
+    }
+    const city=country.cities.get(location.city);
+    const card=add(city.group,'details','');
     card.className='panel ss-occupancy-card';
-    add(card,'h2',location.name);
-    add(card,'p',new Intl.DisplayNames([lang],{type:'region'}).of(location.country));
-    const reading=add(card,'p','—');
+    const title=add(card,'summary','');
+    add(title,'h2',location.name);
+    const tag=add(title,'span',location.source?dir.feed:location.official?dir.external:dir.info);
+    tag.className='ss-occ-tag';
+    const body=add(card,'div','');
+    body.className='ss-occ-body';
+    city.cards.push(card);
+    const reading=add(body,'p','—');
     reading.className='ss-occ-reading';
-    const status=add(card,'p',location.source?copy.pending:copy.notConnected);
+    const status=add(body,'p',location.source?copy.pending:copy.notConnected);
     status.className='ss-occ-status';
     reading.setAttribute('aria-label',range+': '+missing);
-    const details=add(card,'dl','');
+    const details=add(body,'dl','');
     const fields=[range,uncertainty,source,updated,quality].map(label=>{
       add(details,'dt',label);
       return add(details,'dd',missing);
     });
     if (location.source) fields[2].textContent=location.source.name;
     fields[4].textContent=location.source ? missing : unapproved;
+    add(body,'h3',dir.sources);
+    if (location.source?.url) linkTo(body,location.source.url,location.source.name+' ↗');
     if (location.official) {
-      linkTo(card,location.official,copy.external+' ↗','ss-occ-external');
-      add(card,'p',copy.externalHint);
+      linkTo(body,location.official,copy.external+' ↗','ss-occ-external');
+      add(body,'p',dir.hint);
     }
-    if (location.info) linkTo(card,location.info,copy.info+' · '+location.infoName+' ↗');
-    return {fields,reading,status};
+    if (location.info) linkTo(body,location.info,copy.info+' · '+location.infoName+' ↗');
+    for(const entry of location.additionalInfo||[]) linkTo(body,entry.url,copy.info+' · '+entry.name+' ↗');
+    sectionsById.set(location.id,{fields,reading,status,card,tag,location});
   });
+  const sections=locations.map(location=>sectionsById.get(location.id));
+  function filter(){
+    const query=fold(search.value).trim().split(/\s+/).filter(Boolean);
+    let shown=0;
+    for (const {location,card} of sections) {
+      const haystack=fold([location.name,location.city,location.country,countryName(location)].join(' '));
+      card.hidden=!query.every(word=>haystack.includes(word));
+      if(!card.hidden) shown++;
+    }
+    for(const country of countries.values()){
+      for(const city of country.cities.values()) city.group.hidden=city.cards.every(card=>card.hidden);
+      country.group.hidden=[...country.cities.values()].every(city=>city.group.hidden);
+    }
+    resultCount.textContent=number.format(shown)+' / '+number.format(locations.length)+' '+dir.results;
+    empty.hidden=shown!==0;
+  }
+  search.addEventListener('input',filter);
+  filter();
 
   if (!locations.some(location=>location.source)) return;
 
@@ -103,19 +179,21 @@ async function mount(root, language) {
     let nextRefresh=60000;
     locations.forEach((location,index)=>{
       if (!location.source) return;
-      const {fields,reading:headline,status}=sections[index];
+      const {fields,reading:headline,status,tag}=sections[index];
       const reading=normalizeOccupancy(location,values?.[location.id]);
       if (!reading) {
         for (const field of [0,1,3,4]) fields[field].textContent=missing;
         headline.textContent='—';
         headline.setAttribute('aria-label',range+': '+missing);
         status.textContent=copy.pending;
+        tag.textContent=copy.pending;
         return;
       }
       fields[0].textContent=number.format(reading.min)+'–'+number.format(reading.max)+' '+people;
       headline.textContent=fields[0].textContent;
       headline.setAttribute('aria-label',range+': '+fields[0].textContent);
       status.textContent=reading.method==='aggregated_count'?count:forecast;
+      tag.textContent=fields[0].textContent+' · '+status.textContent;
       fields[1].textContent='±'+number.format(reading.uncertainty)+' '+people;
       fields[3].textContent=date.format(new Date(reading.updatedAt));
       fields[4].textContent=(location.source.quality==='verified'?verified:limited)+' · '+
@@ -125,13 +203,14 @@ async function mount(root, language) {
     });
     setTimeout(()=>{
       if (!root.isConnected) return;
-      sections.forEach(({fields,reading:headline,status},index)=>{
+      sections.forEach(({fields,reading:headline,status,tag},index)=>{
         const location=locations[index];
         if (location.source && !normalizeOccupancy(location,values?.[location.id])) {
           for (const field of [0,1,3,4]) fields[field].textContent=missing;
           headline.textContent='—';
           headline.setAttribute('aria-label',range+': '+missing);
           status.textContent=copy.pending;
+          tag.textContent=copy.pending;
         }
       });
       refresh();

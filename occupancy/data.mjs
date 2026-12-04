@@ -1,8 +1,8 @@
 export const locations = [
   {id:'ch-baden-hot-fountain',name:'Heisser Brunnen Baden',city:'Baden',country:'CH',source:null,
-   info:'https://www.baden.ch/de/home/politik-verwaltung/medien/aktuelle-meldungen.html/901/news/11256/newsarchive/1',infoName:'Stadt Baden'},
+   info:'https://www.baden.ch/de/home/politik-verwaltung/medien/aktuelle-meldungen.html/901/news/11256/newsarchive/1',infoName:'Stadt Baden',additionalInfo:[{name:'DeinBaden',url:'https://www.deinbaden.ch/de/ort/heisse-brunnen'}]},
   {id:'ch-ennetbaden-hot-fountain',name:'Heisser Brunnen Ennetbaden',city:'Ennetbaden',country:'CH',source:null,
-   info:'https://www.ennetbaden.ch/freizeit/heisse-brunnen/',infoName:'Gemeinde Ennetbaden'},
+   info:'https://www.ennetbaden.ch/freizeit/heisse-brunnen/',infoName:'Gemeinde Ennetbaden',additionalInfo:[{name:'Bagni Popolari',url:'https://bagnopopolare.ch/projekte/heisse-brunnen/'}]},
   {id:'ch-baden-fortyseven',name:'FORTYSEVEN Thermalbad Baden',city:'Baden',country:'CH',source:null,
    official:'https://www.fortyseven.ch/',info:'https://www.fortyseven.ch/kontakt',infoName:'FORTYSEVEN'}
 ];

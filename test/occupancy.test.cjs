@@ -51,14 +51,25 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
         await page.locator('[data-tab="more"]').click();
         await page.locator('[data-go="occupancy"]').click();
         assert.deepEqual(await page.locator('.ss-occupancy-card h2').allTextContents(),[
-          'Heisser Brunnen Baden','Heisser Brunnen Ennetbaden','FORTYSEVEN Thermalbad Baden'
+          'FORTYSEVEN Thermalbad Baden','Heisser Brunnen Baden','Heisser Brunnen Ennetbaden'
         ]);
         assert.equal(await page.getByText(status,{exact:true}).count(),3);
         assert.deepEqual(await page.locator('.ss-occupancy-card .ss-occ-reading').allTextContents(),['—','—','—']);
         assert.equal(await page.locator('.ss-occupancy-card .ss-occ-external').getAttribute('href'),'https://www.fortyseven.ch/');
-        assert.equal(await page.locator('.ss-occupancy-card a').count(),4);
+        assert.equal(await page.locator('.ss-occupancy-card a').count(),6);
         assert.equal(await page.locator('.ss-occupancy-card a[href="https://www.ennetbaden.ch/freizeit/heisse-brunnen/"]').count(),1);
         assert.equal(await page.locator('.ss-occupancy-summary [data-go="liveview"]').count(),1);
+        assert.equal(await page.locator('.ss-occupancy-card[open]').count(),0);
+        assert.equal(await page.locator('.ss-occ-country-title').count(),1);
+        assert.equal(await page.locator('.ss-occ-city-title').count(),2);
+        await page.locator('#ss-occ-search').fill('Ennetbaden');
+        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),1);
+        await page.locator('.ss-occupancy-card:visible summary').click();
+        assert.equal(await page.locator('.ss-occupancy-card:visible[open] a:visible').count(),2);
+        await page.locator('#ss-occ-search').fill('not-a-location');
+        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),0);
+        await page.locator('#ss-occ-search').fill('');
+        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),3);
         assert.equal(feedCalls,0);
         assert.equal(await page.locator('.ss-occupancy').evaluate(node=>node.scrollWidth>node.clientWidth),false);
         await page.locator('.ss-occupancy [data-go="more"]').click();
