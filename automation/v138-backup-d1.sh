@@ -4,13 +4,19 @@ umask 077
 
 : "${CLOUDFLARE_ACCOUNT_ID:?Cloudflare account required}"
 : "${CLOUDFLARE_API_TOKEN:?D1 read token required}"
-: "${V138_BACKUP_RECIPIENT:?age public recipient required}"
+: "${V138_BACKUP_RECIPIENT:?public backup recipient required}"
 : "${V138_R2_BUCKET:?private R2 bucket required}"
 : "${AWS_ACCESS_KEY_ID:?bucket-scoped R2 credentials required}"
 : "${AWS_SECRET_ACCESS_KEY:?bucket-scoped R2 credentials required}"
 
 [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[0-9a-f]{32}$ ]]
-[[ "$V138_BACKUP_RECIPIENT" =~ ^age1[0-9a-z]{58}$ ]]
+# Accept a native age recipient or a dedicated SSH Ed25519 encryption identity.
+native_recipient='^age1[0-9a-z]{58}$'
+ssh_recipient='^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}$'
+if [[ ! "$V138_BACKUP_RECIPIENT" =~ $native_recipient && ! "$V138_BACKUP_RECIPIENT" =~ $ssh_recipient ]]; then
+  echo 'Expected one public age or SSH Ed25519 backup recipient without a comment.' >&2
+  exit 1
+fi
 [[ "$V138_R2_BUCKET" == "alpine-eye-v138-backups" ]]
 case "${1:-}" in
   alpine-eye-v138-test|smart-security-v135-staging) database="$1";;
