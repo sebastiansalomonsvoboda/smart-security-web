@@ -63,6 +63,9 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
         assert.equal(await page.locator('.ss-occupancy').evaluate(node=>node.scrollWidth>node.clientWidth),false);
         await page.locator('.ss-occupancy [data-go="more"]').click();
         assert.equal(await page.locator('[data-go="liveview"]').isVisible(),true);
+        await page.locator('[data-go="liveview"]').click();
+        await page.locator('#screen [data-go="occupancy"]').click();
+        assert.equal(await page.locator('.ss-occupancy-card').count(),3);
       } finally {await page.close();}
     }
   } finally {await browser.close();}
