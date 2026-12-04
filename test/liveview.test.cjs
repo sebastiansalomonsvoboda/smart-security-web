@@ -182,8 +182,8 @@ for (const place of cases) {
         await page.locator('#screen .back[data-go="more"]').waitFor();
         await page.locator('.nav-tab[data-tab="home"]').click();
         await action.click();
-        assert.match(await page.title(), /ALPINE EYE SECURITY V136/);
-        assert.equal(await page.locator('.ss50-version').textContent(), 'V136');
+        assert.match(await page.title(), /ALPINE EYE SECURITY V137/);
+        assert.equal(await page.locator('.ss50-version').textContent(), 'V137');
         const select = page.locator('[name="provider"]');
         await select.locator('option[value="feratel"][disabled]').waitFor({ state: 'attached' });
         const radius = page.locator('[name="radius"]');
