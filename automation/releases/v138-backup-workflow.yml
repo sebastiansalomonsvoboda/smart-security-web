@@ -1,0 +1,43 @@
+# Install under .github/workflows on the authorized deployment branch.
+name: ALPINE EYE V138 encrypted D1 backup
+on:
+  workflow_dispatch:
+    inputs:
+      database:
+        description: Approved D1 database to export
+        type: choice
+        required: true
+        default: alpine-eye-v138-test
+        options:
+          - alpine-eye-v138-test
+          - smart-security-v135-staging
+permissions:
+  contents: read
+concurrency:
+  group: alpine-eye-v138-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/v135-deployment-automation'
+    environment: alpine-eye-protected
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Install encryption tool before loading credentials
+        run: sudo apt-get update && sudo apt-get install -y age
+      - name: Export, encrypt, upload and verify
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_V138_D1_BACKUP_TOKEN }}
+          V138_BACKUP_RECIPIENT: ${{ vars.ALPINE_EYE_V138_BACKUP_RECIPIENT }}
+          V138_R2_BUCKET: alpine-eye-v138-backups
+          AWS_ACCESS_KEY_ID: ${{ secrets.ALPINE_EYE_V138_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.ALPINE_EYE_V138_R2_SECRET_ACCESS_KEY }}
+          DATABASE: ${{ inputs.database }}
+        run: bash automation/v138-backup-d1.sh "$DATABASE"
