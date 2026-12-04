@@ -82,7 +82,7 @@ for (const [lang,heading,missing] of [
       });
 
       await page.goto(origin+'/');
-      assert.match(await page.title(), /ALPINE EYE V135/);
+      assert.match(await page.title(), /ALPINE EYE SECURITY V135/);
       assert.match(await page.locator('[data-ae-header] .brand-title').textContent(),/ALPINE EYE/);
       const logo=await page.locator('[data-ae-header] img.ae-monogram').evaluate(async image=>{
         await image.decode();
