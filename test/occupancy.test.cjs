@@ -4,7 +4,7 @@ const {test}=require('node:test');
 const {chromium}=require('playwright');
 
 test('occupancy accepts only registered, fresh aggregate data and projects the public fields',async()=>{
-  const {locations,normalizeOccupancy,occupancyResponse}=await import('../occupancy/data.mjs');
+  const {locations,normalizeOccupancy,occupancyResponse,parseOperatorPercent}=await import('../occupancy/data.mjs');
   const now=Date.parse('2026-12-03T12:00:00Z');
   const source={method:'aggregated_count',quality:'verified',maxAgeMs:60000};
   const location={...locations[0],source};
@@ -15,7 +15,12 @@ test('occupancy accepts only registered, fresh aggregate data and projects the p
     {min:9},{max:-1},{uncertainty:0.3},{method:'validated_model'},
     {updatedAt:'2026-12-03T12:01:00Z'},{updatedAt:'2026-12-03T11:58:00Z'},{updatedAt:'soon'}
   ]) assert.equal(normalizeOccupancy(location,{...reading,...changes},now),null);
-  assert.deepEqual(await (await occupancyResponse({fetch(){assert.fail('unapproved feed called');}})).json(),{});
+  assert.equal(parseOperatorPercent('<b>54%</b> Besucher-<br>aufkommen'),54);
+  assert.equal(parseOperatorPercent('101% Besucheraufkommen'),null);
+  assert.equal(parseOperatorPercent('54% Rabatt'),null);
+  assert.equal(parseOperatorPercent('54% Besucheraufkommen 22% Besucheraufkommen'),null);
+  const original=global.fetch; global.fetch=async()=>new Response('54% Besucher- aufkommen');
+  try {const result=await (await occupancyResponse({fetch(){assert.fail('unapproved feed called');}})).json();assert.equal(result.operatorFortyseven.percent,54);} finally {global.fetch=original;}
 });
 
 test('authenticated staging serves an empty occupancy feed and anonymous requests are denied',async()=>{
@@ -24,7 +29,8 @@ test('authenticated staging serves an empty occupancy feed and anonymous request
   const env={INTELLIGENCE:{fetch:async()=>new Response(null,{status:204})}};
   assert.equal((await worker.fetch(new Request(url),env)).status,401);
   const headers={'Cf-Access-Jwt-Assertion':'fixture'};
-  assert.deepEqual(await (await worker.fetch(new Request(url,{headers}),env)).json(),{});
+  const original=global.fetch; global.fetch=async()=>new Response('unavailable',{status:503});
+  try {assert.deepEqual(await (await worker.fetch(new Request(url,{headers}),env)).json(),{});} finally {global.fetch=original;}
   assert.equal((await worker.fetch(new Request(url,{headers,method:'POST'}),env)).status,405);
 });
 
@@ -73,7 +79,7 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),0);
         await page.locator('#ss-occ-search').fill('');
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),3);
-        assert.equal(feedCalls,0);
+        assert.ok(feedCalls>=1);
         assert.equal(await page.locator('.ss-occupancy').evaluate(node=>node.scrollWidth>node.clientWidth),false);
         await page.locator('.ss-occupancy [data-go="more"]').click();
         assert.equal(await page.locator('[data-go="liveview"]').isVisible(),true);
