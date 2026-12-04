@@ -77,6 +77,8 @@ jobs:
       - name: Test the private V138 AI build
         if: github.event_name == 'push' && github.event.head_commit.message == 'Provision private V138 AI test worker'
         run: |
+          set -euo pipefail
+          npm ci --prefix backend/v135
           npm test --prefix backend/v135
           node automation/v138-provision-ai.mjs --validate
       - name: Provision only the private V138 AI test worker
