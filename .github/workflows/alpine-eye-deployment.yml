@@ -87,8 +87,40 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
         run: node automation/v138-provision-ai.mjs
+      - name: Build pinned V138 test candidate
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Prepare protected V138 test host'
+        env:
+          GH_TOKEN: ${{ secrets.ALPINE_EYE_BACKEND_READ_TOKEN }}
+          WEB_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          web_ref=d588ad1a4354c52a2fa16762070a0e346a3d7b29
+          mkdir v138
+          GH_TOKEN="$WEB_READ_TOKEN" gh api "repos/$GITHUB_REPOSITORY/tarball/$web_ref" > "$RUNNER_TEMP/v138-web.tgz"
+          tar -xzf "$RUNNER_TEMP/v138-web.tgz" --strip-components=1 -C v138
+          cp automation/cloudflare.mjs automation/alpine-eye.json v138/automation/
+          repo=$(node -p "require('./automation/releases/v138.json').legacyAiRepository")
+          ref=$(node -p "require('./automation/releases/v138.json').legacyAiRef")
+          mkdir v138/backend
+          gh api "repos/$repo/tarball/$ref" > "$RUNNER_TEMP/v138-backend.tgz"
+          tar -xzf "$RUNNER_TEMP/v138-backend.tgz" --strip-components=1 -C v138/backend
+          unset GH_TOKEN WEB_READ_TOKEN
+          npm ci --prefix v138/backend/v135
+          npm test --prefix v138/backend/v135
+          cd v138
+          node staging/build.mjs --domain --enable-ai
+          cmp icons/ALPINE_EYE_Master.svg staging/.domain-ai-assets/icons/ALPINE_EYE_Master.svg
+      - name: Deploy only to the protected V138 test host
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Prepare protected V138 test host'
+        working-directory: v138
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+          ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+          ACCESS_EMAIL: ${{ secrets.ALPINE_EYE_ACCESS_EMAIL }}
+        run: node automation/cloudflare.mjs v138-test
       - name: Read pinned backend revision
-        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker')
+        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host')
         env:
           GH_TOKEN: ${{ secrets.ALPINE_EYE_BACKEND_READ_TOKEN }}
         run: |
@@ -99,7 +131,7 @@ jobs:
           gh api "repos/$repo/tarball/$ref" > "$RUNNER_TEMP/alpine-eye-backend.tgz"
           tar -xzf "$RUNNER_TEMP/alpine-eye-backend.tgz" --strip-components=1 -C backend
       - name: Regression tests
-        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker')
+        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host')
         run: |
           set -euo pipefail
           npm ci --prefix backend/v135
@@ -111,7 +143,7 @@ jobs:
           node staging/build.mjs --domain
           cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
       - name: Cloudflare preflight and protected operation
-        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker')
+        if: github.event_name != 'push' || (github.event.head_commit.message != 'Request V138 read-only recovery inventory' && github.event.head_commit.message != 'Provision private V138 AI test worker' && github.event.head_commit.message != 'Prepare protected V138 test host')
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}

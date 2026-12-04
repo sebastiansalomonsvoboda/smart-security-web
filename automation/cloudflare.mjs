@@ -1,6 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {randomBytes} from 'node:crypto';
 
 class PreflightError extends Error {}
 
@@ -18,7 +19,13 @@ function apiStage(path) {
 }
 
 async function main() {
+  const mode=process.argv[2];
+  const test=mode==='v138-test';
   const app=JSON.parse(readFileSync(new URL('./alpine-eye.json',import.meta.url)));
+  if(test) Object.assign(app,{
+    hostname:'v138-test.alpine-eye.com',worker:'alpine-eye-security-v138-test',
+    backend:'alpine-eye-intelligence-v138-test',database:'alpine-eye-v138-test'
+  });
   const account=process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
   const token=process.env.CLOUDFLARE_API_TOKEN?.trim();
   const issuer=process.env.ACCESS_ISSUER?.trim().replace(/\/$/,'');
@@ -61,20 +68,24 @@ async function main() {
     if(rows.length!==1) throw new PreflightError('Expected exactly one '+description+'.');
     return rows[0];
   }
-  function wrangler(args,cwd) {
-    execFileSync('npx',['--yes','wrangler@4.170.0',...args],{cwd,stdio:'inherit'});
+  function wrangler(args,cwd,input) {
+    execFileSync('npx',['--yes','wrangler@4.170.0',...args],{cwd,input,stdio:[input===undefined?'inherit':'pipe','inherit','inherit']});
   }
   const zones=await list('/zones?name='+app.zone+'&status=active');
   const zone=only(zones.filter(z=>z.name===app.zone && z.account?.id===account),'active zone in the selected account');
   const databases=await list(accountPath+'/d1/database?name='+app.database);
-  const db=only(databases.filter(row=>row.name===app.database && uuid.test(row.uuid)),'V135 staging database');
+  let db=databases.length===0 && test ? null :
+    only(databases.filter(row=>row.name===app.database && uuid.test(row.uuid)),'dedicated database');
   // D1's query endpoint uses POST even for a read-only SQL statement.
+  async function verifySchema(){
   const schema=await api(accountPath+'/d1/database/'+db.uuid+'/query','POST',{
     sql:"SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('entitlements','usage','global_usage','report_cache','targets','events','subscriptions','email_settings','deliveries','monitor_status','report_jobs')"
   });
   if (schema.result?.[0]?.success!==true || schema.result[0].results?.[0]?.n!==11) {
     throw new PreflightError('The staging database does not have the required V135 schema.');
   }
+  }
+  if(!test) await verifySchema();
   const domains=await list(accountPath+'/workers/domains');
   const records=await list('/zones/'+zone.id+'/dns_records?name='+app.hostname);
   const routes=domains.filter(row=>row.hostname===app.hostname);
@@ -113,7 +124,6 @@ async function main() {
       throw new PreflightError('Expected Cloudflare Access login for '+path+' (HTTP '+response.status+').');
     }
   }
-  const mode=process.argv[2];
   if(mode==='check'){
     if(matching.length) await verifyPolicy(only(matching,'exact hostname Access application'));
     if(routes.length){if(!matching.length) throw new PreflightError('Existing domain has no exact Access application.');await verifyIngress();}
@@ -130,13 +140,29 @@ async function main() {
     }
     await verifyIngress();
     console.log('Dedicated workers rolled back and Access verified.');
-  } else if(mode==='deploy'){
+  } else if(mode==='deploy'||test){
+    const ai='alpine-eye-legacy-beta-v135';
+    let credential;
+    if(test){
+      const aiPath=accountPath+'/workers/scripts/'+ai;
+      const settings=(await api(aiPath+'/settings')).result;
+      const ingress=(await api(aiPath+'/subdomain')).result;
+      if(ingress.enabled!==false||ingress.previews_enabled!==false||
+         domains.some(row=>row.service===ai)||
+         !settings.bindings?.some(row=>row.name==='OPENAI_API_KEY'&&row.type==='secret_text')){
+        throw new PreflightError('The private AI worker or its runtime secret could not be verified.');
+      }
+      credential=randomBytes(32).toString('hex');
+    }
     if(routes.length){if(!matching.length) throw new PreflightError('Existing domain has no exact Access application.');await verifyIngress();}
     const application=matching.length ? only(matching,'exact hostname Access application') :
-      (await api(access,'POST',{name:'ALPINE EYE Security V135',type:'self_hosted',domain:app.hostname,
+      (await api(access,'POST',{name:test?'ALPINE EYE V138 protected test':'ALPINE EYE Security V135',type:'self_hosted',domain:app.hostname,
         app_launcher_visible:false,session_duration:'24h',policies:[{name:'ALPINE EYE authorized tester',decision:'allow',include:[{email:{email}}]}]})).result;
     await verifyPolicy(application);
-    // Bind the already provisioned staging database. This pipeline never runs a D1 migration.
+    if(test && !db){
+      db=(await api(accountPath+'/d1/database','POST',{name:app.database})).result;
+      if(db?.name!==app.database||!uuid.test(db.uuid)) throw new PreflightError('Unexpected V138 test database.');
+    }
     const backend=resolve('backend/v135');
     const backendConfig=readFileSync(resolve(backend,'wrangler.toml'),'utf8')
       .replace(/^name = "smart-security-intelligence-staging"$/m,'name = '+JSON.stringify(app.backend))
@@ -146,17 +172,38 @@ async function main() {
     writeFileSync(resolve(backend,'wrangler.domain.toml'),backendConfig+
       '\nACCESS_ISSUER = '+JSON.stringify(issuer)+'\nACCESS_AUDIENCE = '+JSON.stringify(application.aud)+
       '\n\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = '+JSON.stringify(app.database)+'\ndatabase_id = '+JSON.stringify(db.uuid)+'\n');
-    const webConfig=readFileSync('staging/wrangler.security.toml','utf8').replace(
+    if(test){
+      wrangler(['d1','migrations','apply',app.database,'--remote','--config','wrangler.domain.toml'],backend);
+      await verifySchema();
+    }
+    const webConfig=readFileSync(test?'staging/wrangler.v138-test.toml':'staging/wrangler.security.toml','utf8')
+      .replace(/^V138_AI_ENABLED = "false"$/m,'V138_AI_ENABLED = "true"')
+      .replace(
       /^service = "smart-security-intelligence-staging"$/m,'service = '+JSON.stringify(app.backend));
     if(!webConfig.includes('service = '+JSON.stringify(app.backend))) throw new PreflightError('Web template changed.');
     writeFileSync('staging/wrangler.domain.generated.toml',webConfig);
     wrangler(['deploy','--config','wrangler.domain.toml'],backend);
     wrangler(['deploy','--config','staging/wrangler.domain.generated.toml'],process.cwd());
+    if(test){
+      const template=readFileSync('backend/wrangler.security-beta.toml','utf8')
+        .replace(/^MODE = "closed"$/m,'MODE = "beta"\nOPENAI_MODEL = "gpt-5-mini"')
+        .replace(/^GLOBAL_DAY = "100"$/m,'GLOBAL_DAY = "10"')
+        .replace(/^GLOBAL_MONTH = "1000"$/m,'GLOBAL_MONTH = "30"');
+      if(!template.includes('name = '+JSON.stringify(ai))||!template.includes('MODE = "beta"')){
+        throw new PreflightError('Private AI template changed.');
+      }
+      writeFileSync('backend/wrangler.v138.generated.toml',template);
+      wrangler(['secret','bulk','--config','staging/wrangler.domain.generated.toml'],process.cwd(),
+        JSON.stringify({LEGACY_AI_BETA_CODE:credential}));
+      wrangler(['secret','bulk','--config','wrangler.v138.generated.toml'],resolve('backend'),
+        JSON.stringify({BETA_CODE:credential,QUOTA_SALT:randomBytes(32).toString('hex')}));
+      wrangler(['deploy','--config','wrangler.v138.generated.toml'],resolve('backend'));
+    }
     if(!routes.length) await api(accountPath+'/workers/domains','PUT',{hostname:app.hostname,service:app.worker,zone_id:zone.id,environment:'production'});
     for(let attempt=1;;attempt++){
       try{await verifyIngress();break;}catch(error){if(attempt===10)throw error;await new Promise(done=>setTimeout(done,15000));}
     }
-    console.log('Protected custom domain verified. Signed-in device acceptance remains required.');
+    console.log(test?'V138 test host is protected. Signed-in real AI test remains required.':'Protected custom domain verified. Signed-in device acceptance remains required.');
   } else throw new PreflightError('Unknown operation.');
 }
 
