@@ -58,9 +58,14 @@ async function publish(){
       throw Error('Active Worker belongs to another release baseline. Protected review is required.');
     }
   }
-  const config=readFileSync('staging/wrangler.security.toml','utf8').replace(
-    /^service = "smart-security-intelligence-staging"$/m,'service = '+JSON.stringify(app.backend));
+  const profile=process.env.ALPINE_AUTO_PROFILE||'legacy';
+  if(!['legacy','v138'].includes(profile)) throw Error('Unknown automatic build profile.');
+  const config=profile==='v138' ? readFileSync('staging/wrangler.v138-release.toml','utf8') :
+    readFileSync('staging/wrangler.security.toml','utf8').replace(
+      /^service = "smart-security-intelligence-staging"$/m,'service = '+JSON.stringify(app.backend));
   if(!config.includes('service = '+JSON.stringify(app.backend))) throw Error('Worker binding template changed.');
+  if(profile==='v138' && !['.domain-ai-assets','alpine-eye-legacy-beta-v135','V138_AI_ENABLED = "true"']
+    .every(value=>config.includes(value))) throw Error('The approved V138 AI profile is incomplete.');
   const generated='staging/wrangler.auto.generated.toml';
   writeFileSync(generated,config,{flag:'wx'});
   const tag=tagPrefix+run+'-'+attempt;

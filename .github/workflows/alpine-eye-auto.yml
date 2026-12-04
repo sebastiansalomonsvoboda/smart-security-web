@@ -4,6 +4,8 @@ on:
     branches: [v135-auto-release]
   pull_request:
     branches: [v135-auto-release]
+env:
+  ALPINE_AUTO_PROFILE: ${{ vars.ALPINE_AUTO_PROFILE }}
 permissions:
   contents: read
 concurrency:
@@ -34,8 +36,13 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/alpine-test/node_modules"
           export CHROMIUM_PATH="$(command -v google-chrome)"
           node --test test/*.test.cjs
-          node staging/build.mjs --domain
-          cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
+          if [ "$ALPINE_AUTO_PROFILE" = v138 ]; then
+            node staging/build.mjs --domain --enable-ai
+            cmp icons/ALPINE_EYE_Master.svg staging/.domain-ai-assets/icons/ALPINE_EYE_Master.svg
+          else
+            node staging/build.mjs --domain
+            cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
+          fi
       - name: Verify anonymous access on the existing V135 deployment
         run: |
           node --input-type=module <<'JS'
@@ -67,7 +74,11 @@ jobs:
         run: |
           set -euo pipefail
           node automation/auto-release.mjs check
-          node staging/build.mjs --domain
+          if [ "$ALPINE_AUTO_PROFILE" = v138 ]; then
+            node staging/build.mjs --domain --enable-ai
+          else
+            node staging/build.mjs --domain
+          fi
       - name: Verify Access and update the dedicated web Worker
         env:
           ALPINE_AUTO_BASELINE: ${{ vars.ALPINE_AUTO_BASELINE }}
