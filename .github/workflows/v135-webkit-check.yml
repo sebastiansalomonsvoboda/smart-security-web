@@ -1,0 +1,23 @@
+name: V135 Safety-Bot WebKit check
+on:
+  push:
+    branches: [v135-safetybot-webkit-check]
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: macos-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Run closed-domain mobile regression in WebKit
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/alpine-test" --no-audit --no-fund playwright@1.58.2
+          "$RUNNER_TEMP/alpine-test/node_modules/.bin/playwright" install webkit
+          NODE_PATH="$RUNNER_TEMP/alpine-test/node_modules" ALPINE_WEBKIT=1 node --test test/safety-bot-domain.test.cjs
