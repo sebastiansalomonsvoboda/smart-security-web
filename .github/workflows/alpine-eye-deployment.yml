@@ -44,7 +44,8 @@ jobs:
           node staging/build.mjs --domain
           cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
   protected:
-    name: ${{ github.event_name == 'push' && (github.event.head_commit.message == 'Request protected deployment to security.alpine-eye.com' || startsWith(github.event.head_commit.message, 'Merge pull request #')) && 'Review protected deployment to security.alpine-eye.com' || 'Protected Cloudflare operation' }}
+    name: >-
+      ${{ github.event_name == 'push' && (github.event.head_commit.message == 'Request protected deployment to security.alpine-eye.com' || startsWith(github.event.head_commit.message, 'Merge pull request #')) && 'Review protected deployment to security.alpine-eye.com' || 'Protected Cloudflare operation' }}
     if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/v135-deployment-automation'
     runs-on: ubuntu-latest
     timeout-minutes: 25
