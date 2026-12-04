@@ -44,7 +44,11 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
       try {
         let feedCalls=0;
         let operatorAvailable=false;
-        await page.addInitScript(lang=>localStorage.setItem('ss-lang',lang),lang);
+        await page.addInitScript(lang=>{
+          localStorage.setItem('ss-lang',lang);
+          if(lang==='it') Intl.DisplayNames=undefined;
+          AbortSignal.timeout=undefined;
+        },lang);
         await page.route('**/*',route=>{
           const url=new URL(route.request().url());
           if(url.hostname!=='app.example.test') return route.abort();
@@ -57,6 +61,8 @@ test('LIVE TRACKER renders all three unapproved locations in four languages on m
         await page.goto('https://app.example.test/');
         await page.locator('[data-tab="more"]').click();
         await page.locator('[data-go="occupancy"]').click();
+        await page.locator('[data-occupancy]').evaluate(root=>window.ssOccupancy.mount(root,document.documentElement.lang));
+        assert.equal(await page.locator('.ss-occ-nav').count(),1);
         assert.deepEqual(await page.locator('.ss-occupancy-card h2').allTextContents(),[
           'FORTYSEVEN Thermalbad Baden','Heisser Brunnen Baden','Heisser Brunnen Ennetbaden'
         ]);

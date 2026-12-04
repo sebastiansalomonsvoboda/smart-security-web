@@ -188,7 +188,8 @@ for (const place of cases) {
         await page.locator('#screen .back[data-go="more"]').waitFor();
         await page.locator('.nav-tab[data-tab="home"]').click();
         await action.click();
-        assert.match(await page.title(), /ALPINE EYE SECURITY V138/);
+        assert.equal(await page.title(), 'ALPINE EYE SECURITY');
+        assert.equal(await page.locator('meta[name="alpine-app-version"]').getAttribute('content'),'V138');
         assert.doesNotMatch(await page.locator('.topbar').innerText(), /\bV\d{2,}\b/);
         const select = page.locator('[name="provider"]');
         await select.locator('option[value="feratel"][disabled]').waitFor({ state: 'attached' });

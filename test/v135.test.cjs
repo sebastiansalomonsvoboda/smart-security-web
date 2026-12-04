@@ -82,7 +82,8 @@ for (const [lang,heading,missing] of [
       });
 
       await page.goto(origin+'/');
-      assert.match(await page.title(), /ALPINE EYE SECURITY V138/);
+      assert.equal(await page.title(), 'ALPINE EYE SECURITY');
+      assert.equal(await page.locator('meta[name="alpine-app-version"]').getAttribute('content'),'V138');
       assert.match(await page.locator('[data-ae-header] .brand-title').textContent(),/ALPINE EYE/);
       const logo=await page.locator('[data-ae-header] img.ae-monogram').evaluate(async image=>{
         await image.decode();
@@ -157,7 +158,7 @@ for (const [lang,heading,missing] of [
       await page.locator('.ss-more-tools [data-go="premium"]').click();
       assert.equal(await page.locator('#screen h1').textContent(),'AE PREMIUM');
       const plan=page.locator('.ss135-comparison');
-      assert.equal(await plan.locator('thead th').nth(1).textContent(),'BASIC');
+      assert.equal(await plan.locator('thead th').nth(1).textContent(),'FREE');
       assert.match(await plan.locator('thead th').nth(2).textContent(),/PREMIUM/);
       await page.locator('.ss135-actions [data-go="travelreport"]').click();
 

@@ -83,8 +83,11 @@ function add(parent,tag,text) {
   return child;
 }
 
+const mountedRoots = new WeakSet();
+
 async function mount(root, language) {
-  if (!root) return;
+  if (!root || mountedRoots.has(root)) return;
+  mountedRoots.add(root);
   const lang=Object.hasOwn(labels,language)?language:'en';
   const [back,subtitle,range,uncertainty,source,updated,quality,unapproved,missing,official,count,forecast,people,verified,limited]=labels[lang];
   const copy=displayCopy[lang];
@@ -120,10 +123,10 @@ async function mount(root, language) {
   resultCount.setAttribute('role','status');
   const empty=add(directory,'p',dir.none);
   const countries=new Map();
-  const regions=new Intl.DisplayNames([lang],{type:'region'});
+  const regions=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames([lang],{type:'region'}):null;
   const collator=new Intl.Collator(lang);
   const fold=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase(lang);
-  const countryName=location=>regions.of(location.country);
+  const countryName=location=>regions?.of(location.country) ?? location.country;
   const ordered=[...locations].sort((a,b)=>collator.compare(countryName(a),countryName(b))||
     collator.compare(a.city,b.city)||collator.compare(a.name,b.name));
   const sectionsById=new Map();
@@ -209,10 +212,13 @@ async function mount(root, language) {
   async function refresh() {
     if (!root.isConnected) return;
     let values;
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),7000);
     try {
-      const response=await fetch('/api/occupancy',{cache:'no-store',signal:AbortSignal.timeout(7000)});
+      const response=await fetch('/api/occupancy',{cache:'no-store',signal:controller.signal});
       if (response.ok) values=await response.json();
     } catch { /* A failed refresh clears old values. */ }
+    finally { clearTimeout(timeout); }
     if (!root.isConnected) return;
     let nextRefresh=60000;
     const op=values?.operatorFortyseven;
