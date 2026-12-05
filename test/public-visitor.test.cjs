@@ -233,3 +233,71 @@ test('verified accounts, guest, and encrypted legacy reports stay separated in o
     assert.equal(JSON.parse(await page.evaluate(address=>localStorage.getItem(address),pointer.address)).wrapped,sealed.wrapped);
   }finally{await browser.close();}
 });
+
+for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
+  test(engine+' protected travel and news use same-origin feeds and stack mobile dates',{
+    skip:engine==='WebKit'&&!process.env.V139_WEBKIT
+  },async()=>{
+    const host='https://security.alpine-eye.com';
+    const browser=await browserType.launch(engine==='Chromium'?{executablePath:process.env.CHROMIUM_PATH||undefined}:{});
+    try{
+      const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:390,height:844}});
+      let geo=0,news=0,direct=0;
+      await page.addInitScript(()=>{
+        localStorage.setItem('ss-lang','de');
+        localStorage.setItem('ss-city','Winterthur');
+        localStorage.setItem('ss-country','CH');
+      });
+      await page.route('**/*',route=>{
+        const url=new URL(route.request().url());
+        if(url.origin!==host){
+          if(/open-meteo\.com|photon\.komoot|rss2json|allorigins/.test(url.hostname))direct++;
+          return route.abort();
+        }
+        if(url.pathname==='/api/news-rss'){
+          news++;
+          if(url.searchParams.get('source')!=='rss2json') return route.fulfill({status:502});
+          return route.fulfill({json:{status:'ok',items:[{
+            title:'Polizei Winterthur warnt vor Betrug',link:'https://stadt.winterthur.ch/polizeimeldungen',
+            source:'Stadt Winterthur',pubDate:new Date().toUTCString()
+          }]}});
+        }
+        if(url.pathname==='/api/v139/places'){
+          geo++;
+          assert.equal(url.searchParams.get('q'),'London');
+          if(url.searchParams.get('provider')==='open-meteo') return route.fulfill({status:502});
+          return route.fulfill({json:{features:[{properties:{name:'London',country:'United Kingdom',countrycode:'GB',type:'city'},geometry:{coordinates:[-0.1276,51.5072]}}]}});
+        }
+        if(url.pathname==='/app/report-storage') return route.fulfill({status:401});
+        if(url.pathname.startsWith('/api/')) return route.fulfill({status:404});
+        const name=url.pathname==='/app'?'index.html':url.pathname.slice(1);
+        const type=({'.html':'text/html','.css':'text/css','.js':'application/javascript','.mjs':'application/javascript','.svg':'image/svg+xml','.json':'application/json'})[extname(name)];
+        try{return route.fulfill({contentType:type,body:readFileSync(join('staging/.visitor-assets',name))});}
+        catch{return route.fulfill({status:404});}
+      });
+      await page.goto(host+'/app');
+      await page.locator('#ss53-home-news').getByText('Polizei Winterthur warnt vor Betrug').waitFor();
+      assert.ok(news>0);
+      await page.locator('#ss53-home-news').getByText(/Aktualisiert:/).first().waitFor();
+      await page.locator('.nav-tab[data-tab="more"]').click();
+      await page.locator('.ss-more-tools [data-go="premium"]').click();
+      await page.locator('.ss135-actions [data-go="travelreport"]').click();
+      const report=page.locator('[data-ss135="report"]');
+      await report.locator('[name="destination"]').fill('London');
+      await report.locator('[name="origin"]').fill('Zürich');
+      const date=offset=>new Date(Date.now()+offset*86400000).toISOString().slice(0,10);
+      await report.locator('[name="start"]').fill(date(1));
+      await report.locator('[name="end"]').fill(date(8));
+      for(const width of [320,390,430]){
+        await page.setViewportSize({width,height:844});
+        const [arrival,departure]=await Promise.all(['start','end'].map(name=>report.locator('[name="'+name+'"]').boundingBox()));
+        assert.ok(arrival.y+arrival.height<=departure.y);
+        assert.ok(arrival.x+arrival.width<=width&&departure.x+departure.width<=width);
+      }
+      await report.locator('[type="submit"]').click();
+      await report.locator('[data-ss135-places]').getByRole('button',{name:/London/}).waitFor();
+      assert.equal(geo,2);
+      assert.equal(direct,0);
+    }finally{await browser.close();}
+  });
+}

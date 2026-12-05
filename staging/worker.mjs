@@ -1,6 +1,7 @@
 import {createOccupancyService} from '../occupancy/data.mjs';
 import {privacyResponse} from '../legal/privacy.mjs';
 import {REPORT_STORAGE_META,REPORT_STORAGE_PATH,accountReportStorage,reportStorageMaterial} from './report-storage.mjs';
+import {VISITOR_FEED_PATHS,visitorFeed} from './visitor-feeds.mjs';
 
 const API = '/api/v135/';
 const BETA = '/api/v135-beta/';
@@ -121,6 +122,9 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
         }
         const access = await authorize(env,url,assertion);
         if (access !== 204) return blocked(access);
+        if(VISITOR_FEED_PATHS.has(url.pathname)&&url.origin===PUBLIC_HOST&&env.ALPINE_PUBLIC_BROWSE==='true'){
+          return visitorFeed(request,url,fetcher);
+        }
         if(url.pathname===REPORT_STORAGE_PATH){
           if(url.origin!==PUBLIC_HOST||env.ALPINE_ACCOUNT_REPORT_STORAGE!=='true') return blocked(404);
           if(request.method!=='GET'||request.headers.get('Sec-Fetch-Site')==='cross-site'||

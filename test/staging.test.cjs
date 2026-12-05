@@ -167,3 +167,44 @@ test('protected app entry and private routes require the existing backend author
   assert.match(guest.headers.get('Permissions-Policy'),/geolocation=\(\)/);
   assert.deepEqual(hosts,['/','/visitor']);
 });
+
+test('V139 place and news lookups require verified Access and only contact fixed sources',async()=>{
+  const {stagingWorker,PUBLIC_PATHS}=await import('../staging/worker.mjs');
+  const host='https://security.alpine-eye.com';
+  const places='/api/v139/places?provider=open-meteo&q=London&lang=de';
+  const news='/api/news-rss?q=Winterthur&hl=de-CH&gl=CH&ceid=CH%3Ade';
+  const sources=[];
+  let fail=false;
+  const worker=stagingWorker(async(url,options)=>{
+    sources.push(url.href);
+    assert.equal(options.redirect,'error');
+    assert.deepEqual(Object.keys(options.headers),['Accept']);
+    if(fail) return new Response('<html>',{headers:{'Content-Type':'text/html'}});
+    return url.hostname==='news.google.com'
+      ?new Response('<rss><channel/></rss>',{headers:{'Content-Type':'application/rss+xml'}})
+      :Response.json({results:[{name:'London'}]});
+  });
+  const env={ALPINE_PUBLIC_BROWSE:'true',INTELLIGENCE:{async fetch(req){
+    assert.ok(new URL(req.url).pathname.endsWith('/staging/access'));
+    return new Response(null,{status:req.headers.get('X-V135-Access-Assertion')==='fixture-only'?204:401});
+  }}};
+  const headers={'Cf-Access-Jwt-Assertion':'fixture-only',Cookie:'unrelated=private'};
+  for(const path of [places,news]){
+    assert.ok(!PUBLIC_PATHS.includes(path.split('?')[0]));
+    assert.equal((await worker.fetch(new Request(host+path),env)).status,401);
+    assert.equal((await worker.fetch(new Request(host+path,{headers:{'Cf-Access-Jwt-Assertion':'rejected'}}),env)).status,401);
+    assert.equal((await worker.fetch(new Request(host+path,{headers:{...headers,Origin:'https://other.example'}}),env)).status,403);
+  }
+  assert.equal(sources.length,0);
+  assert.equal((await worker.fetch(new Request(host+places.replace('open-meteo','arbitrary'),{headers}),env)).status,400);
+  const geo=await worker.fetch(new Request(host+places+'&url=https://example.com',{headers}),env);
+  assert.equal(geo.headers.get('Cache-Control'),'private, no-store');
+  assert.equal((await geo.json()).results[0].name,'London');
+  assert.equal((await worker.fetch(new Request(host+news,{headers}),env)).status,200);
+  assert.deepEqual(sources,[
+    'https://geocoding-api.open-meteo.com/v1/search?name=London&count=30&language=de',
+    'https://news.google.com/rss/search?q=Winterthur&hl=de-CH&gl=CH&ceid=CH%3Ade'
+  ]);
+  fail=true;
+  assert.equal((await worker.fetch(new Request(host+news,{headers}),env)).status,502);
+});

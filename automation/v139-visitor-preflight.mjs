@@ -1,13 +1,12 @@
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {readFileSync,readdirSync} from 'node:fs';
 import {PUBLIC_ASSETS,PUBLIC_PATHS} from '../staging/worker.mjs';
-import {REPORT_STORAGE_PATH,reportStorageMaterial} from '../staging/report-storage.mjs';
+import {REPORT_STORAGE_PATH} from '../staging/report-storage.mjs';
+import {VISITOR_FEED_PATHS} from '../staging/visitor-feeds.mjs';
 
 const host='security.alpine-eye.com';
 const worker='alpine-eye-security-v135';
-const accountMenu='a5f36b1c-909a-4f23-a0b8-504e3cc2d4ec';
+const previous='4c8d78f8-8828-42ab-9eee-3a9ef437d8da';
 const directory='staging/.visitor-assets';
 const config='staging/wrangler.v139-visitor.toml';
 
@@ -16,6 +15,7 @@ function verifyBuild(){
   const app=readFileSync(directory+'/index.html','utf8');
   if(!html.includes('content="V139"')||!html.includes('href="/app"')||
      !app.includes('href="/cdn-cgi/access/logout"')||
+     html.includes('<body data-ae-protected-feeds>')||!app.includes('<body data-ae-protected-feeds>')||
      !html.includes('<meta name="alpine-eye-partner-contact" content="">')||
      /Cloudflare Access ·|static\.cloudflareinsights\.com|\/cdn-cgi\/rum/i.test(html+app)||
      !html.includes('id="ae-report-quarantine"')||
@@ -27,6 +27,9 @@ function verifyBuild(){
   }
   for(const path of PUBLIC_ASSETS){
     if(path!=='/') readFileSync(directory+path);
+  }
+  if(PUBLIC_PATHS.length!==27||[REPORT_STORAGE_PATH,...VISITOR_FEED_PATHS].some(path=>PUBLIC_PATHS.includes(path))){
+    throw Error('The reviewed visitor exceptions do not contain the expected 27 public paths.');
   }
   const targets=readdirSync(directory,{recursive:true,withFileTypes:true});
   if(targets.some(entry=>entry.isSymbolicLink())) throw Error('Asset directory contains symlinks.');
@@ -66,7 +69,7 @@ async function main(){
     }
     const issuer=process.env.ACCESS_ISSUER;
     if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com\/?$/.test(issuer??'')) throw Error('Access issuer required.');
-    for(const path of ['/app',REPORT_STORAGE_PATH,'/api/v135/staging/health','/api/v135-beta/health','/v135-stage/liveview/providers','/admin','/datenschutz','/api/occupancy/']){
+    for(const path of ['/app',REPORT_STORAGE_PATH,...VISITOR_FEED_PATHS,'/api/v135/staging/health','/api/v135-beta/health','/v135-stage/liveview/providers','/admin','/datenschutz','/api/occupancy/']){
       const response=await fetch(base+path,{redirect:'manual',signal:AbortSignal.timeout(12000)});
       const location=response.headers.get('location');
       await response.body?.cancel();
@@ -74,16 +77,12 @@ async function main(){
         throw Error('Private path '+path+' is missing its expected Access challenge.');
       }
     }
-    console.log(PUBLIC_PATHS.length+' public HTTPS 200 responses and eight protected Access challenges verified.');
+    console.log(PUBLIC_PATHS.length+' public HTTPS 200 responses and ten protected Access challenges verified.');
     return;
   }
   verifyBuild();
   if(mode==='check')return;
-  if(mode!=='account-storage')throw Error('Unexpected visitor release operation.');
-  const previous=accountMenu;
-  const secret=process.env.ALPINE_REPORT_STORAGE_KEYS;
-  try{await reportStorageMaterial(secret);}
-  catch{throw Error('Protected report-storage key bundle is missing or invalid. Nothing uploaded.');}
+  if(mode!=='feed-hotfix')throw Error('Unexpected visitor release operation.');
   const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token,ACCESS_ISSUER:issuer,GITHUB_RUN_ID:run,GITHUB_RUN_ATTEMPT:attempt}=process.env;
   if(!/^[a-f0-9]{32}$/i.test(account??'')||!token||!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com\/?$/.test(issuer??'')||
      !/^\d+$/.test(run??'')||!/^\d+$/.test(attempt??'')) throw Error('Protected Cloudflare scope is incomplete.');
@@ -105,7 +104,7 @@ async function main(){
   if(await active()!==previous) throw Error('The pinned rollback version is not the sole active deployment.');
   const baseline=await api(base+'/versions/'+previous);
   if(baseline?.id!==previous) throw Error('The pinned rollback version could not be confirmed.');
-  if((baseline.annotations?.['workers/tag']??baseline.metadata?.annotations?.['workers/tag'])!=='alpine-v139-visitor-47520293001-1'){
+  if((baseline.annotations?.['workers/tag']??baseline.metadata?.annotations?.['workers/tag'])!=='alpine-v139-visitor-47523290419-1'){
     throw Error('The active visitor rollback version does not match its reviewed tag.');
   }
   const subdomain=await api(base+'/subdomain');
@@ -135,13 +134,17 @@ async function main(){
     if(!bindings.some(item=>item.name==='VISITOR_OCCUPANCY_LIMIT')){
       throw Error(label+' lacks the visitor rate limiter.');
     }
+    if(bindings.filter(binding=>binding.name==='ALPINE_REPORT_STORAGE_KEYS'&&binding.type==='secret_text').length!==1||
+       bindings.filter(binding=>binding.name==='ALPINE_ACCOUNT_REPORT_STORAGE'&&binding.type==='plain_text'&&binding.text==='true').length!==1){
+      throw Error(label+' has no confirmed report-storage bindings.');
+    }
   }
   checkVersionBindings(baseline.resources?.bindings);
   const accessApps=await api('/access/apps?per_page=50');
   const exact=accessApps?.filter(app=>app.domain===host||app.destinations?.some(destination=>destination.uri===host));
   if(exact?.length!==1||!exact[0].aud) throw Error('Exact protected Access application or audience not found.');
   async function protectedAccess(){
-  for(const path of ['/','/app',REPORT_STORAGE_PATH,'/api/occupancy','/api/v135/staging/health','/api/v135-beta/health','/v135-stage/liveview/providers']){
+  for(const path of ['/','/app',REPORT_STORAGE_PATH,...VISITOR_FEED_PATHS,'/api/occupancy','/api/v135/staging/health','/api/v135-beta/health','/v135-stage/liveview/providers']){
     const response=await fetch('https://'+host+path,{redirect:'manual',signal:AbortSignal.timeout(10000)});
     const target=response.headers.get('location');
     await response.body?.cancel();
@@ -157,16 +160,11 @@ async function main(){
     const args=['--yes','wrangler@4.170.0','versions','upload','--tag',uploadTag,'--config',config];
     const env={...process.env,NO_COLOR:'1'};
     delete env.ALPINE_REPORT_STORAGE_KEYS;
-    let directory;
     let output;
     try{
-      directory=mkdtempSync(join(tmpdir(),'alpine-report-'));
-      const file=join(directory,'secrets.json');
-      writeFileSync(file,JSON.stringify({ALPINE_REPORT_STORAGE_KEYS:secret}),{mode:0o600});
-      args.push('--secrets-file',file);
+      // Wrangler inherits deployed secrets. Supply no values or secret files.
       output=execFileSync('npx',args,{encoding:'utf8',stdio:['ignore','pipe','ignore'],env});
     }catch{throw Error('The scoped Worker version upload failed.');}
-    finally{if(directory)rmSync(directory,{recursive:true,force:true});}
     const id=output.match(/^Worker Version ID: ([a-f0-9-]{36})\s*$/im)?.[1];
     if(!id||await active()!==previous) throw Error('Upload ID or unchanged LIVE version could not be confirmed.');
     console.log('::notice title=Visitor build uploaded::'+id+' ('+uploadTag+'). Previous Worker still serves traffic.');
@@ -179,10 +177,6 @@ async function main(){
   }
   const details=await api(base+'/versions/'+version);
   checkVersionBindings(details?.resources?.bindings);
-  if(!details.resources.bindings.some(binding=>binding.name==='ALPINE_REPORT_STORAGE_KEYS'&&binding.type==='secret_text')||
-      !details.resources.bindings.some(binding=>binding.name==='ALPINE_ACCOUNT_REPORT_STORAGE'&&binding.type==='plain_text'&&binding.text==='true')){
-    throw Error('The candidate report-storage bindings were not confirmed.');
-  }
   if(details?.id!==version||version===previous||
      (details.annotations?.['workers/tag']??details.metadata?.annotations?.['workers/tag'])!==tag||
      await active()!==previous) throw Error('Reviewed upload identity or LIVE baseline could not be confirmed.');

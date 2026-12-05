@@ -149,6 +149,7 @@ document.addEventListener('click',event=>{
     throw new Error('Visitor build can access protected browser storage or service worker.');
   }
   await writeFile(join(output,'visitor.html'),withQuarantine(guest));
-  staged=withQuarantine(withAccount(staged,true));
+  staged=withQuarantine(withAccount(staged,true)).replace('<body>','<body data-ae-protected-feeds>');
+  if(!staged.includes('<body data-ae-protected-feeds>')) throw new Error('Protected feed marker missing.');
 }
 await writeFile(join(output,'index.html'),staged);

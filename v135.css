@@ -4,6 +4,7 @@
 .ss135-panel label { display:grid; gap:4px; min-width:0; }
 .ss135-panel label:has(input[type="checkbox"]) { display:flex; align-items:flex-start; }
 .ss135-panel :is(input,textarea,select):not([type="checkbox"]) { width:100%; min-width:0; font-size:16px; }
+.ss135-fields input[type="date"] { display:block; max-inline-size:100%; min-inline-size:0; min-block-size:44px; }
 .ss135-panel textarea { resize:vertical; }
 .ss135-panel h2, .ss135-panel h3, .ss135-panel p { margin:0; }
 .ss135-actions { display:flex; flex-wrap:wrap; gap:6px; }
@@ -18,7 +19,7 @@
 .ss135-report .ss135-pre { white-space:pre-line; }
 .ss135-lock { display:inline-block; position:relative; width:10px; height:8px; margin-inline-end:5px; border:1px solid #af8d4a; border-radius:2px; }
 .ss135-lock::before { content:''; position:absolute; width:6px; height:5px; inset:-5px 1px auto; border:1px solid #af8d4a; border-bottom:0; border-radius:4px 4px 0 0; }
-@media (max-width:365px) { .ss135-fields { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:600px) { .ss135-fields { grid-template-columns:minmax(0,1fr); } }
 @media print {
   body.ss135-print .shell, body.ss135-print #screen { display:block; width:auto; max-width:none; height:auto!important; overflow:visible; margin:0; padding:0; background:white; }
   body.ss135-print :is(.topbar,.bottom-nav), body.ss135-print #screen > :not(.ss135-report),
