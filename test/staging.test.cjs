@@ -120,7 +120,7 @@ test('public visitor mode is opt-in, origin scoped, read-only and does not expos
   const {stagingWorker}=await import('../staging/worker.mjs');
   const host='https://security.alpine-eye.com';
   let assetCalls=0,privateCalls=0,feedCalls=0;
-  const worker=stagingWorker(async()=>{feedCalls++;return new Response('uid,name,currentfill,retrievaltime\\ncity,Hallenbad City,12,'+new Date(Date.now()-1000).toISOString()+'\\n');});
+  const worker=stagingWorker(async()=>{feedCalls++;return new Response('uid,name,currentfill,retrievaltime\ncity,Hallenbad City,12,'+new Date(Date.now()-1000).toISOString()+'\n');});
   const env={ALPINE_PUBLIC_BROWSE:'true',V138_OCCUPANCY_FEEDS_ENABLED:'true',ASSETS:{fetch:async request=>{
     assetCalls++;assert.equal(request.headers.get('Cookie'),null);return new Response('public asset');
   }},INTELLIGENCE:{fetch:async()=>{privateCalls++;return new Response(null,{status:403});}}};
