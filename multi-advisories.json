@@ -2,7 +2,7 @@
   "version": 1,
   "sources": {
     "CA": {
-      "generated": "2026-12-04T15:20:24+00:00",
+      "generated": "2026-12-04T21:40:19+00:00",
       "countries": {
         "AL": {
           "level": 0,
@@ -311,7 +311,7 @@
         },
         "ID": {
           "level": 1,
-          "updated": "2026-12-01T20:14:41+00:00",
+          "updated": "2026-12-04T21:33:27+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "IR": {
@@ -491,7 +491,7 @@
         },
         "NI": {
           "level": 1,
-          "updated": "2026-11-23T14:44:04+00:00",
+          "updated": "2026-12-04T20:54:37+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "NG": {
@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-04T19:39:03.465219+00:00"
+      "checked_at": "2026-12-05T01:56:21.444762+00:00"
     },
     "AU": {
       "generated": null,
@@ -912,7 +912,7 @@
         },
         "CD": {
           "level": 3,
-          "updated": "2026-07-06",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/democratic-republic-congo"
         },
         "DK": {
@@ -922,7 +922,7 @@
         },
         "DJ": {
           "level": 1,
-          "updated": "2026-08-17",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/djibouti"
         },
         "DO": {
@@ -937,7 +937,7 @@
         },
         "EG": {
           "level": 1,
-          "updated": "2026-09-14",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/egypt"
         },
         "SV": {
@@ -952,7 +952,7 @@
         },
         "ET": {
           "level": 2,
-          "updated": "2026-10-26",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/ethiopia"
         },
         "FJ": {
@@ -972,7 +972,7 @@
         },
         "GA": {
           "level": 1,
-          "updated": "2026-11-05",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/gabon"
         },
         "GE": {
@@ -987,7 +987,7 @@
         },
         "GH": {
           "level": 1,
-          "updated": "2026-11-12",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/ghana"
         },
         "GR": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-04T19:39:03.465219+00:00"
+      "checked_at": "2026-12-05T01:56:21.444762+00:00"
     }
   }
 }
