@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  WEB_REF: 2b6a6de7bb7ae6a18e02bc8c13f229b5fcae087d
+  WEB_REF: f4a83408d82a9d46f503e501130f5560c1d1ed8f
   V139_DIAGNOSTIC_REF: b464503c9bbb7eee425938f6e6f5bb19d6132f48
 jobs:
   validate:
