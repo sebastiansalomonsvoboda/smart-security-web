@@ -5,15 +5,17 @@ on:
 permissions:
   contents: read
 env:
-  WEB_REF: 786b6d5954222085492499b12de7dbb5ceca1b24
+  WEB_REF: 85e8903cf575dcf3e6c5ab14cb12b8a22a1dead8
 jobs:
   validate:
     if: >-
       github.event.head_commit.message == 'Prepare V139 visitor release workflow' ||
       github.event.head_commit.message == 'Upload V139 visitor candidate' ||
-      github.event.head_commit.message == 'Activate V139 visitor candidate behind Access'
+      github.event.head_commit.message == 'Activate V139 visitor candidate behind Access' ||
+      github.event.head_commit.message == 'Release V139 account menu behind Access' ||
+      github.event.head_commit.message == 'Verify V139 public paths'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -29,6 +31,8 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright@1.58.2
           export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
           export CHROMIUM_PATH="$(command -v google-chrome)"
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps webkit
+          export V139_WEBKIT=1
           node --test test/*.test.cjs
           env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --public-visitor
           node automation/v139-visitor-preflight.mjs check
@@ -45,7 +49,8 @@ jobs:
     name: Review the V139 visitor Worker operation
     if: >-
       github.event.head_commit.message == 'Upload V139 visitor candidate' ||
-      github.event.head_commit.message == 'Activate V139 visitor candidate behind Access'
+      github.event.head_commit.message == 'Activate V139 visitor candidate behind Access' ||
+      github.event.head_commit.message == 'Release V139 account menu behind Access'
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -78,5 +83,24 @@ jobs:
           case "$SUBJECT" in
             'Upload V139 visitor candidate') node automation/v139-visitor-preflight.mjs upload ;;
             'Activate V139 visitor candidate behind Access') node automation/v139-visitor-preflight.mjs activate ;;
+            'Release V139 account menu behind Access') node automation/v139-visitor-preflight.mjs refresh ;;
             *) exit 1 ;;
           esac
+  public-probe:
+    if: github.event.head_commit.message == 'Verify V139 public paths'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: alpine-eye-protected
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.WEB_REF }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify exactly 27 public paths and the remaining private challenges
+        env:
+          ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+        run: node automation/v139-visitor-preflight.mjs probe
