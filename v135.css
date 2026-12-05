@@ -179,3 +179,11 @@ html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
 #screen .ae-sos-guidance {padding:9px 10px; border:1px solid #d4bd88; border-radius:10px; background:#f6edda; color:#0a1324; font-size:13px;}
 #screen .ae-sos-guidance p {margin:3px 0 0; line-height:1.4;}
 @media(max-width:350px) {#screen #load-news span {font-size:10px;} #screen .ss53-daily-head #load-news,#screen #newsMount #load-news{padding:3px 5px;}}
+
+/* V139 mobile: clearly visible partner slot and compact emergency layout. */
+#screen.ss-home-screen .ae-home-partner {background:#0a1324;color:#e9d2a0;border:1px solid #ad9059;min-height:104px;}
+#screen.ss-home-screen .ae-home-partner span {color:#f0e6ce;}
+#screen.ss-home-screen .ae-home-partner a {color:#e9d2a0;}
+#screen.ss-home-screen .ss53-daily {flex-shrink:0;}
+#screen.ss-sos-screen .ss-sos > * {flex-shrink:0;}
+#screen.ss-sos-screen .ss-sos > .ae-sos-guidance {margin:4px 0 0;}
