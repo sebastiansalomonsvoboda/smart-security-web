@@ -6,6 +6,7 @@ permissions:
   contents: read
 env:
   WEB_REF: c2094f6e8671f80d3472b19b1809e8f8de7e8ead
+  V139_DIAGNOSTIC_REF: b464503c9bbb7eee425938f6e6f5bb19d6132f48
 jobs:
   validate:
     if: >-
@@ -91,3 +92,26 @@ jobs:
         env:
           ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
         run: node automation/v139-visitor-preflight.mjs probe
+  live-feed-diagnostics:
+    name: Read V139 LIVE routing and incident logs without deploying
+    if: github.event.head_commit.message == 'Read V139 LIVE feed incident diagnostics'
+    runs-on: ubuntu-24.04
+    environment: alpine-eye-protected
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.V139_DIAGNOSTIC_REF }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Read Cloudflare metadata and sanitized HTTP status counts
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+          ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$V139_DIAGNOSTIC_REF"
+          node automation/v139-live-feed-diagnostics.mjs
