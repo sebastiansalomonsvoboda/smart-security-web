@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  WEB_REF: f511769cf1d3ac7939c84ef82e21c7ee95b20546
+  WEB_REF: 717fe5d1018ca98bae6a1ad4a850a2da50b9d449
 jobs:
   test_web:
     if: github.event.head_commit.message == 'Prepare protected V139 test web'
