@@ -190,7 +190,9 @@ test('verified accounts, guest, and encrypted legacy reports stay separated in o
     };
     await page.goto(host+'/');
     assert.equal(await page.evaluate(()=>window.alpineReportQuarantine),true);
-    const sealed=JSON.parse(await page.evaluate(()=>localStorage.getItem('ss135-reports')));
+    const pointer=JSON.parse(await page.evaluate(()=>localStorage.getItem('ss135-reports')));
+    assert.equal(pointer.format,'AE-LEGACY-POINTER-1');
+    const sealed=JSON.parse(await page.evaluate(address=>localStorage.getItem(address),pointer.address));
     assert.equal(sealed.format,'AE-LEGACY-SEALED-1');
     const privateArchive=await crypto.subtle.importKey('jwk',archive,{name:'RSA-OAEP',hash:'SHA-256'},false,['unwrapKey']);
     const archivedKey=await crypto.subtle.unwrapKey('raw',Buffer.from(sealed.wrapped,'base64'),privateArchive,
@@ -226,6 +228,8 @@ test('verified accounts, guest, and encrypted legacy reports stay separated in o
     await page.waitForURL('**/app');
     await showReports();
     await ownReport.waitFor();
-    assert.equal(JSON.parse(await page.evaluate(()=>localStorage.getItem('ss135-reports'))).wrapped,sealed.wrapped);
+    assert.equal(JSON.parse(await page.evaluate(address=>localStorage.getItem(address),pointer.address)).wrapped,sealed.wrapped);
+    await page.evaluate(()=>localStorage.setItem('ss135-reports','[]'));
+    assert.equal(JSON.parse(await page.evaluate(address=>localStorage.getItem(address),pointer.address)).wrapped,sealed.wrapped);
   }finally{await browser.close();}
 });
