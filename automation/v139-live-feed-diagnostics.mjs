@@ -36,7 +36,7 @@ async function reportVersion(service){
 }
 async function logStatuses(service,path){
   // iPhone test was at 19:00 CET. Corrected deployment completed at 17:32 UTC.
-  const timeframe={from:Date.parse('2026-12-05T17:50:00Z'),to:Date.parse('2026-12-05T18:15:00Z')};
+  const timeframe={from:Date.parse('2026-12-05T17:50:00Z'),to:Math.min(Date.now(),Date.parse('2026-12-05T18:15:00Z'))};
   const result=await cf('/workers/observability/telemetry/query',{
     queryId:'v139-live-feed-read-only',timeframe,view:'events',limit:200,dry:true,
     parameters:{filters:[
