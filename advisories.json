@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-04T15:20:24+00:00",
+  "generated": "2026-12-04T21:40:19+00:00",
   "source": "https://data.international.gc.ca/travel-voyage/index-alpha-eng.json",
   "countries": {
     "AF": {
@@ -662,9 +662,9 @@
     },
     "ID": {
       "level": 1,
-      "updated": "2026-12-01T20:14:41+00:00",
+      "updated": "2026-12-04T21:33:27+00:00",
       "regional": true,
-      "update": "Regular text update",
+      "update": "Regional advisory modified",
       "url": "https://travel.gc.ca/travelling/advisories"
     },
     "IR": {
@@ -1026,7 +1026,7 @@
     },
     "NI": {
       "level": 1,
-      "updated": "2026-11-23T14:44:04+00:00",
+      "updated": "2026-12-04T20:54:37+00:00",
       "regional": false,
       "update": "Editorial change",
       "url": "https://travel.gc.ca/travelling/advisories"
