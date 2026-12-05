@@ -71,8 +71,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
           ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
-          V139_VISITOR_VERSION: ${{ vars.ALPINE_V139_VISITOR_VERSION }}
-          V139_VISITOR_TAG: ${{ vars.ALPINE_V139_VISITOR_TAG }}
+          V139_VISITOR_VERSION: 214878e7-bd70-481c-8ad1-a3ca1e3e405b
+          V139_VISITOR_TAG: alpine-v139-visitor-47516773412-1
           SUBJECT: ${{ github.event.head_commit.message }}
         run: |
           case "$SUBJECT" in
