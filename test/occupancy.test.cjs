@@ -134,6 +134,10 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
         await page.goto('https://app.example.test/');
         assert.doesNotMatch(await page.locator('[data-ae-header]').innerText(), /V13[789]/);
         assert.equal(await page.title(),'ALPINE EYE SECURITY');
+        assert.equal(await page.locator('#ss53-home-news').isVisible(),true);
+        assert.equal(await page.locator('#ss88-tip').isVisible(),true);
+        assert.equal(await page.locator('.ae-home-partner').isVisible(),true);
+        assert.equal(await page.locator('#ss53-home-news #load-news').isVisible(),true);
         await page.locator('[data-tab="more"]').click();
         const about=page.locator('[data-ae-about]');
         await about.locator('..').locator('..').locator(':scope > summary').click();
@@ -151,6 +155,9 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
         assert.match(await city.locator('.ss-occ-reading').innerText(),/^12/);
         assert.match(await city.locator('.ss-occ-status').innerText(),new RegExp(current));
         assert.equal(await city.locator('.ss-occ-band').isVisible(),false);
+        assert.equal(await city.locator('.ss-occ-percent').isVisible(),false);
+        assert.match(await city.locator('.ss-occ-source').innerText(),/Open Data Zürich.*|Europe\/Zurich/);
+        assert.equal(await city.locator('.ss-occ-trend svg').count(),0);
 
         const search=page.locator('#ss-occ-search');
         const filter=page.locator('.ss-occ-controls select');
@@ -186,6 +193,8 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
         await refresh.click();
         await city.locator('.ss-occ-reading').getByText(/^18/).waitFor();
         assert.equal(await city.locator('.ss-occ-trend svg polyline').count(),1);
+        assert.equal(await city.locator('.ss-occ-trend svg polygon').count(),1);
+        assert.equal(await city.locator('.ss-occ-chart-times span').count(),2);
         mode='closed';
         await page.clock.fastForward(61_000);
         await city.and(page.locator('[data-state=closed]')).waitFor();
