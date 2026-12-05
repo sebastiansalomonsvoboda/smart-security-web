@@ -328,6 +328,12 @@
   const dt = (value, lang) => Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString(lng(lang)) : t(lang,'unknownDate');
   const title = place => [...new Set([place.name, place.admin1, place.country].filter(Boolean))].join(', ');
   const day = () => new Date().toISOString().slice(0, 10);
+  const reportLabels={
+    de:['Bericht erstellen','Bitte Abreiseort und Reiseziel aus den Treffern auswählen.','Ausgewählt','KI-Empfehlungen werden geladen …','KI-Empfehlungen sind derzeit nicht verfügbar.'],
+    en:['Create report','Please select both places from the results.','Selected','Loading AI recommendations …','AI recommendations are currently unavailable.'],
+    fr:['Créer le rapport','Sélectionnez les deux lieux parmi les résultats.','Sélectionné','Chargement des recommandations IA…','Les recommandations IA sont momentanément indisponibles.'],
+    it:['Crea rapporto','Seleziona entrambi i luoghi tra i risultati.','Selezionato','Caricamento dei consigli IA…','I consigli IA non sono al momento disponibili.']
+  };
   const lock = '<span class="ss135-lock" aria-hidden="true"></span>';
   const field = (label, name, type, attributes = '') => `<label>${label}<input class="city-input" name="${name}" type="${type}" ${attributes}></label>`;
   const button = (label, attrs = '') => `<button class="btn soft" type="button" ${attrs}>${label}</button>`;
@@ -343,16 +349,21 @@
       <div class="ss135-actions">${button(t(lang,'report'),'data-go="travelreport"')}${button(t(lang,'alert'),'data-go="smartalert"')}</div></section>`;
   }
   function page(lang, alert) {
+    const searchField=name=>`<div data-ss135-lookup="${name}">
+      ${field(t(lang,name),name,'search','maxlength="120" required autocomplete="off"')}
+      ${button(t(lang,'find'),'data-ss135-find')}
+      <p role="status" data-ss135-lookup-status></p>
+      <div ${name==='destination'?'data-ss135-places':'data-ss135-origin-places'} data-ss135-lookup-results></div>
+    </div>`;
     return head(lang, lock + t(lang, alert ? 'alert' : 'report')) + `<section class="panel ss135-panel" data-ss135="${alert ? 'alert' : 'report'}">
       ${alert ? `<p>${t(lang,'alertNotice')}</p><p>${t(lang,'coverage')}</p><p>${t(lang,'serverPrivacy')}</p>` : `<p>${t(lang,'localPrivacy')}</p>`}
-      <form>${field(t(lang,'destination'),'destination','search','maxlength="120" required')}
-      ${alert ? '' : field(t(lang,'origin'),'origin','text','maxlength="120" required')}
+      <form>${alert?field(t(lang,'destination'),'destination','search','maxlength="120" required'):`${searchField('origin')}${searchField('destination')}`}
       <div class="ss135-fields">${field(t(lang,'arrival'),'start','date','required')}${field(t(lang,'departure'),'end','date','required')}</div>
       ${alert ? '' : `${field(t(lang,'accommodation'),'stay','text','maxlength="160"')}${field(t(lang,'preferences'),'preferences','text','maxlength="240"')}
       <label>${t(lang,'profiles')[0]}<select class="country-select" name="profile">${['general','family','business','outdoor','accessibility'].map(
         (id,index)=>`<option value="${id}">${t(lang,'profiles')[index+1]}</option>`).join('')}</select></label>
       <label><input name="ai" type="checkbox"> ${t(lang,'aiConsent')}</label>`}
-      <button class="btn" type="submit">${t(lang,'find')}</button><div data-ss135-places></div>
+      <button class="btn" type="submit">${alert?t(lang,'find'):reportLabels[lng(lang)][0]}</button>${alert?'<div data-ss135-places></div>':''}
       </form><p role="status" data-ss135-status></p>${alert ? '<div class="ss135-actions" data-ss135-settings></div><div data-ss135-history></div>' : '<p role="status" data-ss135-storage-status></p><div data-ss135-saved></div>'}</section>`;
   }
   async function json(target, options = {}) {
@@ -414,6 +425,12 @@
       ${url(item.href) ? `<a href="${escape(url(item.href))}" target="_blank" rel="noopener noreferrer">${escape(item.source)}</a>` : escape(item.source)}
       · ${escape(dt(item.update, lang))}</small></li>`).join('');
   }
+  function sectionBody(section,report,lang){
+    if(section.items.length)return `<ul class="ss135-pre">${sources(section.items,lang)}</ul>`;
+    const text=section.id==='ai'&&report.aiState==='pending'?reportLabels[lng(lang)][3]:
+      section.id==='ai'&&report.aiState==='unavailable'?reportLabels[lng(lang)][4]:t(lang,'missing');
+    return `<p>${text}</p>`;
+  }
   function draw(root, report, lang) {
     root.parentElement.querySelector('.ss135-report')?.remove();
     root.ss135ReportId = report.id;
@@ -423,7 +440,7 @@
       <small>${t(lang,'created')} · ${escape(dt(report.created,lang))}</small>
       ${report.preview ? `<p>${t(lang,'preview')}</p>` : ''}
       ${report.stay ? `<p>${t(lang,'accommodation')} · ${escape(report.stay)}</p>` : ''}${report.preferences ? `<p>${t(lang,'preferences')} · ${escape(report.preferences)}</p>` : ''}
-      ${report.sections.map(section => `<article><h3>${t(lang,section.id)}</h3>${section.items.length ? `<ul class="ss135-pre">${sources(section.items,lang)}</ul>` : `<p>${t(lang,'missing')}</p>`}
+      ${report.sections.map(section => `<article data-ss135-section="${escape(section.id)}"><h3>${t(lang,section.id)}</h3>${sectionBody(section,report,lang)}
       ${section.id === 'safety' && section.items.length ? '<p>' + t(lang,'nationalOnly') + '</p>' : section.id === 'webcams' ? button('LIVE VIEW','data-ss135-camera') : section.id === 'weather' && section.items.length ? '<p>' + t(lang,'noWeatherWarning') + '</p>' : ''}</article>`).join('')}
       <p><small>${t(lang,'reportNotice')}</small></p>
       <div class="ss135-actions">${button(t(lang,'save'),'data-ss135-save')}${button(t(lang,'share'),'data-ss135-share')}${button(t(lang,'print'),'data-ss135-print')}</div>`;
@@ -431,7 +448,7 @@
     const camera=node.querySelector('[data-ss135-camera]');
     if(camera) camera.onclick=()=>root.ss135Bridge.camera(report.place);
     node.querySelector('[data-ss135-save]').onclick = async () => {
-      const stored = {...report,sections:report.sections.map(section =>
+      const stored = {...report,aiState:report.aiState==='pending'?'unavailable':report.aiState,sections:report.sections.map(section =>
         ({...section,items:section.items.map(({preview,...item})=>item)}))};
       try{
         const ok = await save(items=>[stored,...items.filter(x => x.id !== report.id)].slice(0,30));
@@ -456,6 +473,24 @@
         }
       }
     };
+  }
+  async function enrichReport(root,report,values,lang){
+    const section=report.sections.find(value=>value.id==='ai');
+    let response;
+    try{
+      if(!report.preview)response=await reportGrant({
+        country:report.place.country_code,city:report.place.name,start:report.start,end:report.end,
+        lang:lng(lang),ai:true,profile:values.profile
+      });
+    }catch(error){root.ss135Bridge.diagnose?.('report_ai',error);}
+    if(typeof response?.text==='string'&&response.text.trim()){
+      section.items=[item(response.text,'AE INTELLIGENCE','',response.created)];
+      report.aiState='ready';
+    }else report.aiState='unavailable';
+    if(root.isConnected&&root.ss135ReportId===report.id){
+      root.nextElementSibling?.querySelector('[data-ss135-section="ai"]')?.lastElementChild
+        ?.replaceWith(document.createRange().createContextualFragment(sectionBody(section,report,lang)));
+    }
   }
   function storageStatus(root,lang,success){
     if(!root.isConnected)return;
@@ -530,13 +565,10 @@
   async function report(root, values, place, lang) {
     const params = new URLSearchParams({ lat:place.latitude, lon:place.longitude, radius:10 });
     const configured = (await configuration())?.api === '/api/v135';
-    const grant = configured ? reportGrant({
-      country:place.country_code, city:place.name, start:values.start, end:values.end, lang:lng(lang), ai:values.ai === 'on', ...(values.ai === 'on' ? {profile:values.profile} : {})
-    }) : Promise.resolve(null);
-    const [recommendation, [official, news, cameras, weather]] = await Promise.all([grant,Promise.allSettled([
+    const [official, news, cameras, weather] = await Promise.allSettled([
       feed('multi-advisories.json'), feed('news.json'), json(root.ss135Bridge.cameraApi + '/cameras?' + params),
       configured ? api('/weather','POST',{lat:place.latitude,lon:place.longitude,start:values.start,end:values.end}) : Promise.resolve(null)
-    ])]);
+    ]);
     const now = new Date().toISOString();
     const code = place.country_code;
     const levels = {
@@ -564,12 +596,11 @@
     const emergency = country?.emergency_verified && url(country.source)
       ? [item([country.general,country.police,country.fire,country.ambulance].filter(Boolean).join(' · '),'SMART SECURITY',country.source,country.checked_on)]
       : [];
-    const ai = recommendation?.text ? [item(recommendation.text,'AE INTELLIGENCE','',recommendation.created)] : [];
     const check = root.ss135Bridge.checklist(values).map(text => item(text,'SMART SECURITY','',now));
     const weatherItems = (weather.value?.days || []).map(x => item(
       x.date + ' · ' + x.min + '–' + x.max + ' °C · ' + x.rain + ' mm',
       'Open-Meteo', 'https://open-meteo.com/', weather.value.checked));
-    const sections = [['safety',officialItems.slice(0,1)],['official',officialItems],['news',localNews],['weather',weatherItems],['fares',[]],['webcams',cameraItems],['hospitals',[]],['emergency',emergency],['culture',[]],['ai',ai],['checklist',check]];
+    const sections = [['safety',officialItems.slice(0,1)],['official',officialItems],['news',localNews],['weather',weatherItems],['fares',[]],['webcams',cameraItems],['hospitals',[]],['emergency',emergency],['culture',[]],['ai',[]],['checklist',check]];
     return { id:crypto.randomUUID(), place, destination:title(place), origin:values.origin, stay:values.stay, preferences:values.preferences,
       start:values.start, end:values.end, created:now, preview:!configured, sections:sections.map(([id,items]) => ({id,items})) };
   }
@@ -649,13 +680,129 @@
       } catch { status.textContent = t(lang,'unavailable'); }
     };
   }
+  function validPlaces(raw){
+    return raw.filter(place=>place&&typeof place.name==='string'&&place.name.trim()&&
+      typeof place.country_code==='string'&&/^[a-z]{2}$/i.test(place.country_code)&&
+      Number.isFinite(place.latitude)&&Number.isFinite(place.longitude))
+      .map(place=>({...place,country_code:place.country_code.toUpperCase(),
+        admin1:typeof place.admin1==='string'?place.admin1:'',
+        country:typeof place.country==='string'?place.country:''}));
+  }
+  function placeError(lang,error){
+    return error.message==='place_access_required'?({
+      de:'Die Sitzung kann nicht bestätigt werden. Bitte erneut anmelden.',
+      en:'The session could not be verified. Please sign in again.',
+      fr:'La session n’a pas pu être vérifiée. Veuillez vous reconnecter.',
+      it:'Impossibile verificare la sessione. Accedi di nuovo.'
+    })[lng(lang)]:t(lang,'unavailable');
+  }
+  function mountPlaceLookup(group,bridge){
+    const {lang}=bridge;
+    const field=group.querySelector('input');
+    const button=group.querySelector('[data-ss135-find]');
+    const status=group.querySelector('[data-ss135-lookup-status]');
+    const results=group.querySelector('[data-ss135-lookup-results]');
+    let selected,controller;
+    function reset(){
+      controller?.abort();
+      controller=null;
+      selected=null;
+      status.textContent='';
+      results.replaceChildren();
+      button.disabled=false;
+    }
+    field.addEventListener('input',reset);
+    field.addEventListener('keydown',event=>{
+      if(event.key==='Enter'){event.preventDefault();button.click();}
+    });
+    button.onclick=async()=>{
+      reset();
+      const query=field.value.trim();
+      if(!query){status.textContent=t(lang,'missing');return;}
+      const request=controller=new AbortController();
+      const current=()=>group.isConnected&&controller===request&&!request.signal.aborted;
+      button.disabled=true;
+      status.textContent='…';
+      try{
+        const raw=await bridge.places(query,request.signal);
+        if(!current())return;
+        const places=validPlaces(raw);
+        const buttons=document.createDocumentFragment();
+        for(const place of places.slice(0,8)){
+          const choice=document.createElement('button');
+          choice.type='button';
+          choice.className='btn soft full';
+          choice.textContent=title(place);
+          choice.onclick=()=>{
+            if(!current())return;
+            selected=place;
+            field.value=title(place);
+            results.replaceChildren();
+            status.textContent=reportLabels[lng(lang)][2]+': '+title(place);
+          };
+          buttons.append(choice);
+        }
+        results.replaceChildren(buttons);
+        status.textContent=t(lang,places.length?'confirm':'missing');
+        bridge.diagnose?.('place_rendered',{field:field.name,received:raw.length,valid:places.length,displayed:results.children.length});
+      }catch(error){
+        if(current()){
+          status.textContent=placeError(lang,error);
+          bridge.diagnose?.('place_lookup_'+field.name,error);
+        }
+      }finally{if(current())button.disabled=false;}
+    };
+    return ()=>selected;
+  }
+  function mountReport(root,bridge){
+    const {lang}=bridge;
+    const form=root.querySelector('form');
+    const origin=mountPlaceLookup(form.querySelector('[data-ss135-lookup="origin"]'),bridge);
+    const destination=mountPlaceLookup(form.querySelector('[data-ss135-lookup="destination"]'),bridge);
+    const submit=form.querySelector('[type=submit]');
+    const status=root.querySelector('[data-ss135-status]');
+    let revision=0,busy=false;
+    form.addEventListener('input',()=>{revision++;status.textContent='';});
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if(busy)return;
+      const start=origin(),place=destination();
+      if(!start||!place){status.textContent=reportLabels[lng(lang)][1];return;}
+      const values=Object.fromEntries(new FormData(form));
+      if(!values.start||!values.end||values.end<values.start){status.textContent=t(lang,'invalid');return;}
+      values.origin=title(start);
+      const request=++revision;
+      const current=()=>form.isConnected&&revision===request;
+      busy=submit.disabled=true;
+      status.textContent='…';
+      try{
+        const result=await report(root,values,place,lang);
+        if(!current())return;
+        if(values.ai==='on')result.aiState='pending';
+        draft=result;
+        draw(root,result,lang);
+        status.textContent='';
+        if(values.ai==='on')void enrichReport(root,result,values,lang);
+      }catch(error){
+        if(current()){
+          status.textContent=t(lang,'unavailable');
+          bridge.diagnose?.('report_create',error);
+        }
+      }finally{
+        busy=false;
+        if(root.isConnected)submit.disabled=false;
+      }
+    });
+    void saved(root,lang);
+    if(draft)draw(root,draft,lang);
+  }
   function mount(root, bridge) {
     if (!root || root.ss135Bridge) return;
     root.ss135Bridge = bridge;
     const { lang } = bridge;
     const alert = root.dataset.ss135 === 'alert';
-    if (alert) alerts(root,lang).catch(() => {});
-    else { saved(root,lang); if (draft) draw(root,draft,lang); }
+    if(!alert){mountReport(root,bridge);return;}
+    alerts(root,lang).catch(() => {});
     const form = root.querySelector('form');
     const status = root.querySelector('[data-ss135-status]');
     const submit=form.querySelector('[type=submit]');
@@ -688,12 +835,7 @@
         const raw=await bridge.places(values.destination.trim(),controller.signal);
         if(!current())return;
         stage='place_mapping';
-        const places=raw.filter(place=>place&&typeof place.name==='string'&&place.name.trim()&&
-          typeof place.country_code==='string'&&/^[a-z]{2}$/i.test(place.country_code)&&
-          Number.isFinite(place.latitude)&&Number.isFinite(place.longitude))
-          .map(place=>({...place,country_code:place.country_code.toUpperCase(),
-            admin1:typeof place.admin1==='string'?place.admin1:'',
-            country:typeof place.country==='string'?place.country:''}));
+        const places=validPlaces(raw);
         stage='place_render';
         const buttons=document.createDocumentFragment();
         for (const place of places.slice(0,8)) {
@@ -707,13 +849,8 @@
             submit.disabled = true;
             status.textContent = '…';
             try {
-              if (alert) {
-                await api('/alerts','POST',{ country:place.country_code, place:title(place), start:values.start, end:values.end });
-                if (form.isConnected && request === revision) { status.textContent = ''; await alerts(root,lang); }
-              } else {
-                const result = await report(root,values,place,lang);
-                if (form.isConnected && request === revision) { draft = result; draw(root,result,lang); status.textContent = ''; }
-              }
+              await api('/alerts','POST',{ country:place.country_code, place:title(place), start:values.start, end:values.end });
+              if(current()){status.textContent='';await alerts(root,lang);}
             } catch(error) {
               if(current()){
                 status.textContent=t(lang,'unavailable');
@@ -730,12 +867,7 @@
       } catch(error) {
         if(current()&&!controller.signal.aborted){
           bridge.diagnose?.(stage,error);
-          status.textContent=error.message==='place_access_required'?({
-            de:'Die Sitzung kann nicht bestätigt werden. Bitte erneut anmelden.',
-            en:'The session could not be verified. Please sign in again.',
-            fr:'La session n’a pas pu être vérifiée. Veuillez vous reconnecter.',
-            it:'Impossibile verificare la sessione. Accedi di nuovo.'
-          })[lng(lang)]:t(lang,'unavailable');
+          status.textContent=placeError(lang,error);
         }
       }
       finally { if(current())submit.disabled=false; }

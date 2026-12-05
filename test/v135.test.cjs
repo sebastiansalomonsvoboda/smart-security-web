@@ -76,7 +76,7 @@ for (const [lang,heading,missing] of [
         }
         if(url.hostname==='imgproxy.windy.com') return route.fulfill({contentType:'image/svg+xml',
           body:'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"/>'});
-        if(url.hostname==='geocoding-api.open-meteo.com') return route.fulfill({json:{results:[place]}});
+        if(url.hostname==='geocoding-api.open-meteo.com') return route.fulfill({json:{results:[url.searchParams.get('name')==='Zürich'?{...place,name:'Zürich'}:place]}});
         if(url.origin===cameraApi && url.pathname==='/providers') return route.fulfill({json:{providers:[]}});
         if(url.origin===cameraApi && url.pathname==='/cameras') return route.fulfill({json:{webcams:[webcam],nextOffset:null}});
         return route.abort();
@@ -162,13 +162,16 @@ for (const [lang,heading,missing] of [
       await report.locator('[name="stay"]').fill('PRIVATE FIXTURE');
       await report.locator('[name="profile"]').selectOption('family');
       await report.locator('[name="ai"]').check();
-      await report.locator('[type="submit"]').click();
+      await report.locator('[data-ss135-lookup="origin"] [data-ss135-find]').click();
+      await report.locator('[data-ss135-origin-places] button').click();
+      await report.locator('[data-ss135-lookup="destination"] [data-ss135-find]').click();
       await report.locator('[data-ss135-places] button').click();
+      await report.locator('[type="submit"]').click();
       const generated=page.locator('.ss135-report');
       await generated.waitFor();
       assert.match(await generated.textContent(),new RegExp(heading));
       assert.match(await generated.textContent(),new RegExp(missing));
-      assert.match(await generated.textContent(),/Test recommendation/);
+      await generated.getByText('Test recommendation').waitFor();
       assert.match(await generated.textContent(),/112/);
       assert.equal(await generated.locator('img.ss135-preview').count(),1);
       assert.equal(calls.length,lang==='de'?3:1);

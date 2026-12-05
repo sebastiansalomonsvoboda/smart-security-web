@@ -2925,7 +2925,7 @@ function render(keepScroll=false){ss95ReleaseViewport();botStopSpeaking();const 
   form.elements.start.value=new Date(Date.now()+86400000).toISOString().slice(0,10);
   form.elements.end.value=new Date(Date.now()+8*86400000).toISOString().slice(0,10);
   form.elements.ai.checked=false;
-  form.querySelector('[type="submit"]').click();
+  form.querySelectorAll('[data-ss135-find]').forEach(button=>button.click());
  },{once:true});
  window.addEventListener('hashchange',()=>{if(location.hash.toLowerCase()==='#smartalert'){state.tab='smartalert';state.topic=null;render();return;}if(location.hash.toLowerCase()==='#liveview'){ssLiveviewBack='more';state.tab='liveview';state.topic=null;render();}else if(!location.hash&&state.tab==='liveview'){state.tab='home';state.topic=null;render();}});
  render();

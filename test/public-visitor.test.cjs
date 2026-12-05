@@ -333,32 +333,32 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
         assert.ok([arrival,departure].every(field=>field.x>=form.x-1&&field.x+field.width<=form.x+form.width+1));
         assert.equal(await report.locator('.ss135-fields').evaluate(fields=>fields.scrollWidth<=fields.clientWidth),true);
       }
-      await report.locator('[type="submit"]').click();
+      await report.locator('[data-ss135-lookup="destination"] [data-ss135-find]').click();
       await report.locator('[data-ss135-places]').getByRole('button',{name:/London/}).waitFor();
       assert.equal(geo,2);
       assert.equal(direct,0);
       releaseStorage();
       await report.locator('[data-ss135-storage-status]').getByText(/derzeit nicht verfügbar/).waitFor();
-      assert.doesNotMatch(await report.locator('[data-ss135-status]').textContent(),/nicht verfügbar/);
+      assert.doesNotMatch(await report.locator('[data-ss135-lookup="destination"] [data-ss135-lookup-status]').textContent(),/nicht verfügbar/);
       assert.ok(await report.locator('[data-ss135-places]').getByRole('button',{name:/London/}).isVisible());
       geoMode='unauthorized';
-      await report.locator('[type="submit"]').click();
-      await report.locator('[data-ss135-status]').getByText(/Bitte erneut anmelden/).waitFor();
+      await report.locator('[data-ss135-lookup="destination"] [data-ss135-find]').click();
+      await report.locator('[data-ss135-lookup="destination"] [data-ss135-lookup-status]').getByText(/Bitte erneut anmelden/).waitFor();
       assert.equal(direct,0);
       geoMode='browser-fallback';
-      await report.locator('[type="submit"]').click();
+      await report.locator('[data-ss135-lookup="destination"] [data-ss135-find]').click();
       await report.locator('[data-ss135-places]').getByRole('button',{name:/London/}).waitFor();
       assert.equal(direct,1);
       geoMode='race';
       const old=page.waitForRequest(req=>req.url().includes('q=London'));
-      await report.locator('[type="submit"]').click();
+      await report.locator('[data-ss135-lookup="destination"] [data-ss135-find]').click();
       await old;
       await report.locator('[name="destination"]').fill('Paris');
-      await report.locator('[type="submit"]').click();
+      await report.locator('[data-ss135-lookup="destination"] [data-ss135-find]').click();
       await report.locator('[data-ss135-places]').getByRole('button',{name:'Paris'}).waitFor();
       releaseOld();
       assert.equal(await report.locator('[data-ss135-places] button').count(),1);
-      assert.doesNotMatch(await report.locator('[data-ss135-status]').textContent(),/nicht verfügbar/);
+      assert.doesNotMatch(await report.locator('[data-ss135-lookup="destination"] [data-ss135-lookup-status]').textContent(),/nicht verfügbar/);
     }finally{await browser.close();}
   });
 }
@@ -434,7 +434,7 @@ test('iPhone form diagnostic submits its real GET through the Worker to a live g
       localStorage.setItem('ss-lang','de');
     });
     const scope='a'.repeat(43),key=Buffer.alloc(32,7).toString('base64url');
-    let reportCalls=0;
+    let reportCalls=0,denyAI=false;
     const requests=[];
     await page.route('**/*',async route=>{
       const url=new URL(route.request().url());
@@ -451,9 +451,10 @@ test('iPhone form diagnostic submits its real GET through the Worker to a live g
         reportCalls++;
         const submitted=route.request().postDataJSON();
         assert.equal(route.request().method(),'POST');
-        assert.equal(submitted.ai,false);
+        assert.equal(submitted.ai,true);
         assert.match(submitted.city,/London/i);
-        return route.fulfill({json:{text:'',created:new Date().toISOString()}});
+        if(denyAI)return route.fulfill({status:403,json:{error:'premium_required'}});
+        return route.fulfill({json:{text:'Fixture London advice',created:new Date().toISOString()}});
       }
       if(url.pathname.startsWith('/api/'))return route.fulfill({status:404});
       const asset=url.pathname==='/app'?'index.html':url.pathname.slice(1);
@@ -461,18 +462,36 @@ test('iPhone form diagnostic submits its real GET through the Worker to a live g
       try{return route.fulfill({contentType,body:readFileSync(join('staging/.visitor-assets',asset))});}
       catch{return route.fulfill({status:404});}
     });
-    await page.goto(origin+'/app#travelreport-check');
-    await page.locator('[data-ss135-places]').getByRole('button',{name:/London/i}).first().waitFor();
+    const checkUrl=origin+'/app#travelreport-check';
+    const form=page.locator('[data-ss135="report"]');
+    const choosePlaces=async()=>{
+      await page.locator('[data-ss135-origin-places]').getByRole('button',{name:/Zürich|Zurich/i}).first().click();
+      await page.locator('[data-ss135-places]').getByRole('button',{name:/London/i}).first().click();
+    };
+    await page.goto(checkUrl);
+    await choosePlaces();
     const trace=(await page.locator('#ae-travel-lookup-check').textContent()).trim().split('\n').map(line=>JSON.parse(line));
     assert.equal(trace[0].timeoutApi,false);
     assert.ok(trace.some(row=>row.stage==='response'&&row.status===200));
-    assert.ok(trace.some(row=>row.stage==='place_rendered'&&row.received>=row.displayed&&row.displayed>0));
-    assert.ok(requests.length&&requests.every(row=>JSON.stringify(row)===JSON.stringify(['GET','London','de'])));
-    await page.locator('[data-ss135-places]').getByRole('button',{name:/London/i}).first().click();
-    await page.locator('.ss135-report').getByText(/Zürich/).first().waitFor();
-    assert.equal(reportCalls,1);
+    assert.deepEqual(new Set(trace.filter(row=>row.stage==='place_rendered'&&row.displayed>0).map(row=>row.field)),
+      new Set(['origin','destination']));
+    assert.ok(requests.every(row=>row[0]==='GET'&&['London','Zürich'].includes(row[1])&&row[2]==='de'));
+    await form.locator('[type=submit]').click();
+    await page.locator('.ss135-report').getByText(/Zürich|Zurich/).first().waitFor();
+    assert.equal(reportCalls,0);
     await page.locator('[data-ss135-save]').click();
     await page.locator('[data-ss135-saved] button').filter({hasText:/London/i}).waitFor();
+    await form.locator('[name=ai]').check();
+    await form.locator('[type=submit]').click();
+    await page.locator('.ss135-report').getByText('Fixture London advice').waitFor();
+    assert.equal(reportCalls,1);
+    await page.locator('[data-ss135-save]').click();
+    await page.waitForFunction(()=>document.querySelectorAll('[data-ss135-saved] button').length===4);
+    denyAI=true;
+    await form.locator('[type=submit]').click();
+    await page.locator('.ss135-report').getByText(/KI-Empfehlungen sind derzeit nicht verfügbar/).waitFor();
+    assert.match(await page.locator('.ss135-report h2').textContent(),/London/i);
+    assert.equal(reportCalls,2);
     const address='ae-report-v1:'+scope;
     const stored=await page.evaluate(address=>localStorage.getItem(address),address);
     assert.doesNotMatch(stored,/London|Zürich/);
@@ -480,14 +499,24 @@ test('iPhone form diagnostic submits its real GET through the Worker to a live g
     const aes=await crypto.subtle.importKey('raw',Buffer.from(key,'base64url'),'AES-GCM',false,['decrypt']);
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:Buffer.from(sealed.iv,'base64'),additionalData:Buffer.from(address)},aes,
       Buffer.from(sealed.data,'base64'));
-    assert.match(JSON.parse(Buffer.from(plain).toString())[0].destination,/London/i);
+    const reports=JSON.parse(Buffer.from(plain).toString());
+    assert.equal(reports.length,2);
+    assert.ok(reports.every(report=>/London/i.test(report.destination)&&/Zürich|Zurich/i.test(report.origin)));
+    await page.reload();
+    const saved=page.locator('[data-ss135-saved] button').filter({hasText:/London/i});
+    await saved.first().click();
+    await page.locator('.ss135-report').getByText('Fixture London advice').waitFor();
+    await saved.last().click();
+    assert.equal(await page.locator('.ss135-report').getByText('Fixture London advice').count(),0);
+    await page.locator('[data-ss135-places] button').first().waitFor();
+
     await page.evaluate(()=>{
       document.createDocumentFragment=()=>{throw Error('Synthetic result-render exception');};
     });
-    await page.locator('[data-ss135="report"] button[type="submit"]').click();
+    await page.locator('[data-ss135-lookup="destination"] [data-ss135-find]').click();
     await page.locator('#ae-travel-lookup-check').getByText(/Synthetic result-render exception/).waitFor();
     const diagnostic=await page.locator('#ae-travel-lookup-check').textContent();
-    const failure=diagnostic.trim().split('\n').map(line=>JSON.parse(line)).find(row=>row.stage==='place_render'&&row.stack);
+    const failure=diagnostic.trim().split('\n').map(line=>JSON.parse(line)).find(row=>row.stage==='place_lookup_destination'&&row.stack);
     assert.match(failure.stack,/Synthetic result-render exception/);
     assert.match(failure.stack,/v135\.js/);
   }finally{await browser.close();}
