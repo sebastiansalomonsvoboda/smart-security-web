@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-05T07:45:45.221021+00:00"
+      "checked_at": "2026-12-05T13:38:13.637743+00:00"
     },
     "AU": {
       "generated": null,
@@ -1302,7 +1302,7 @@
         },
         "SN": {
           "level": 1,
-          "updated": "2026-05-06",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/senegal"
         },
         "RS": {
@@ -1312,12 +1312,12 @@
         },
         "SC": {
           "level": 0,
-          "updated": "2026-10-28",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/seychelles"
         },
         "SL": {
           "level": 1,
-          "updated": "2026-10-14",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/sierra-leone"
         },
         "SG": {
@@ -1337,7 +1337,7 @@
         },
         "ZA": {
           "level": 1,
-          "updated": "2026-09-08",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/south-africa"
         },
         "KR": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-05T07:45:45.221021+00:00"
+      "checked_at": "2026-12-05T13:38:13.637743+00:00"
     }
   }
 }
