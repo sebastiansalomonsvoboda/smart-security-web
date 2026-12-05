@@ -132,10 +132,12 @@ export async function withTimeout(ms, run) {
   finally { clearTimeout(timer); }
 }
 
+const zurichDownloadProxy='https://proxy-server.datopian.com';
+const zurichDownloadStorage='https://83025b28472d6aa2bf5ae59f3724aa78.eu.r2.cloudflarestorage.com';
 const zurichOrigins = new Set([
   'https://data.stadt-zuerich.ch',
   'https://ckan-prod.zurich.datopian.com',
-  'https://proxy-server.datopian.com'
+  zurichDownloadProxy
 ]);
 
 export async function fetchZurichCsv(fetcher=fetch, signal){
@@ -146,8 +148,10 @@ export async function fetchZurichCsv(fetcher=fetch, signal){
       const target=response.headers.get('location');
       await response.body?.cancel();
       if(!target) throw Error('Zürich feed redirect without a destination.');
+      const previous=url.origin;
       url=new URL(target,url);
-      if(!zurichOrigins.has(url.origin)||url.username||url.password){
+      const storageRedirect=previous===zurichDownloadProxy && url.origin===zurichDownloadStorage;
+      if((!zurichOrigins.has(url.origin)&&!storageRedirect)||url.username||url.password){
         throw Error('Zürich feed redirects to an unverified origin: '+url.origin);
       }
       continue;
