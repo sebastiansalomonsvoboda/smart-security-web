@@ -34,33 +34,33 @@ replace the existing Access application to work around this. [Cloudflare API](ht
 
 Exact paths for the existing destinations:
 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
+- `/`
+- `/index.html`
+- `/v135.css`
+- `/v135.js`
+- `/v135-config.json`
+- `/v135.webmanifest`
+- `/sw.js`
+- `/ai-config.json`
+- `/advisories.json`
+- `/multi-advisories.json`
+- `/news.json`
+- `/occupancy/data.mjs`
+- `/occupancy/ui.mjs`
+- `/icons/ALPINE_EYE_AppIcon_1024.png`
+- `/icons/ALPINE_EYE_AppIcon_16.png`
+- `/icons/ALPINE_EYE_AppIcon_192.png`
+- `/icons/ALPINE_EYE_AppIcon_32.png`
+- `/icons/ALPINE_EYE_AppIcon_512.png`
+- `/icons/ALPINE_EYE_AppleTouchIcon_180.png`
+- `/icons/ALPINE_EYE_Favicon.ico`
+- `/icons/ALPINE_EYE_Favicon.svg`
+- `/icons/ALPINE_EYE_Maskable_192.png`
+- `/icons/ALPINE_EYE_Maskable_512.png`
+- `/icons/ALPINE_EYE_Master.svg`
+- `/icons/smart-security-192.png`
+- `/icons/smart-security-512.png`
+- `/api/occupancy`
 
 ## Release and rollback
 
