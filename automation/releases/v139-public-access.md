@@ -68,7 +68,7 @@ Exact paths for the existing destinations:
 
 The read-only incident run confirmed the edge redirects and the deployed versions. Cloudflare's Telemetry Query API returned HTTP 403. The prepared feed release adds a private `/app/live-feed-check` endpoint. It first performs the existing production backend Access check, then exercises the Worker fetch path with fixed London, Winterthur and country-feed requests. Its no-store response includes only result flags, HTTP statuses and safe failure categories. It does not issue a search for the account's data. No exception is added to the 27-path list.
 
-An authenticated, worker-confirmed geocoder source failure can use the same source through the browser network. The browser omits credentials and referrer. An Access redirect or denial requires sign-in and never takes that fallback. Unavailable live news sources retain the existing separately dated country feed.
+An authenticated, worker-confirmed geocoder source failure can use the same source through the browser network. The browser omits credentials and referrer. An Access redirect or denial requires sign-in and never takes that fallback. Unavailable live news sources retain the separately dated country feed. If the Worker also reports that the published feed is unreachable, the browser can retrieve the same public feed directly without credentials or a referrer.
 
 ### Browser cache and hotfix verification
 

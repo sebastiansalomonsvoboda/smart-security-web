@@ -2267,7 +2267,21 @@ async function fetchNews(){
  ss109Load(true);
  if(newsBusy)return;newsBusy=true;newsAttemptAt=Date.now();updateNewsCard();
  const urls=[document.body.hasAttribute('data-ae-protected-feeds')?'/api/news-rss?source=published':NEWS_REMOTE];if(location.protocol.startsWith('http'))urls.unshift(new URL('news.json',location.href).href);
- async function candidate(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);try{const resp=await fetch(url,{cache:'no-store',signal:controller.signal});if(!resp.ok)throw Error('HTTP '+resp.status);const obj=await resp.json();const age=feedAge(obj?.fetched_at);if(obj?.version!==1||!obj.countries||typeof obj.countries!=='object'||!Number.isFinite(age)||age< -3600000||age>7*86400000)throw Error('Invalid feed');return obj;}finally{clearTimeout(timer);}}
+ async function candidate(url){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  const options={cache:'no-store',signal:controller.signal};
+  try{
+   let resp=await fetch(url,options);
+   if(url==='/api/news-rss?source=published'&&resp.status===502&&
+     (await resp.json().catch(()=>null))?.error==='source_unavailable'){
+    resp=await fetch(NEWS_REMOTE,{...options,credentials:'omit',referrerPolicy:'no-referrer'});
+   }
+   if(!resp.ok)throw Error('HTTP '+resp.status);
+   const obj=await resp.json(),age=feedAge(obj?.fetched_at);
+   if(obj?.version!==1||!obj.countries||typeof obj.countries!=='object'||!Number.isFinite(age)||age< -3600000||age>7*86400000)throw Error('Invalid feed');
+   return obj;
+  }finally{clearTimeout(timer);}
+ }
  try{const results=(await Promise.allSettled(urls.map(candidate))).filter(x=>x.status==='fulfilled').map(x=>x.value);if(!results.length)throw Error('No feed');results.sort((a,b)=>Date.parse(b.fetched_at)-Date.parse(a.fetched_at));const obj=results[0];if(!state.newsPayload||Date.parse(obj.fetched_at)>=Date.parse(state.newsPayload.fetched_at||0))state.newsPayload=obj;state.newsStatus='ok';}
  catch(err){state.newsStatus='error';}finally{newsBusy=false;updateNewsCard();ss109Load(false);}
 }
