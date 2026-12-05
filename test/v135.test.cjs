@@ -202,6 +202,7 @@ for (const [lang,heading,missing] of [
       await page.locator('.back[data-go="travelreport"]').click();
       await generated.waitFor();
       await report.locator('[data-ss135-saved] button').last().click();
+      await report.locator('[data-ss135-saved] button').last().waitFor({state:'hidden'});
       assert.equal(await report.locator('[data-ss135-saved] button').count(),0);
 
       await page.locator('.back[data-go="more"]').click();

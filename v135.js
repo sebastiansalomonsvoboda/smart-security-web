@@ -254,14 +254,65 @@
     catch { return ''; }
   };
   const storageKey = 'ss135-reports';
+  const protectedStorage=document.querySelector('meta[name="alpine-report-archive-key"]')!==null;
   let config;
   let draft;
   let memory = [];
-  function rows() {
+  const fromBase64=value=>Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')),char=>char.charCodeAt(0));
+  const toBase64=buffer=>btoa(Array.from(new Uint8Array(buffer),byte=>String.fromCharCode(byte)).join(''));
+  async function storageSession(){
+    const response=await fetch('/app/report-storage',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
+    if(!response.ok) throw Error('Report storage unavailable');
+    const session=await response.json();
+    if(![session.scope,session.key].every(value=>/^[A-Za-z0-9_-]{43}$/.test(value??''))) throw Error('Report storage unavailable');
+    return session;
+  }
+  const initialScope=protectedStorage?storageSession().then(session=>session.scope,()=>null):null;
+  async function reportVault(){
+    if(!await window.alpineReportQuarantine) throw Error('Legacy report archive unavailable');
+    const session=await storageSession();
+    if(session.scope!==await initialScope) throw Error('Report account changed');
+    return {
+      address:'ae-report-v1:'+session.scope,
+      key:await crypto.subtle.importKey('raw',fromBase64(session.key),'AES-GCM',false,['encrypt','decrypt'])
+    };
+  }
+  async function openReports({address,key},stored){
+      if(stored===null) return [];
+      const sealed=JSON.parse(stored);
+      const plain=await crypto.subtle.decrypt({
+        name:'AES-GCM',iv:fromBase64(sealed.iv),additionalData:new TextEncoder().encode(address)
+      },key,fromBase64(sealed.data));
+      const records=JSON.parse(new TextDecoder().decode(plain));
+      if(!Array.isArray(records)) throw Error('Invalid encrypted report records');
+      return records;
+  }
+  async function rows() {
+    if(protectedStorage){
+      const vault=await reportVault();
+      return openReports(vault,localStorage.getItem(vault.address));
+    }
     try { const saved = JSON.parse(localStorage.getItem(storageKey) || '[]'); return Array.isArray(saved) ? saved : []; }
     catch { return memory; }
   }
-  function save(items) {
+  async function save(update) {
+    if(protectedStorage){
+      const vault=await reportVault();
+      const {address,key}=vault;
+      for(let attempt=0;attempt<3;attempt++){
+        const prior=localStorage.getItem(address);
+        const items=update(await openReports(vault,prior));
+        const iv=crypto.getRandomValues(new Uint8Array(12));
+        const data=await crypto.subtle.encrypt({
+          name:'AES-GCM',iv,additionalData:new TextEncoder().encode(address)
+        },key,new TextEncoder().encode(JSON.stringify(items)));
+        if(prior!==localStorage.getItem(address)) continue;
+        localStorage.setItem(address,JSON.stringify({iv:toBase64(iv),data:toBase64(data)}));
+        return true;
+      }
+      return false;
+    }
+    const items=update(await rows());
     memory = items;
     try { localStorage.setItem(storageKey, JSON.stringify(items)); return true; }
     catch { return false; }
@@ -373,12 +424,14 @@
       <div class="ss135-actions">${button(t(lang,'save'),'data-ss135-save')}${button(t(lang,'share'),'data-ss135-share')}${button(t(lang,'print'),'data-ss135-print')}</div>`;
     root.after(node);
     node.querySelector('[data-ss135-camera]').onclick = () => root.ss135Bridge.camera(report.place);
-    node.querySelector('[data-ss135-save]').onclick = () => {
+    node.querySelector('[data-ss135-save]').onclick = async () => {
       const stored = {...report,sections:report.sections.map(section =>
         ({...section,items:section.items.map(({preview,...item})=>item)}))};
-      const ok = save([stored,...rows().filter(x => x.id !== report.id)].slice(0,30));
-      root.querySelector('[role=status]').textContent = ok ? t(lang,'saved') : t(lang,'unavailable');
-      saved(root, lang);
+      try{
+        const ok = await save(items=>[stored,...items.filter(x => x.id !== report.id)].slice(0,30));
+        root.querySelector('[role=status]').textContent = ok ? t(lang,'saved') : t(lang,'unavailable');
+        await saved(root,lang);
+      }catch{root.querySelector('[role=status]').textContent=t(lang,'unavailable');}
     };
     node.querySelector('[data-ss135-print]').onclick = () => {
       document.body.classList.add('ss135-print');
@@ -395,23 +448,61 @@
       }
     };
   }
-  function saved(root, lang) {
+  async function saved(root, lang) {
     const host = root.querySelector('[data-ss135-saved]');
-    const reports = rows();
+    let reports;
+    try{reports=await rows();}
+    catch{
+      host.replaceChildren();
+      root.querySelector('[role=status]').textContent=t(lang,'unavailable');
+      return;
+    }
+    if(!root.isConnected) return;
     host.innerHTML = reports.length ? `<h3>${t(lang,'saved')}</h3>` : '';
     for (const report of reports) {
       const row = document.createElement('div');
       row.className = 'ss135-actions';
       row.innerHTML = button(escape(report.destination)) + button(t(lang,'delete'));
       row.firstElementChild.onclick = () => draw(root, report, lang);
-      row.lastElementChild.onclick = () => {
-        if (!save(rows().filter(x => x.id !== report.id))) return;
-        if (draft?.id === report.id) draft = null;
-        if (root.ss135ReportId === report.id) root.nextElementSibling?.remove();
-        saved(root,lang);
+      row.lastElementChild.onclick = async () => {
+        try{
+          if (!await save(items=>items.filter(x => x.id !== report.id))){
+            root.querySelector('[role=status]').textContent=t(lang,'unavailable');
+            return;
+          }
+          if (draft?.id === report.id) draft = null;
+          if (root.ss135ReportId === report.id) root.nextElementSibling?.remove();
+          await saved(root,lang);
+        }catch{root.querySelector('[role=status]').textContent=t(lang,'unavailable');}
       };
       host.append(row);
     }
+  }
+  if(protectedStorage){
+    function concealReports(conceal){
+      for(const element of document.querySelectorAll('.ss135-report,[data-ss135-saved]')){
+        element.style.visibility=conceal?'hidden':'';
+      }
+    }
+    async function recheckReportSession(){
+      try{
+        const session=await storageSession();
+        if(session.scope===await initialScope){
+          if(document.visibilityState==='visible') concealReports(false);
+          return;
+        }
+      }catch{}
+      draft=null;
+      document.querySelector('.ss135-report')?.remove();
+      document.querySelector('[data-ss135-saved]')?.replaceChildren();
+      location.reload();
+    }
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState==='visible') void recheckReportSession();
+      else concealReports(true);
+    });
+    window.addEventListener('pagehide',()=>concealReports(true));
+    window.addEventListener('pageshow',event=>{if(event.persisted) void recheckReportSession();});
   }
   const item = (text, source, href, update) => ({ text, source, href, update });
   async function report(root, values, place, lang) {

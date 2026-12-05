@@ -1,5 +1,6 @@
 import {createOccupancyService} from '../occupancy/data.mjs';
 import {privacyResponse} from '../legal/privacy.mjs';
+import {REPORT_STORAGE_META,REPORT_STORAGE_PATH,accountReportStorage,reportStorageMaterial} from './report-storage.mjs';
 
 const API = '/api/v135/';
 const BETA = '/api/v135-beta/';
@@ -47,7 +48,15 @@ async function publicAsset(request, env, url){
     for(const [name,value] of Object.entries(guestHeaders)) response.headers.set(name,value);
     response.headers.delete('Set-Cookie');
   }
-  return response;
+  return html?await reportArchiveHtml(response,env,request.method):response;
+}
+
+async function reportArchiveHtml(response,env,method){
+  if(env.ALPINE_ACCOUNT_REPORT_STORAGE!=='true'||response.status!==200||method!=='GET') return response;
+  const {publicArchive}=await reportStorageMaterial(env.ALPINE_REPORT_STORAGE_KEYS);
+  return new HTMLRewriter().on('meta[name="'+REPORT_STORAGE_META+'"]',{
+    element(element){element.setAttribute('content',JSON.stringify(publicArchive));}
+  }).transform(response);
 }
 
 const ACCESS_HEADER = 'Cf-Access-Jwt-Assertion';
@@ -112,9 +121,18 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
         }
         const access = await authorize(env,url,assertion);
         if (access !== 204) return blocked(access);
+        if(url.pathname===REPORT_STORAGE_PATH){
+          if(url.origin!==PUBLIC_HOST||env.ALPINE_ACCOUNT_REPORT_STORAGE!=='true') return blocked(404);
+          if(request.method!=='GET'||request.headers.get('Sec-Fetch-Site')==='cross-site'||
+             (request.headers.has('Origin')&&request.headers.get('Origin')!==url.origin)) return blocked(403);
+          return Response.json(await accountReportStorage(assertion,env.ALPINE_REPORT_STORAGE_KEYS),{
+            headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin'}
+          });
+        }
         if (url.origin===PUBLIC_HOST && url.pathname==='/app' &&
             ['GET','HEAD'].includes(request.method)){
-          return privateResponse(await env.ASSETS.fetch(new Request(new URL('/',url),{method:request.method})));
+          const app=privateResponse(await env.ASSETS.fetch(new Request(new URL('/',url),{method:request.method})));
+          return await reportArchiveHtml(app,env,request.method);
         }
         if (url.pathname === '/api/occupancy') {
           if (request.method !== 'GET') return new Response(null,{status:405,headers:{Allow:'GET'}});

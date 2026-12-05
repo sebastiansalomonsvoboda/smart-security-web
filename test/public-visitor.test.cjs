@@ -106,3 +106,126 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
     }finally{await browser.close();}
   });
 }
+
+test('verified accounts, guest, and encrypted legacy reports stay separated in one profile',async()=>{
+  const {generateKeyPairSync,randomBytes}=require('node:crypto');
+  const {publicKey,privateKey}=generateKeyPairSync('rsa',{modulusLength:3072});
+  const archive=privateKey.export({format:'jwk'});
+  const publicArchive=publicKey.export({format:'jwk'});
+  const secret=JSON.stringify({archive,accounts:randomBytes(32).toString('base64url')});
+  const {stagingWorker}=await import('../staging/worker.mjs');
+  const {accountReportStorage}=await import('../staging/report-storage.mjs');
+  const host='https://security.alpine-eye.com';
+  const claims=sub=>'header.'+Buffer.from(JSON.stringify({iss:'https://fixture.cloudflareaccess.com',sub})).toString('base64url')+'.signature';
+  const alice=claims('test-account-A'),bob=claims('test-account-B');
+  const env={
+    ALPINE_ACCOUNT_REPORT_STORAGE:'true',ALPINE_REPORT_STORAGE_KEYS:secret,
+    INTELLIGENCE:{fetch:async request=>new Response(null,{status:[alice,bob].includes(request.headers.get('Cf-Access-Jwt-Assertion'))?204:401})}
+  };
+  const worker=stagingWorker();
+  const request=(token,headers={})=>worker.fetch(new Request(host+'/app/report-storage',{
+    headers:{'Cf-Access-Jwt-Assertion':token,...headers}
+  }),env);
+  assert.equal((await request('forged')).status,401);
+  assert.equal((await request(alice,{Origin:'https://other.example'})).status,403);
+  const reply=await request(alice);
+  assert.equal(reply.headers.get('cache-control'),'private, no-store');
+  const credentials=await reply.json();
+  const second=await (await request(bob)).json();
+  assert.notEqual(credentials.scope,second.scope);
+  assert.notEqual(credentials.key,second.key);
+  assert.deepEqual(credentials,await accountReportStorage(alice,secret));
+
+  const address='ae-report-v1:'+credentials.scope;
+  const iv=randomBytes(12);
+  const key=await crypto.subtle.importKey('raw',Buffer.from(credentials.key,'base64url'),'AES-GCM',false,['encrypt']);
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:Buffer.from(address)},key,
+    Buffer.from(JSON.stringify([{id:'test',destination:'Synthetic private report A',sections:[{id:'webcams',items:[]}]}])));
+  const encrypted=JSON.stringify({iv:iv.toString('base64'),data:Buffer.from(data).toString('base64')});
+  const legacy=JSON.stringify([{id:'legacy',destination:'Synthetic unassigned legacy'}]);
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+  try{
+    const page=await browser.newPage(devices['iPhone 13']);
+    await page.addInitScript(({legacy,address,encrypted})=>{
+      if(localStorage.getItem('fixture-initialized')) return;
+      localStorage.setItem('fixture-initialized','yes');
+      localStorage.setItem('ss135-reports',legacy);
+      localStorage.setItem(address,encrypted);
+    },{legacy,address,encrypted});
+    let session=null;
+    let next=alice;
+    await page.route('**/*',async route=>{
+      const {origin,pathname}=new URL(route.request().url());
+      if(origin!==host) return route.abort();
+      if(pathname==='/app/report-storage'){
+        const response=await request(session??'');
+        return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});
+      }
+      if(pathname==='/app'&&route.request().method()==='HEAD') return route.fulfill({status:session?200:401});
+      if(pathname==='/app') session=next;
+      if(pathname==='/cdn-cgi/access/logout'){
+        session=null;
+        return route.fulfill({contentType:'text/html',body:"<script>location.replace('/')</script>"});
+      }
+      const name=({'/':'visitor.html','/app':'index.html'})[pathname]||pathname.slice(1);
+      const type=({'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'})[extname(name)];
+      let body;
+      try{body=readFileSync(join('staging/.visitor-assets',name));}catch{return route.fulfill({status:404});}
+      if(type==='text/html') body=body.toString().replace('name="alpine-report-archive-key" content=""',
+        "name=\"alpine-report-archive-key\" content='"+JSON.stringify(publicArchive)+"'");
+      return route.fulfill({contentType:type,body});
+    });
+    const useAccount=async()=>{
+      await page.locator('.ae-account summary').click();
+      await page.locator('#ae-visitor-session').click();
+    };
+    const showReports=async()=>{
+      const authorized=page.waitForResponse(response=>response.url().endsWith('/app/report-storage')&&response.ok());
+      await page.evaluate(()=>{
+        const screen=document.querySelector('#screen');
+        screen.innerHTML=window.ss135.page('de',false);
+        window.ss135.mount(screen.querySelector('[data-ss135="report"]'),{lang:'de'});
+      });
+      await authorized;
+    };
+    await page.goto(host+'/');
+    assert.equal(await page.evaluate(()=>window.alpineReportQuarantine),true);
+    const sealed=JSON.parse(await page.evaluate(()=>localStorage.getItem('ss135-reports')));
+    assert.equal(sealed.format,'AE-LEGACY-SEALED-1');
+    const privateArchive=await crypto.subtle.importKey('jwk',archive,{name:'RSA-OAEP',hash:'SHA-256'},false,['unwrapKey']);
+    const archivedKey=await crypto.subtle.unwrapKey('raw',Buffer.from(sealed.wrapped,'base64'),privateArchive,
+      {name:'RSA-OAEP'},'AES-GCM',false,['decrypt']);
+    const recovered=await crypto.subtle.decrypt({name:'AES-GCM',iv:Buffer.from(sealed.iv,'base64')},
+      archivedKey,Buffer.from(sealed.data,'base64'));
+    assert.equal(Buffer.from(recovered).toString(),legacy);
+    assert.equal(await page.evaluate(()=>typeof window.ss135),'undefined');
+
+    await useAccount();
+    await page.waitForURL('**/app');
+    await showReports();
+    const ownReport=page.getByRole('button',{name:'Synthetic private report A'});
+    await ownReport.waitFor();
+    await ownReport.click();
+    await page.locator('[data-ss135-save]').click();
+    await page.locator('[data-ss135="report"] [role="status"]').getByText('Gespeicherte Berichte').waitFor();
+    assert.doesNotMatch(await page.evaluate(address=>localStorage.getItem(address),address),/Synthetic private report/);
+    await useAccount();
+    await page.waitForURL(host+'/');
+    assert.equal(await page.evaluate(()=>typeof window.ss135),'undefined');
+
+    next=bob;
+    await useAccount();
+    await page.waitForURL('**/app');
+    await showReports();
+    assert.equal(await ownReport.count(),0);
+    assert.equal(await page.getByText('Synthetic unassigned legacy').count(),0);
+    await useAccount();
+    await page.waitForURL(host+'/');
+    next=alice;
+    await useAccount();
+    await page.waitForURL('**/app');
+    await showReports();
+    await ownReport.waitFor();
+    assert.equal(JSON.parse(await page.evaluate(()=>localStorage.getItem('ss135-reports'))).wrapped,sealed.wrapped);
+  }finally{await browser.close();}
+});

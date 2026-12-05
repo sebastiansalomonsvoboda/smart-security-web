@@ -64,13 +64,20 @@ Exact paths for the existing destinations:
 
 ## Release and rollback
 
-### Public launch hold after the account-menu release
+### Account report protection and LIVE acceptance
 
-[Run 47520293001](https://github.com/sebastiansalomonsvoboda/smart-security-web/actions/runs/47520293001) activated `a5f36b1c-909a-4f23-a0b8-504e3cc2d4ec` behind Access and confirmed the protected-path challenges. Its Web Analytics inventory did not return a usable result.
+The protected candidate encrypts new saved reports in the browser with a key derived by the Worker for the identity verified by the existing private backend. `/app/report-storage` remains behind Access and returns no cacheable response. Each operation requires an authenticated connection. The candidate keeps report contents in the browser and does not send them to the Worker.
 
-The released `v135.js` reads and writes saved travel reports under the same origin-local `ss135-reports` key for every account. A Chromium browser test with synthetic data and one shared browser profile confirmed that the second account view displays the first view's saved report. This is not a live two-identity Access test. Guest in-memory isolation in the browser fixture does not establish isolation between authorized accounts.
+At first load of the updated guest or private page, an unassigned `ss135-reports` value is sealed in place with an archive public key. A failed encryption or storage write leaves the original intact and protected report operations fail closed on that page. The archive is never listed as a user's report or imported into the next account. Browser profiles that have not loaded the update still retain their original bytes. Close any previous-release tabs for the shared-profile acceptance check. The operator can recover an explicitly supplied sealed archive offline with the private key bundle and an established ownership process.
 
-Keep all overrides unapplied until saved reports are isolated by verified identity. A key prefix alone leaves stored plaintext readable in the same browser profile. Existing records carry no owner metadata, so any migration must leave ownership confirmation with the user rather than assigning the old records to the next login. Verify the fix with two authorized test accounts in one browser profile, then inspect the effective Web Analytics configuration for the official host. Do not enable tracking during this check.
+Generate the key bundle once on a trusted device from the reviewed source. Keep an encrypted offline copy and install the JSON as the GitHub environment secret `ALPINE_REPORT_STORAGE_KEYS` in `alpine-eye-protected`. Review and approve the protected run after its tests pass. Avoid key replacement across versions. Repository files, logs and workflow artifacts must never contain the generated bundle.
+
+```sh
+node automation/v139-report-archive.mjs create /path/to/private/alpine-report-keys.json
+gh secret set ALPINE_REPORT_STORAGE_KEYS --repo sebastiansalomonsvoboda/smart-security-web --env alpine-eye-protected < /path/to/private/alpine-report-keys.json
+```
+
+For LIVE acceptance, use two authorized accounts in the same disposable Chrome profile. Close pre-release tabs, sign in to `/app` as A and save a synthetic report. Sign out via the account icon and explicitly verify that `/app` again requires Access. Sign in as B and confirm that the saved report is absent. Sign out, return as A, and confirm the report is still available. Check the guest view in the same profile without showing report contents, and check the effective Web Analytics setting for the domain. Only then consider applying the 27 overrides. The authenticated LIVE test must not use real personal trip data.
 
 The first visitor build (`214878e7-bd70-481c-8ad1-a3ca1e3e405b`) was activated behind Access in [run 47518285563](https://github.com/sebastiansalomonsvoboda/smart-security-web/actions/runs/47518285563).
 For the account-control refresh, the protected workflow verifies that exact version and tag as its rollback target, uploads the reviewed build and activates it behind the same Access gate. Failed post-activation probes restore the pinned rollback version. The refresh performs a read-only Web Analytics inventory check.
@@ -83,4 +90,4 @@ Before opening public paths, verify the account icon in a fresh browser: sign in
 4. Record the current Access application settings and add only the exact public overrides above. The public probe must pass HTTP 200 on the official host and verify redirects to the same issuer on protected paths. Check a fresh Chrome and Brave window for navigation, Reiselage, SOS and aggregate readings. Sign in again to verify actual authenticated operations. The staging host stays protected.
 5. For rollback, remove the new exact public overrides first and confirm anonymous requests to the root are challenged again. Then restore the previously verified Release #2 Web Worker version at 100%. Recheck the old Access issuer, private routes and active version. The rollout does not modify D1, the backup infrastructure, provider keys or other Workers.
 
-The **Verify V139 public paths** workflow operation is read-only and runs only after the exact edge changes. It verifies HTTPS 200 for all 27 allowlisted paths, the aggregate schema, and seven private Access challenges. An HTTP check cannot replace the authenticated or Web Analytics acceptance checks above.
+The **Verify V139 public paths** workflow operation is read-only and runs only after the exact edge changes. It verifies HTTPS 200 for all 27 allowlisted paths, the aggregate schema, and eight private Access challenges. An HTTP check cannot replace the authenticated or Web Analytics acceptance checks above.

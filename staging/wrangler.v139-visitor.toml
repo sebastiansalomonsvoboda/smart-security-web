@@ -8,6 +8,7 @@ keep_vars = true
 
 [vars]
 ALPINE_PUBLIC_BROWSE = "true"
+ALPINE_ACCOUNT_REPORT_STORAGE = "true"
 V138_OCCUPANCY_FEEDS_ENABLED = "true"
 
 [assets]

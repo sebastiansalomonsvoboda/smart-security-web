@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import {copyApprovedImages} from './approved-images.mjs';
 import {privacyPublicationReady} from '../legal/privacy-copy.mjs';
+import {quarantineLegacyReports} from './report-quarantine.mjs';
+import {REPORT_STORAGE_META} from './report-storage.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const profile = process.argv[2];
@@ -72,6 +74,11 @@ if (profile === '--domain') {
   await writeFile(join(output,'ai-config.json'),JSON.stringify(enableAi ? {mode:'private',endpoint:'/api/v135-beta/'} : {mode:'closed'})+'\n');
 }
 if(visitor){
+  const archiveMeta='<meta name="'+REPORT_STORAGE_META+'" content="">';
+  const archiveScript='<script id="ae-report-quarantine">window.alpineReportQuarantine=('+quarantineLegacyReports.toString()+')();</script>';
+  function withQuarantine(html){
+    return html.replace('</head>',archiveMeta+archiveScript+'</head>');
+  }
   const languageButton=/<button id="langToggle"[^>]*>[^<]*<\/button>/g;
   if([...staged.matchAll(languageButton)].length!==1) throw new Error('Visitor header language button missing or duplicated.');
   const sessionControl=signedIn=>`<details class="ae-account" data-signed-in="${signedIn}">
@@ -141,7 +148,7 @@ document.addEventListener('click',event=>{
   if(guest.includes('src="./v135.js')||/\blocalStorage\b|serviceWorker\.register/.test(guest)){
     throw new Error('Visitor build can access protected browser storage or service worker.');
   }
-  await writeFile(join(output,'visitor.html'),guest);
-  staged=withAccount(staged,true);
+  await writeFile(join(output,'visitor.html'),withQuarantine(guest));
+  staged=withQuarantine(withAccount(staged,true));
 }
 await writeFile(join(output,'index.html'),staged);
