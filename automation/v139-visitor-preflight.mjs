@@ -88,16 +88,43 @@ async function main(){
     if(current?.length!==1||current[0].percentage!==100) throw Error('LIVE does not have one active version.');
     return current[0].version_id;
   }
-  if(await active()!==release2||(await api(base+'/versions/'+release2))?.id!==release2){
-    throw Error('Release #2 rollback baseline could not be confirmed.');
-  }
+  if(await active()!==release2) throw Error('Release #2 is no longer the sole active deployment.');
+  const baseline=await api(base+'/versions/'+release2);
+  if(baseline?.id!==release2) throw Error('Release #2 rollback version could not be confirmed.');
   const settings=await api(base+'/settings');
   const subdomain=await api(base+'/subdomain');
-  if(subdomain?.enabled!==false||subdomain.previews_enabled!==false||
-     !settings.bindings?.some(item=>item.name==='INTELLIGENCE'&&item.service==='alpine-eye-security-api-v135')||
-     settings.bindings?.some(item=>item.name==='LEGACY_AI'||(['V138_AI_ENABLED','ALPINE_PUBLIC_BROWSE','ALPINE_PRIVACY_PUBLIC'].includes(item.name)&&item.text!=='false'))){
-    throw Error('Production configuration differs from the protected baseline.');
+  if(subdomain?.enabled!==false||subdomain.previews_enabled!==false){
+    throw Error('Unexpected workers.dev or Preview ingress. Nothing activated.');
   }
+
+  // Script settings can reflect the last upload. Deployment identity and
+  // immutable version resources are the source of truth for traffic.
+  function checkVersionBindings(bindings, visitor){
+    const label=visitor?'Uploaded visitor version':'Active Release #2';
+    if(!Array.isArray(bindings))throw Error(label+' has no readable version bindings.');
+    const requiredBackend=bindings.filter(item=>item.name==='INTELLIGENCE');
+    if(requiredBackend.length!==1||requiredBackend[0].type!=='service'||
+       requiredBackend[0].service!=='alpine-eye-security-api-v135'){
+      throw Error(label+' does not have the expected private backend binding.');
+    }
+    const unsafe=['V138_AI_ENABLED','ALPINE_PRIVACY_PUBLIC'];
+    if(bindings.some(item=>item.name==='LEGACY_AI'||item.name==='LEGACY_AI_BETA_CODE'||
+       (unsafe.includes(item.name)&&!(item.type==='plain_text'&&item.text==='false')))){
+      throw Error(label+' has unexpected AI or privacy bindings.');
+    }
+    const publicFlags=bindings.filter(item=>item.name==='ALPINE_PUBLIC_BROWSE');
+    const expected=visitor?'true':'false';
+    if(publicFlags.length>1||(visitor&&publicFlags.length!==1)||
+       publicFlags.some(item=>item.type!=='plain_text'||item.text!==expected)){
+      throw Error(label+' has an invalid visitor flag.');
+    }
+    if(visitor&&!bindings.some(item=>item.name==='VISITOR_OCCUPANCY_LIMIT')){
+      throw Error(label+' lacks the visitor rate limiter.');
+    }
+  }
+  checkVersionBindings(baseline.resources?.bindings,false);
+  const latestVisitorFlag=settings.bindings?.some(item=>item.name==='ALPINE_PUBLIC_BROWSE'&&item.text==='true');
+  console.log('::notice title=Production baseline compared::Active Release #2 visitor mode off; script settings show visitor mode '+(latestVisitorFlag?'on':'not enabled')+'.');
   const accessApps=await api('/access/apps?per_page=50');
   const exact=accessApps?.filter(app=>app.domain===host||app.destinations?.some(destination=>destination.uri===host));
   if(exact?.length!==1||!exact[0].aud) throw Error('Exact protected Access application or audience not found.');
@@ -119,14 +146,18 @@ async function main(){
       throw Error('A reviewed upload version and its exact tag are required.');
     }
     const details=await api(base+'/versions/'+version);
+    checkVersionBindings(details?.resources?.bindings,true);
     if(details?.id!==version||version===release2||
        (details.annotations?.['workers/tag']??details.metadata?.annotations?.['workers/tag'])!==tag||
        await active()!==release2) throw Error('Reviewed upload identity or LIVE baseline could not be confirmed.');
     const activate=id=>api(base+'/deployments','POST',{strategy:'percentage',versions:[{version_id:id,percentage:100}]});
+    console.log('::notice title=Upload identity verified::Candidate '+version+' matches the reviewed tag, backend and rate-limit check.');
     try{
       await activate(version);
       if(await active()!==version)throw Error('Selected version did not activate.');
       await protectedAccess();
+      const currentIngress=await api(base+'/subdomain');
+      if(currentIngress?.enabled!==false||currentIngress.previews_enabled!==false)throw Error('Unexpected ingress after activation.');
     }catch(error){
       if(await active()===version){
         await activate(release2);
