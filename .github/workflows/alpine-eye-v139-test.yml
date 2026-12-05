@@ -1,0 +1,45 @@
+name: Protected V139 test web
+on:
+  push:
+    branches: [v135-deployment-automation]
+permissions:
+  contents: read
+env:
+  WEB_REF: 717fe5d1018ca98bae6a1ad4a850a2da50b9d449
+jobs:
+  test_web:
+    if: github.event.head_commit.message == 'Prepare protected V139 test web'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: alpine-eye-protected
+    concurrency:
+      group: alpine-eye-v139-test-web
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: release
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ env.WEB_REF }}
+          path: web
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Build the pinned V139 test Web
+        working-directory: web
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$WEB_REF"
+          env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --enable-ai
+          cmp icons/ALPINE_EYE_Master.svg staging/.domain-ai-assets/icons/ALPINE_EYE_Master.svg
+          node --check automation/v139-smoke.browser.js
+      - name: Update the protected test Worker only
+        working-directory: web
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+          ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+        run: node ../release/automation/v139-test-web.mjs

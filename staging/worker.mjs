@@ -1,3 +1,5 @@
+import {occupancyResponse} from '../occupancy/data.mjs';
+
 const API = '/api/v135/';
 const BETA = '/api/v135-beta/';
 const DOMAIN_ORIGIN = 'https://security.alpine-eye.com';
@@ -53,6 +55,10 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
         }
         const access = await authorize(env,url,assertion);
         if (access !== 204) return blocked(access);
+        if (url.pathname === '/api/occupancy') {
+          if (request.method !== 'GET') return new Response(null,{status:405,headers:{Allow:'GET'}});
+          return occupancyResponse(env.OCCUPANCY);
+        }
         if (url.pathname.startsWith(BETA)) {
           const path = url.pathname.slice(BETA.length);
           if (url.origin !== DOMAIN_ORIGIN || request.headers.get('Sec-Fetch-Site') === 'cross-site' ||

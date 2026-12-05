@@ -63,3 +63,40 @@ html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
     font-weight:700!important;
   }
 }
+
+.ss-occupancy { color:#081326; }
+.ss-occupancy h1 { font-size:clamp(20px,5vw,26px); }
+.ss-occupancy-card { margin-block:9px; border-inline-start:3px solid #D6BA80; }
+.ss-occupancy-card h2 { margin:0; font-size:17px; }
+.ss-occupancy-card p { margin-block:4px; }
+.ss-occupancy-card dl { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:4px 8px; }
+.ss-occupancy-card dd { margin:0; overflow-wrap:anywhere; }
+.ss-occupancy-card a { display:inline-flex; align-items:center; min-height:44px; color:#081326; text-decoration:underline; }
+
+/* The closed domain AI profile still uses the compact V134 chat controls. */
+#screen.ss-bot-screen #ss94-mode[data-ai-unavailable] { cursor:default; flex:1!important; white-space:normal; }
+#screen.ss-bot-screen #ss94-mode[data-ai-unavailable]::after { content:none!important; }
+
+#screen.ss-bot-screen .chat-submit textarea { flex:1; min-width:0; }
+#screen.ss-bot-screen #ss95-menu { flex-basis:44px; }
+#screen.ss-bot-screen #ss95-menu > summary { width:44px; }
+
+/* V137 Luxury Intelligence: product label only; master wordmark and icon unchanged. */
+.shell .topbar[data-ae-header] .brand-title > .ae-security-word {
+  display:inline-block;
+  color:#fff;
+  font-size:.68em;
+  font-weight:400;
+  letter-spacing:.14em;
+  line-height:1.2;
+  border-inline-start:1px solid rgba(214,186,128,.72);
+  padding-inline-start:6px;
+  vertical-align:baseline;
+  white-space:nowrap;
+}
+@media (max-width:360px) {
+  .shell .topbar[data-ae-header] .brand-title > .ae-security-word {
+    padding-inline-start:4px;
+    letter-spacing:.10em;
+  }
+}
