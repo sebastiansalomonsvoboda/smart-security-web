@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  WEB_REF: cded52568244185750581ca66d173133af8f38e6
+  WEB_REF: c2094f6e8671f80d3472b19b1809e8f8de7e8ead
 jobs:
   validate:
     if: >-
