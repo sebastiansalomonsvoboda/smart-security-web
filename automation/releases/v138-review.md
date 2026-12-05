@@ -70,3 +70,9 @@ LIVE-Freigabe nur den bestätigten Web-Stand ausliefern, ohne Änderungen an
 D1, Access oder der Backup-Konfiguration. Danach anonymen Zugriffsschutz
 und angemeldet Navigation, KI im bisherigen Modus und LIVE VIEW prüfen.
 Bei Fehlern die zuvor erfasste Web-Version wieder aktivieren.
+
+Zum letzten bestätigten LIVE-Profil gehört der Domain-Build ohne
+`--enable-ai`. Das LIVE-Wrangler-Profil übernimmt keine neue KI-Variable
+und keine neue KI-Bindung. Vor Verwendung mit der dann tatsächlich
+aktiven LIVE-Konfiguration abgleichen. Der getrennte V138-Testbuild
+mit KI bleibt verfügbar.

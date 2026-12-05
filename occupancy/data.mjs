@@ -134,7 +134,8 @@ export async function withTimeout(ms, run) {
 
 const zurichOrigins = new Set([
   'https://data.stadt-zuerich.ch',
-  'https://ckan-prod.zurich.datopian.com'
+  'https://ckan-prod.zurich.datopian.com',
+  'https://proxy-server.datopian.com'
 ]);
 
 export async function fetchZurichCsv(fetcher=fetch, signal){
