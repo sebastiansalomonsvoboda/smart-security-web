@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-05T01:56:21.444762+00:00"
+      "checked_at": "2026-12-05T07:45:45.221021+00:00"
     },
     "AU": {
       "generated": null,
@@ -1002,7 +1002,7 @@
         },
         "GN": {
           "level": 1,
-          "updated": "2026-06-15",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/guinea"
         },
         "HT": {
@@ -1117,7 +1117,7 @@
         },
         "LY": {
           "level": 3,
-          "updated": "2026-08-13",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/libya"
         },
         "LT": {
@@ -1127,12 +1127,12 @@
         },
         "MG": {
           "level": 1,
-          "updated": "2026-11-26",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/madagascar"
         },
         "MW": {
           "level": 1,
-          "updated": "2026-07-10",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/malawi"
         },
         "MY": {
@@ -1152,12 +1152,12 @@
         },
         "MR": {
           "level": 2,
-          "updated": "2026-05-14",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/mauritania"
         },
         "MU": {
           "level": 0,
-          "updated": "2026-11-09",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/mauritius"
         },
         "MX": {
@@ -1187,12 +1187,12 @@
         },
         "MZ": {
           "level": 1,
-          "updated": "2026-09-24",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/mozambique"
         },
         "NA": {
           "level": 0,
-          "updated": "2026-03-11",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/namibia"
         },
         "NP": {
@@ -1217,7 +1217,7 @@
         },
         "NG": {
           "level": 2,
-          "updated": "2026-10-23",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/nigeria"
         },
         "MK": {
@@ -1292,7 +1292,7 @@
         },
         "RW": {
           "level": 0,
-          "updated": "2026-10-02",
+          "updated": "2026-12-05",
           "url": "https://www.smartraveller.gov.au/destinations/africa/rwanda"
         },
         "SA": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-05T01:56:21.444762+00:00"
+      "checked_at": "2026-12-05T07:45:45.221021+00:00"
     }
   }
 }
