@@ -387,3 +387,46 @@ test('returning V139 tabs load a new build without clearing storage or reloading
     assert.equal(navigations,2);
   }finally{await browser.close();}
 });
+
+test('iPhone form diagnostic submits its real GET through the Worker to a live geocoder',{
+  skip:!process.env.V139_REAL_PROVIDER_FIXTURE
+},async()=>{
+  const {stagingWorker}=await import('../staging/worker.mjs');
+  const origin='https://security.alpine-eye.com';
+  const worker=stagingWorker();
+  const env={ALPINE_PUBLIC_BROWSE:'true',INTELLIGENCE:{async fetch(req){
+    return new Response(null,{status:req.headers.get('X-V135-Access-Assertion')==='browser-fixture'?204:401});
+  }}};
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+  try{
+    const page=await browser.newPage(devices['iPhone 13']);
+    await page.addInitScript(()=>{
+      Object.defineProperty(AbortSignal,'timeout',{value:undefined,configurable:true});
+      localStorage.setItem('ss-lang','de');
+    });
+    const requests=[];
+    await page.route('**/*',async route=>{
+      const url=new URL(route.request().url());
+      if(url.origin!==origin)return route.abort();
+      if(url.pathname==='/api/v139/places'){
+        requests.push([route.request().method(),url.searchParams.get('q'),url.searchParams.get('lang')]);
+        const result=await worker.fetch(new Request(url,{
+          method:route.request().method(),headers:{'Cf-Access-Jwt-Assertion':'browser-fixture'}
+        }),env);
+        return route.fulfill({status:result.status,headers:Object.fromEntries(result.headers),body:await result.text()});
+      }
+      if(url.pathname==='/app/report-storage')return route.fulfill({status:401});
+      if(url.pathname.startsWith('/api/'))return route.fulfill({status:404});
+      const asset=url.pathname==='/app'?'index.html':url.pathname.slice(1);
+      const contentType=({'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml'})[extname(asset)];
+      try{return route.fulfill({contentType,body:readFileSync(join('staging/.visitor-assets',asset))});}
+      catch{return route.fulfill({status:404});}
+    });
+    await page.goto(origin+'/app#travelreport-check');
+    await page.locator('[data-ss135-places]').getByRole('button',{name:/London/i}).first().waitFor();
+    const trace=(await page.locator('#ae-travel-lookup-check').textContent()).trim().split('\n').map(line=>JSON.parse(line));
+    assert.equal(trace[0].timeoutApi,false);
+    assert.ok(trace.some(row=>row.stage==='response'&&row.status===200));
+    assert.ok(requests.length&&requests.every(row=>JSON.stringify(row)===JSON.stringify(['GET','London','de'])));
+  }finally{await browser.close();}
+});

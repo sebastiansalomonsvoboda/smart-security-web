@@ -1470,28 +1470,44 @@ const ssCameraRadii = [1, 5, 10, 25, 50, 100, 250];
 
 let ssLiveviewBack = 'more';
 function liveview(){return `<button class="back" data-go="${ssLiveviewBack}">← ${ssLiveviewBack === 'home' ? T('Start','Home') : ssLiveviewBack === 'travelreport' ? 'TRAVEL REPORT' : T('Mehr','More')}</button>`+intro('✦ LIVE VIEW · GLOBAL NETWORK',T('Öffentliche Webcams weltweit','Public webcams worldwide'))+`<button type="button" class="btn soft full" data-go="occupancy">◌ LIVE TRACKER · ${aeCopy('Besucherauslastung','Visitor occupancy','Fréquentation','Affluenza')}</button><div class="panel ss132-panel"><form id="ss126-form" novalidate><label for="ss132-city">${T('Ort weltweit','Place worldwide')}</label><div class="ss132-search"><input id="ss132-city" class="city-input" name="city" type="search" maxlength="120" placeholder="Winterthur, Bangkok, Dubai …" autocomplete="off"><button type="button" class="btn soft" id="ss126-gps" aria-label="${T('Standort verwenden','Use location')}">⌖ GPS</button></div><div id="ss127-choices"></div><div class="ss132-search"><label class="ss132-radius">km <select class="country-select" name="radius">${ssCameraRadii.map(km => `<option${km === 10 ? ' selected' : ''}>${km}</option>`).join('')}</select></label><button class="btn" type="submit">${T('Webcams suchen','Find webcams')}</button></div><label class="ss132-provider">${T('Anbieter','Provider')} <select class="country-select" name="provider"><option value="all">${T('Alle verfügbaren Anbieter','All available providers')}</option><option value="windy">Windy</option></select></label><details class="ss132-details"><summary>${T('Koordinaten & Datenschutz','Coordinates & privacy')}</summary><p>${T('Ortsnamen gehen an Open-Meteo oder Photon. GPS-Koordinaten werden zur Ortsermittlung an Photon und zur Kamerasuche an den Webcam-Dienst übermittelt.','Place names go to Open-Meteo or Photon. GPS coordinates are sent to Photon for place lookup and to the webcam service for camera search.')}</p><label>${T('Breitengrad','Latitude')}<input class="city-input" name="lat" type="number" step="any" min="-90" max="90" required></label><label>${T('Längengrad','Longitude')}<input class="city-input" name="lon" type="number" step="any" min="-180" max="180" required></label></details></form><p id="ss126-status" role="status"></p></div><div class="ss131-toolbar" hidden aria-label="Camera layout"><button type="button" data-ss131-cols="1">▣ Single</button><button type="button" data-ss131-cols="2" aria-pressed="true">▦ Quad</button><button type="button" data-ss131-cols="3">▦ Matrix</button><button type="button" id="ss131-refresh">↻ ${T('Aktualisieren','Refresh')}</button></div><div id="ss126-results" data-cols="2"></div><p class="footnote">${T('Webcams bereitgestellt von','Webcams provided by')} <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Windy.com</a> · <a href="https://www.windy.com/webcams/add" target="_blank" rel="noopener noreferrer">${T('Webcam hinzufügen','Add a webcam')}</a></p><p class="footnote">${T('Quellen: Windy Webcams und externe Anbieterlinks. Zeitversetzte Bilder, keine garantierte Liveübertragung. Nicht für Notfallentscheidungen geeignet.','Sources: Windy Webcams and external provider links. Delayed images, not guaranteed live streams. Not for emergency decisions.')}</p>`;}
-async function ss128Places(query, protectedLookup=false){
+async function ss128Places(query, protectedLookup=false, trace=()=>{}){
  const parts=query.split(',').map(x=>x.trim()).filter(Boolean), name=parts[0]||query;
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  const hints=parts.slice(1).map(norm), lang=appLang==='de'?'de':'en';
  const match=x=>hints.every(h=>[x.country,x.country_code,x.admin1,x.admin2,x.admin3].some(v=>norm(v)===h));
+ async function timedFetch(url,timeout,options={}){
+  // Some iPhone browser engines do not implement AbortSignal.timeout().
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+  try{return await fetch(url,{...options,signal:controller.signal});}
+  finally{clearTimeout(timer);}
+ }
  const lookup=async(provider,query,url)=>{
-  if(!protectedLookup)return fetch(url,{signal:AbortSignal.timeout(12000)});
-  const response=await fetch('/api/v139/places?'+new URLSearchParams({provider,q:query,lang}),{
-   cache:'no-store',redirect:'manual',signal:AbortSignal.timeout(10000)
+  if(!protectedLookup)return timedFetch(url,12000);
+  const path='/api/v139/places';
+  trace({method:'GET',path,provider,lang,stage:'request'});
+  const response=await timedFetch(path+'?'+new URLSearchParams({provider,q:query,lang}),10000,{
+   method:'GET',credentials:'same-origin',cache:'no-store',redirect:'manual'
   });
+  trace({provider,stage:'response',status:response.status,type:response.type});
   if(response.type==='opaqueredirect'||[401,403].includes(response.status))throw Error('place_access_required');
   if(response.status!==502)return response;
   const failure=await response.json().catch(()=>null);
   if(failure?.error!=='source_unavailable')return response;
   // The Worker authenticated the session and reported a source failure.
   // Retry the same already configured geocoder from the browser network.
-  return fetch(url,{signal:AbortSignal.timeout(7000),credentials:'omit',referrerPolicy:'no-referrer'});
+  return timedFetch(url,7000,{credentials:'omit',referrerPolicy:'no-referrer'});
  };
  let places=[], ok=false;
- try{const q=new URLSearchParams({name,count:'30',language:lang});const r=await lookup('open-meteo',name,'https://geocoding-api.open-meteo.com/v1/search?'+q);if(r.ok){const j=await r.json();places=(j.results||[]).filter(x=>Number.isFinite(x.latitude)&&Number.isFinite(x.longitude)&&match(x));ok=true;}}catch(error){if(error.message==='place_access_required')throw error;}
- if(!places.length){try{const q=new URLSearchParams({q:query,limit:'15',lang});const r=await lookup('photon',query,'https://photon.komoot.io/api/?'+q);if(r.ok){const j=await r.json();places=j.features.filter(x=>['city','town','village','hamlet','suburb','locality','municipality','district','neighbourhood'].includes(x.properties?.type)||x.properties?.osm_key==='place').map(x=>({name:x.properties.name||x.properties.city,country:x.properties.country,country_code:x.properties.countrycode,admin1:x.properties.state,admin2:x.properties.county,longitude:x.geometry?.coordinates?.[0],latitude:x.geometry?.coordinates?.[1]})).filter(x=>x.name&&Number.isFinite(x.latitude)&&Number.isFinite(x.longitude));ok=true;}}catch(error){if(error.message==='place_access_required')throw error;}}
+ try{const q=new URLSearchParams({name,count:'30',language:lang});const r=await lookup('open-meteo',name,'https://geocoding-api.open-meteo.com/v1/search?'+q);if(r.ok){const j=await r.json();places=(j.results||[]).filter(x=>Number.isFinite(x.latitude)&&Number.isFinite(x.longitude)&&match(x));ok=true;}}catch(error){trace({provider:'open-meteo',stage:'exception',kind:error.name==='AbortError'?'timeout':error.name==='TypeError'?'type_error':error.name==='SyntaxError'?'invalid_json':'lookup_error'});if(error.message==='place_access_required')throw error;}
+ if(!places.length){try{const q=new URLSearchParams({q:query,limit:'15',lang});const r=await lookup('photon',query,'https://photon.komoot.io/api/?'+q);if(r.ok){const j=await r.json();places=j.features.filter(x=>['city','town','village','hamlet','suburb','locality','municipality','district','neighbourhood'].includes(x.properties?.type)||x.properties?.osm_key==='place').map(x=>({name:x.properties.name||x.properties.city,country:x.properties.country,country_code:x.properties.countrycode,admin1:x.properties.state,admin2:x.properties.county,longitude:x.geometry?.coordinates?.[0],latitude:x.geometry?.coordinates?.[1]})).filter(x=>x.name&&Number.isFinite(x.latitude)&&Number.isFinite(x.longitude));ok=true;}}catch(error){trace({provider:'photon',stage:'exception',kind:error.name==='AbortError'?'timeout':error.name==='TypeError'?'type_error':error.name==='SyntaxError'?'invalid_json':'lookup_error'});if(error.message==='place_access_required')throw error;}}
+ trace({stage:'place_results',count:places.length,validResponse:ok});
  if(!ok)throw Error('geocoding unavailable');return places;
+}
+const ss139PlaceCheck=location.hash.toLowerCase()==='#travelreport-check'&&document.body.hasAttribute('data-ae-protected-feeds');
+function ss139TracePlaces(entry){
+ if(!ss139PlaceCheck)return;
+ const output=document.getElementById('ae-travel-lookup-check');
+ if(output)output.textContent+=JSON.stringify(entry)+'\n';
 }
 let ss126Seq=0;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ss131-cols]');if(b){const r=document.getElementById('ss126-results');if(r){r.dataset.cols=b.dataset.ss131Cols;document.querySelectorAll('[data-ss131-cols]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}}if(e.target.closest('#ss131-refresh'))document.getElementById('ss126-form')?.requestSubmit();});
@@ -2852,7 +2868,7 @@ function render(keepScroll=false){ss95ReleaseViewport();botStopSpeaking();const 
  if (providerSelect) ssLoadProviders(providerSelect);
  window.ss135?.cameras(providerSelect?.form,appLang);
  if (window.ss135) window.ss135.mount(screen.querySelector('[data-ss135]'), {
-   lang:appLang, places:query=>ss128Places(query,document.body.hasAttribute('data-ae-protected-feeds')),
+   lang:appLang, places:query=>ss128Places(query,document.body.hasAttribute('data-ae-protected-feeds'),ss139TracePlaces),
    countries:DATA.countries.countries, cameraApi:ssLiveviewApi,
    checklist:values=>{
      const days=(Date.parse(values.end)-Date.parse(values.start))/86400000;
@@ -2885,6 +2901,22 @@ function render(keepScroll=false){ss95ReleaseViewport();botStopSpeaking();const 
  if('serviceWorker'in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
  if(location.hash.toLowerCase()==='#liveview'){state.tab='liveview';state.topic=null;}
  if(location.hash.toLowerCase()==='#smartalert'){state.tab='smartalert';state.topic=null; addEventListener('DOMContentLoaded',()=>render(),{once:true});}
+ if(ss139PlaceCheck)addEventListener('DOMContentLoaded',()=>{
+  state.tab='travelreport';state.topic=null;render();
+  const form=screen.querySelector('[data-ss135="report"] form');
+  if(!form)return;
+  const trace=document.createElement('pre');
+  trace.id='ae-travel-lookup-check';trace.className='panel';
+  trace.style.whiteSpace='pre-wrap';trace.style.overflowWrap='anywhere';
+  form.after(trace);
+  ss139TracePlaces({check:'travelreport-place',timeoutApi:typeof AbortSignal.timeout==='function'});
+  form.elements.destination.value='London';
+  form.elements.origin.value='Zürich';
+  form.elements.start.value=new Date(Date.now()+86400000).toISOString().slice(0,10);
+  form.elements.end.value=new Date(Date.now()+8*86400000).toISOString().slice(0,10);
+  form.elements.ai.checked=false;
+  form.querySelector('[type="submit"]').click();
+ },{once:true});
  window.addEventListener('hashchange',()=>{if(location.hash.toLowerCase()==='#smartalert'){state.tab='smartalert';state.topic=null;render();return;}if(location.hash.toLowerCase()==='#liveview'){ssLiveviewBack='more';state.tab='liveview';state.topic=null;render();}else if(!location.hash&&state.tab==='liveview'){state.tab='home';state.topic=null;render();}});
  render();
  // Both feeds refresh independently when Travel opens.
