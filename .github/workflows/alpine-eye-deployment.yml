@@ -1,0 +1,93 @@
+name: ALPINE EYE protected deployment
+on:
+  push:
+    branches: [v135-deployment-automation]
+  pull_request:
+    branches: [v135-security-domain]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Protected Cloudflare operation
+        type: choice
+        options: [check, deploy, rollback]
+        required: true
+      web_version:
+        description: Existing dedicated Worker version UUID, rollback only
+        type: string
+      backend_version:
+        description: Existing dedicated API Worker version UUID, rollback only
+        type: string
+
+permissions:
+  contents: read
+concurrency:
+  group: alpine-eye-security-domain-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Build and verify without credentials
+        run: |
+          set -euo pipefail
+          node --check automation/cloudflare.mjs
+          node --test test/deployment.test.cjs test/staging.test.cjs
+          node staging/build.mjs --domain
+          cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
+  protected:
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/v135-deployment-automation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: alpine-eye-protected
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Read pinned backend revision
+        env:
+          GH_TOKEN: ${{ secrets.ALPINE_EYE_BACKEND_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          repo=$(node -p "require('./automation/alpine-eye.json').backendRepository")
+          ref=$(node -p "require('./automation/alpine-eye.json').backendRef")
+          mkdir backend
+          gh api "repos/$repo/tarball/$ref" > "$RUNNER_TEMP/alpine-eye-backend.tgz"
+          tar -xzf "$RUNNER_TEMP/alpine-eye-backend.tgz" --strip-components=1 -C backend
+      - name: Regression tests
+        run: |
+          set -euo pipefail
+          npm ci --prefix backend/v135
+          npm test --prefix backend/v135
+          npm install --prefix "$RUNNER_TEMP/alpine-test" --no-audit --no-fund playwright@1.58.2
+          export NODE_PATH="$RUNNER_TEMP/alpine-test/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          node --test test/*.test.cjs
+          node staging/build.mjs --domain
+          cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
+      - name: Cloudflare preflight and protected operation
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+          ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+          ACCESS_EMAIL: ${{ secrets.ALPINE_EYE_ACCESS_EMAIL }}
+          OPERATION: ${{ inputs.operation }}
+          WEB_VERSION: ${{ inputs.web_version }}
+          BACKEND_VERSION: ${{ inputs.backend_version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            node automation/cloudflare.mjs check
+          else
+            node automation/cloudflare.mjs "$OPERATION"
+          fi
