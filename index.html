@@ -2059,7 +2059,7 @@ function ss122Checked(c){
  if(!x.success){
   const snapshot=countryNews(c).stamp;
   const published=Number.isFinite(Date.parse(snapshot))&&feedAge(snapshot)>=-3600000&&feedAge(snapshot)<=7*86400000;
-  return aeCopy('Live-Abruf fehlgeschlagen','Live refresh failed','Échec de l’actualisation en direct','Aggiornamento in diretta non riuscito')+
+  return aeCopy('Live-Aktualisierung fehlgeschlagen','Live refresh failed','Échec de l’actualisation en direct','Aggiornamento in diretta non riuscito')+
    (x.lastSuccess?' · '+aeCopy('Letzter erfolgreicher Live-Abruf: ','Last successful live check: ','Dernière vérification en direct : ','Ultima verifica in diretta: ')+time(x.lastSuccess):'')+
    (published?' · '+aeCopy('Länderfeed vom ','Country feed from ','Flux national du ','Feed nazionale del ')+time(snapshot):'');
  }
