@@ -8,7 +8,11 @@ export function renderPrivacy(language='de'){
   const lang=languages.includes(language)?language:'de';
   const page=copy[lang];
   const navigation=languages.map(item=>`<a href="/datenschutz?lang=${item}" hreflang="${item}" lang="${item}"${item===lang?' aria-current="page"':''}>${item.toUpperCase()}</a>`).join('');
-  const sections=page.sections.map(([title,body])=>`<section><h2>${escape(title)}</h2><p>${escape(body)}</p></section>`).join('');
+  const sections=page.sections.map(([title,body],index)=>{
+    const email=index===0 && body.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i)?.[0];
+    const paragraph=email ? escape(body).replace(escape(email),`<a href="mailto:${escape(email)}">${escape(email)}</a>`) : escape(body);
+    return `<section${index===0?' id="kontakt"':''}><h2>${escape(title)}</h2><p>${paragraph}</p></section>`;
+  }).join('');
   return `<!doctype html><html lang="${lang}"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(page.title)} · ALPINE EYE SECURITY</title>

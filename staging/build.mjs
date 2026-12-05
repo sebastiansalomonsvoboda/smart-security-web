@@ -39,6 +39,16 @@ if (profile === '--domain') {
           <span aria-hidden="true">›</span>
         </a>
       </section>`);
+    const partnerMarker='<!-- ALPINE-PARTNER-CONTACT -->';
+    if(staged.split(partnerMarker).length!==2) throw new Error('Partner contact marker missing or duplicated.');
+    staged=staged.replace(partnerMarker,`
+      <div class="ss42-more-list">
+        <a class="ss42-more-row" href="/datenschutz?lang=\${encodeURIComponent(appLang)}#kontakt">
+          <span class="ss42-more-icon" aria-hidden="true">✦</span>
+          <b>\${aeCopy('Werbepartner werden','Become an advertising partner','Devenir partenaire publicitaire','Diventa partner pubblicitario')}</b>
+          <span aria-hidden="true">›</span>
+        </a>
+      </div>`);
   }
   const panel = /^function ss81Panel\(open=false\)\{[^\n]*$/m;
   const sync = /^function ss81Sync\(/m;
