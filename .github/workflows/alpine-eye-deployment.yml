@@ -75,7 +75,8 @@ jobs:
       ${{ github.event_name == 'push' && (github.event.head_commit.message == 'Request protected deployment to security.alpine-eye.com' || startsWith(github.event.head_commit.message, 'Merge pull request #')) && 'Review protected deployment to security.alpine-eye.com' || 'Protected Cloudflare operation' }}
     if: >-
       ${{ !cancelled() && (needs.v138_validate.result == 'success' || needs.v138_validate.result == 'skipped') &&
-      (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/v135-deployment-automation' }}
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/v135-deployment-automation' &&
+      github.event.head_commit.message != 'Release protected V138 LIVE web' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: alpine-eye-protected

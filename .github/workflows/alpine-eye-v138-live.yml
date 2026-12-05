@@ -1,0 +1,74 @@
+name: Protected V138 LIVE web release
+on:
+  push:
+    branches: [v135-deployment-automation]
+permissions:
+  contents: read
+concurrency:
+  group: alpine-eye-security-domain-push
+  cancel-in-progress: false
+env:
+  WEB_REF: d190ffc6f6dd32f6ea669a255a80d0182edaba8f
+jobs:
+  validate:
+    if: github.event.head_commit.message == 'Release protected V138 LIVE web'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: release
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.WEB_REF }}
+          persist-credentials: false
+          path: web
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify the pinned V138 release without Cloudflare credentials
+        working-directory: web
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$WEB_REF"
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright@1.58.2
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          node --test test/*.test.cjs
+          env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain
+          cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
+          node ../release/automation/v138-live-web.mjs check
+  release:
+    name: Review and activate only the V138 LIVE web Worker
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: alpine-eye-protected
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: release
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.WEB_REF }}
+          persist-credentials: false
+          path: web
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Rebuild the protected LIVE assets
+        working-directory: web
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$WEB_REF"
+          env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain
+          cmp icons/ALPINE_EYE_Master.svg staging/.domain-assets/icons/ALPINE_EYE_Master.svg
+      - name: Verify rollback and Access, publish, and verify active version
+        working-directory: web
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+          ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+        run: node ../release/automation/v138-live-web.mjs publish
