@@ -13,6 +13,12 @@ const config='staging/wrangler.v139-visitor.toml';
 function verifyBuild(){
   const html=readFileSync(directory+'/visitor.html','utf8');
   const app=readFileSync(directory+'/index.html','utf8');
+  const {build}=JSON.parse(readFileSync(directory+'/v135-config.json','utf8'));
+  if(!/^[a-f0-9]{24}$/.test(build??'')||![html,app].every(page=>
+    page.includes('name="alpine-eye-build" content="'+build+'"')&&page.includes('./v135.css?v='+build)
+  )||!app.includes('./v135.js?v='+build)){
+    throw Error('Browser build fingerprints do not match the delivered assets.');
+  }
   if(!html.includes('content="V139"')||!html.includes('href="/app"')||
      !app.includes('href="/cdn-cgi/access/logout"')||
      html.includes('<body data-ae-protected-feeds>')||!app.includes('<body data-ae-protected-feeds>')||

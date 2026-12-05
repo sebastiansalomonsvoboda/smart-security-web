@@ -301,3 +301,57 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
     }finally{await browser.close();}
   });
 }
+
+test('returning V139 tabs load a new build without clearing storage or reloading an edited form',async()=>{
+  const host='https://security.alpine-eye.com';
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+  try{
+    const page=await browser.newPage(devices['iPhone 13']);
+    const files='staging/.visitor-assets';
+    const html=readFileSync(join(files,'index.html'),'utf8');
+    const original=JSON.parse(readFileSync(join(files,'v135-config.json'),'utf8')).build;
+    const next=original==='a'.repeat(24)?'b'.repeat(24):'a'.repeat(24);
+    let remote=original,navigations=0,checks=0;
+    await page.route('**/*',route=>{
+      const {origin,pathname}=new URL(route.request().url());
+      if(origin!==host) return route.abort();
+      if(pathname==='/app'){
+        navigations++;
+        return route.fulfill({contentType:'text/html',body:html.replaceAll(original,remote)});
+      }
+      if(pathname==='/v135-config.json'){
+        checks++;
+        return route.fulfill({json:{api:'/api/v135',build:remote}});
+      }
+      if(pathname==='/app/report-storage'){
+        return route.fulfill({json:{scope:'a'.repeat(43),key:'b'.repeat(43)}});
+      }
+      const types={'.css':'text/css','.js':'application/javascript','.mjs':'application/javascript','.svg':'image/svg+xml','.json':'application/json'};
+      try{return route.fulfill({contentType:types[extname(pathname)],body:readFileSync(join(files,pathname.slice(1)))});}
+      catch{return route.fulfill({status:404});}
+    });
+    await page.goto(host+'/app');
+    await page.evaluate(()=>localStorage.setItem('update-fixture-saved','keep'));
+    remote=next;
+    const reload=page.waitForNavigation();
+    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+    await reload;
+    assert.equal(navigations,2);
+    assert.ok(checks>=1);
+    assert.equal(await page.locator('meta[name="alpine-eye-build"]').getAttribute('content'),next);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('update-fixture-saved')),'keep');
+    assert.ok(await page.locator('script[src*="v135.js?v='+next+'"]').count());
+    assert.ok(await page.locator('link[href*="v135.css?v='+next+'"]').count());
+
+    await page.evaluate(()=>{
+      document.querySelector('#screen').insertAdjacentHTML('beforeend','<form id="draft-fixture"><input></form>');
+      const input=document.querySelector('#draft-fixture input');
+      input.value='in progress';
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    remote=original;
+    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+    assert.equal(await page.locator('#draft-fixture input').inputValue(),'in progress');
+    assert.equal(navigations,2);
+  }finally{await browser.close();}
+});

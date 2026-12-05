@@ -1,4 +1,5 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import {copyApprovedImages} from './approved-images.mjs';
@@ -148,8 +149,48 @@ document.addEventListener('click',event=>{
   if(guest.includes('src="./v135.js')||/\blocalStorage\b|serviceWorker\.register/.test(guest)){
     throw new Error('Visitor build can access protected browser storage or service worker.');
   }
-  await writeFile(join(output,'visitor.html'),withQuarantine(guest));
   staged=withQuarantine(withAccount(staged,true)).replace('<body>','<body data-ae-protected-feeds>');
   if(!staged.includes('<body data-ae-protected-feeds>')) throw new Error('Protected feed marker missing.');
+  staged=staged.replace("navigator.serviceWorker.register('./sw.js')","navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})");
+
+  const hash=createHash('sha256');
+  const guestHtml=withQuarantine(guest);
+  hash.update(staged).update(guestHtml).update(buildRefresh.toString());
+  for(const file of files.filter(file=>file!=='icons')){
+    hash.update(file).update(await readFile(join(output,file)));
+  }
+  const build=hash.digest('hex').slice(0,24);
+  function stamp(source){
+    return source
+      .replace(/(\.\/v135\.(?:js|css))\?v=[^"']+/g,'$1?v='+build)
+      .replace('</head>',`<meta name="alpine-eye-build" content="${build}"><script>(${buildRefresh.toString()})();</script></head>`);
+  }
+  await writeFile(join(output,'v135-config.json'),JSON.stringify({api:'/api/v135',build})+'\n');
+  await writeFile(join(output,'visitor.html'),stamp(guestHtml));
+  staged=stamp(staged);
 }
 await writeFile(join(output,'index.html'),staged);
+
+// A normal navigation fetches the latest document. On returning to an open
+// V139 tab, check the build without touching storage or drafts.
+function buildRefresh(){
+  const current=document.querySelector('meta[name="alpine-eye-build"]').content;
+  let checking=false;
+  let edited=false;
+  document.addEventListener('input',event=>{
+    if(event.target.closest?.('#screen form')) edited=true;
+  },true);
+  async function check(){
+    if(checking||edited||document.visibilityState==='hidden') return;
+    checking=true;
+    try{
+      const response=await fetch('/v135-config.json',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
+      if(!response.ok) return;
+      const {build}=await response.json();
+      if(!edited&&!document.hidden&&/^[a-f0-9]{24}$/.test(build??'')&&build!==current) location.reload();
+    }catch{}
+    finally{checking=false;}
+  }
+  document.addEventListener('visibilitychange',()=>void check());
+  window.addEventListener('pageshow',event=>{if(event.persisted) void check();});
+}

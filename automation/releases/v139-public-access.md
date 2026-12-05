@@ -64,6 +64,12 @@ Exact paths for the existing destinations:
 
 ## Release and rollback
 
+### Browser cache and hotfix verification
+
+The validation job tests a pinned commit. Only the successful **Review the V139 visitor Worker operation** job confirms that a deployed version received 100% of traffic. Its Cloudflare notices identify the immutable version and tag. The generic ALPINE EYE protected workflow may report success for validation alone.
+
+Visitor builds include a content fingerprint in both HTML documents and `/v135-config.json`. HTML requests the CSS and JavaScript with that fingerprint in their query string. These assets and the HTML are served with no-store headers. Returning tabs check the fingerprint and reload when it has changed, provided the user has not edited a form in that tab. Tabs already open before this feature need one normal navigation after deployment. There is no service-worker app-shell cache and the update code does not clear browser storage.
+
 ### Account report protection and LIVE acceptance
 
 The protected candidate encrypts new saved reports in the browser with a key derived by the Worker for the identity verified by the existing private backend. `/app/report-storage` remains behind Access and returns no cacheable response. Each operation requires an authenticated connection. The candidate keeps report contents in the browser and does not send them to the Worker.

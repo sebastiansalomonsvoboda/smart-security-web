@@ -163,6 +163,7 @@ test('protected app entry and private routes require the existing backend author
   assert.equal(signed.status,200);
   const guest=await worker.fetch(new Request(host+'/'),env);
   assert.equal(guest.status,200);
+  assert.equal(guest.headers.get('Cloudflare-CDN-Cache-Control'),'no-store');
   assert.match(guest.headers.get('Content-Security-Policy'),/connect-src 'self'/);
   assert.match(guest.headers.get('Permissions-Policy'),/geolocation=\(\)/);
   assert.deepEqual(hosts,['/','/visitor']);

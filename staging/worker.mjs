@@ -16,6 +16,7 @@ const blocked = status => Response.json({
 function privateResponse(response) {
   const copy = new Response(response.body, response);
   copy.headers.set('Cache-Control','private, no-store');
+  copy.headers.set('Cloudflare-CDN-Cache-Control','no-store');
   return copy;
 }
 
