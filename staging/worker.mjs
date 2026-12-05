@@ -17,6 +17,20 @@ function privateResponse(response) {
   return copy;
 }
 
+// Explicit, opt-in public read-only routes. Never use a generic asset fallback
+// for an anonymous request. Private APIs continue to require a valid Access JWT.
+const PUBLIC_HOST='https://security.alpine-eye.com';
+const PUBLIC_ASSETS=new Set([
+  '/', '/index.html','/v135.css','/v135.js','/v135-config.json','/v135.webmanifest',
+  '/sw.js','/ai-config.json','/advisories.json','/multi-advisories.json','/news.json',
+  '/occupancy/data.mjs','/occupancy/ui.mjs',
+  '/icons/ALPINE_EYE_AppIcon_1024.png','/icons/ALPINE_EYE_AppIcon_16.png',
+  '/icons/ALPINE_EYE_AppIcon_192.png','/icons/ALPINE_EYE_AppIcon_32.png',
+  '/icons/ALPINE_EYE_AppIcon_512.png','/icons/ALPINE_EYE_AppleTouchIcon_180.png',
+  '/icons/ALPINE_EYE_Favicon.ico','/icons/ALPINE_EYE_Favicon.svg',
+  '/icons/ALPINE_EYE_Maskable_192.png','/icons/ALPINE_EYE_Maskable_512.png',
+  '/icons/ALPINE_EYE_Master.svg','/icons/smart-security-192.png','/icons/smart-security-512.png'
+]);
 const ACCESS_HEADER = 'Cf-Access-Jwt-Assertion';
 const INTERNAL_HEADER = 'X-V135-Access-Assertion';
 
@@ -45,6 +59,20 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
       try {
         const privacy=privacyResponse(request,env);
         if(privacy) return privacy;
+        if(env.ALPINE_PUBLIC_BROWSE==='true' && url.origin===PUBLIC_HOST &&
+            ['GET','HEAD'].includes(request.method) && PUBLIC_ASSETS.has(url.pathname)){
+          // Do not forward visitor credentials to the static asset binding.
+          return privateResponse(await env.ASSETS.fetch(new Request(url,{method:request.method})));
+        }
+        if(env.ALPINE_PUBLIC_BROWSE==='true' && url.origin===PUBLIC_HOST &&
+            request.method==='GET' && url.pathname==='/api/occupancy'){
+          if(env.V138_OCCUPANCY_FEEDS_ENABLED!=='true'){
+            return Response.json({version:2,enabled:false,entries:{}},{headers:{'Cache-Control':'private, no-store'}});
+          }
+          // This service is public only for the reviewed municipal aggregate feed.
+          // Never pass private occupancy bindings into this route.
+          return occupancyResponse(undefined);
+        }
         const assertion = accessAssertion(request);
         if (!assertion || assertion.length > 12000) {
           console.warn('v135_web_access','missing_or_oversized_assertion');

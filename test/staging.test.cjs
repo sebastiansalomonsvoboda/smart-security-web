@@ -114,3 +114,28 @@ test('custom domain beta stays private and only forwards approved same-origin re
   }),env)).status,200);
   assert.equal(calls,1);
 });
+
+
+test('public visitor mode is opt-in, origin scoped, read-only and does not expose private APIs',async()=>{
+  const {stagingWorker}=await import('../staging/worker.mjs');
+  const host='https://security.alpine-eye.com';
+  let assetCalls=0,privateCalls=0,feedCalls=0;
+  const worker=stagingWorker(async()=>{feedCalls++;return new Response('uid,name,currentfill,retrievaltime\\ncity,Hallenbad City,12,'+new Date(Date.now()-1000).toISOString()+'\\n');});
+  const env={ALPINE_PUBLIC_BROWSE:'true',V138_OCCUPANCY_FEEDS_ENABLED:'true',ASSETS:{fetch:async request=>{
+    assetCalls++;assert.equal(request.headers.get('Cookie'),null);return new Response('public asset');
+  }},INTELLIGENCE:{fetch:async()=>{privateCalls++;return new Response(null,{status:403});}}};
+  for(const path of ['/','/index.html','/news.json','/v135.css','/occupancy/ui.mjs']){
+    assert.equal((await worker.fetch(new Request(host+path,{headers:{Cookie:'private=fixture'}}),env)).status,200);
+  }
+  for(const path of ['/api/v135/report','/api/v135/staging/health','/api/v135-beta/health','/api/v135-beta/ask','/v135-stage/liveview/providers','/private','/automation/releases/v139.md']){
+    assert.equal((await worker.fetch(new Request(host+path),env)).status,401);
+  }
+  assert.equal((await worker.fetch(new Request(host+'/',{method:'POST'}),env)).status,401);
+  assert.equal((await worker.fetch(new Request(host+'/api/occupancy',{method:'POST'}),env)).status,401);
+  assert.equal((await worker.fetch(new Request('https://v138-test.alpine-eye.com/'),env)).status,401);
+  assert.equal((await worker.fetch(new Request(host),{...env,ALPINE_PUBLIC_BROWSE:'false'})).status,401);
+  const result=await worker.fetch(new Request(host+'/api/occupancy'),env);
+  assert.equal(result.status,200);
+  assert.equal((await result.json()).entries['ch-zurich-city'].reading.visitors,12);
+  assert.equal(feedCalls,1);assert.equal(privateCalls,0);assert.equal(assetCalls,5);
+});
