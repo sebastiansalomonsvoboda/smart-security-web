@@ -5,14 +5,11 @@ on:
 permissions:
   contents: read
 env:
-  WEB_REF: 48701eb795aa5bfea0d5530ec3c747ebf62e7112
+  WEB_REF: a89cff4b0d5eed700e4abe99440299c1fa221c72
 jobs:
   validate:
     if: >-
-      github.event.head_commit.message == 'Prepare V139 visitor release workflow' ||
-      github.event.head_commit.message == 'Upload V139 visitor candidate' ||
-      github.event.head_commit.message == 'Activate V139 visitor candidate behind Access' ||
-      github.event.head_commit.message == 'Release V139 account menu behind Access' ||
+      github.event.head_commit.message == 'Release V139 report isolation behind Access' ||
       github.event.head_commit.message == 'Verify V139 public paths'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -47,10 +44,7 @@ jobs:
           retention-days: 7
   protected:
     name: Review the V139 visitor Worker operation
-    if: >-
-      github.event.head_commit.message == 'Upload V139 visitor candidate' ||
-      github.event.head_commit.message == 'Activate V139 visitor candidate behind Access' ||
-      github.event.head_commit.message == 'Release V139 account menu behind Access'
+    if: github.event.head_commit.message == 'Release V139 report isolation behind Access'
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -76,16 +70,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
           ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
-          V139_VISITOR_VERSION: 214878e7-bd70-481c-8ad1-a3ca1e3e405b
-          V139_VISITOR_TAG: alpine-v139-visitor-47516773412-1
-          SUBJECT: ${{ github.event.head_commit.message }}
-        run: |
-          case "$SUBJECT" in
-            'Upload V139 visitor candidate') node automation/v139-visitor-preflight.mjs upload ;;
-            'Activate V139 visitor candidate behind Access') node automation/v139-visitor-preflight.mjs activate ;;
-            'Release V139 account menu behind Access') node automation/v139-visitor-preflight.mjs refresh ;;
-            *) exit 1 ;;
-          esac
+          ALPINE_REPORT_STORAGE_KEYS: ${{ secrets.ALPINE_REPORT_STORAGE_KEYS }}
+        run: node automation/v139-visitor-preflight.mjs account-storage
   public-probe:
     if: github.event.head_commit.message == 'Verify V139 public paths'
     needs: validate
