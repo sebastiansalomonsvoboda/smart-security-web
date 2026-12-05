@@ -5,12 +5,12 @@ on:
 permissions:
   contents: read
 env:
-  WEB_REF: b7ede2b79f1c90c17f086597bfe3a3f0c3f328c0
+  WEB_REF: 29e0ad802ad7e3efbaae92147dc02259e0a148c7
   V139_DIAGNOSTIC_REF: b464503c9bbb7eee425938f6e6f5bb19d6132f48
 jobs:
   validate:
     if: >-
-      github.event.head_commit.message == 'Release V139 travel report browser compatibility behind Access' ||
+      github.event.head_commit.message == 'Release V139 travel report race fix behind Access' ||
       github.event.head_commit.message == 'Verify V139 public paths'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -48,7 +48,7 @@ jobs:
           retention-days: 7
   protected:
     name: Review the V139 visitor Worker operation
-    if: github.event.head_commit.message == 'Release V139 travel report browser compatibility behind Access'
+    if: github.event.head_commit.message == 'Release V139 travel report race fix behind Access'
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 12
