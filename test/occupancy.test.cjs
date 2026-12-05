@@ -71,7 +71,10 @@ test('authenticated Worker uses the CC0 endpoint once per cache window and repor
   assert.equal(external,0);
   const headers={'Cf-Access-Jwt-Assertion':'fixture'};
   assert.equal((await worker.fetch(new Request(url,{headers,method:'POST'}),env)).status,405);
-  const response=await worker.fetch(new Request(url,{headers}),env);
+  const paused=await worker.fetch(new Request(url,{headers}),env);
+  assert.deepEqual(await paused.json(),{version:2,enabled:false,entries:{}});
+  assert.equal(external,0);
+  const response=await worker.fetch(new Request(url,{headers}),{...env,V138_OCCUPANCY_FEEDS_ENABLED:'true'});
   assert.equal(response.status,200);
   assert.equal((await response.json()).entries['ch-zurich-city'].reading.visitors,12);
   assert.equal(external,1);

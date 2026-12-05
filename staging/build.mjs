@@ -27,6 +27,15 @@ const marker = "const ssLiveviewApi = 'https://liveview.smart-security.workers.d
 if (html.split(marker).length !== 2) throw new Error('The staging camera API marker has changed.');
 let staged = html.replace(marker,"const ssLiveviewApi = '/v135-stage/liveview';");
 if (profile === '--domain') {
+  const partnerEmail=process.env.ALPINE_PARTNER_EMAIL?.trim();
+  if(partnerEmail){
+    if(!/^[a-z0-9._+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(partnerEmail)){
+      throw new Error('Invalid public partner contact address.');
+    }
+    const marker='<meta name="alpine-eye-partner-contact" content="">';
+    if(staged.split(marker).length!==2) throw new Error('Partner contact marker missing or duplicated.');
+    staged=staged.replace(marker,`<meta name="alpine-eye-partner-contact" content="${partnerEmail}">`);
+  }
   if (enablePrivacy) {
     const legalMarker='<!-- ALPINE-LEGAL-SETTINGS -->';
     if(staged.split(legalMarker).length!==2) throw new Error('Legal settings marker missing or duplicated.');

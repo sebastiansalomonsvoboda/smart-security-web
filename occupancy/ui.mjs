@@ -237,8 +237,9 @@ function mount(root, language) {
     if (Number.isFinite(nextExpiry)) expiryTimer=setTimeout(render,Math.max(1,nextExpiry));
   }
 
+  let feedPaused=false;
   async function refresh() {
-    if (inFlight || !root.isConnected) return;
+    if (feedPaused || inFlight || !root.isConnected) return;
     clearTimeout(timer);
     inFlight=true;
     refreshButton.disabled=true;
@@ -249,6 +250,7 @@ function mount(root, language) {
         if (!response.ok || response.redirected) throw Error('unavailable');
         const payload=await response.json();
         if (payload?.version!==2 || !payload.entries || typeof payload.entries!=='object' || Array.isArray(payload.entries)) throw Error('invalid feed');
+        feedPaused=payload.enabled===false;
         return Object.fromEntries(locations.filter(({source})=>source).map(({id})=>{
           const entry=payload.entries[id];
           return [id,entry && ['ok','missing','error'].includes(entry.state) ? entry : {state:'missing'}];
@@ -260,10 +262,15 @@ function mount(root, language) {
       inFlight=false;
     }
     if (!root.isConnected) return;
-    refreshButton.disabled=false;
-    notice.textContent='';
+    refreshButton.disabled=feedPaused;
+    notice.textContent=feedPaused ? {
+      de:'Live-Abruf noch nicht freigegeben.',
+      en:'Live data access has not been enabled.',
+      fr:'L’accès aux données en direct n’est pas activé.',
+      it:'L’accesso ai dati in tempo reale non è attivo.'
+    }[lang] : '';
     render();
-    timer=setTimeout(refresh,refreshMs);
+    if (!feedPaused) timer=setTimeout(refresh,refreshMs);
   }
 
   search.addEventListener('input',filter);

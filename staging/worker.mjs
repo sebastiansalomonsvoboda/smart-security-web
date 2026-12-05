@@ -61,6 +61,9 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
         if (access !== 204) return blocked(access);
         if (url.pathname === '/api/occupancy') {
           if (request.method !== 'GET') return new Response(null,{status:405,headers:{Allow:'GET'}});
+          if (env.V138_OCCUPANCY_FEEDS_ENABLED!=='true') {
+            return Response.json({version:2,enabled:false,entries:{}},{headers:{'Cache-Control':'private, no-store'}});
+          }
           return occupancyResponse(env.OCCUPANCY);
         }
         if (url.pathname.startsWith(BETA)) {
