@@ -39,6 +39,26 @@ html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
 .shell .topbar[data-ae-header] .brand-title { font-size:15px; letter-spacing:.8px!important; white-space:nowrap; }
 .shell .topbar[data-ae-header] .brand-title > span:first-child { color:#D6BA80; }
 .shell .topbar[data-ae-header] .lang { flex:none; min-height:44px; min-width:44px; }
+.ae-header-tools { display:flex; flex:none; align-items:center; gap:4px; }
+.ae-account { position:relative; color:#D6BA80; }
+.ae-account > summary {
+  display:grid; place-items:center; list-style:none; inline-size:44px; block-size:44px;
+  border:1px solid #5c5b55; border-radius:12px; background:#19283C; cursor:pointer;
+}
+.ae-account > summary::-webkit-details-marker { display:none; }
+.ae-account > summary:focus-visible, #ae-visitor-session:focus-visible {
+  outline:2px solid #EBD7A4; outline-offset:2px;
+}
+.ae-account[open] > summary { border-color:#D6BA80; }
+.ae-account[data-signed-in="true"] > summary { color:#EBD7A4; }
+#ae-visitor-session {
+  position:absolute; inset-inline-end:0; inset-block-start:calc(100% + 4px);
+  display:flex; align-items:center; min-block-size:44px; padding:8px 14px;
+  border:1px solid #D6BA80; border-radius:10px; background:#19283C;
+  color:#EBD7A4; font-size:14px; text-decoration:none; white-space:nowrap;
+  box-shadow:0 4px 14px #08132655;
+}
+.ae-account:not([open]) > #ae-visitor-session { display:none; }
 #screen.ss-home-screen .hero .hero-actions[data-ae-actions] { grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr); }
 #screen.ss-home-screen .hero .hero-actions[data-ae-actions] .btn { border-radius:9px; }
 @media (max-width:600px) {

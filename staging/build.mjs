@@ -72,10 +72,54 @@ if (profile === '--domain') {
   await writeFile(join(output,'ai-config.json'),JSON.stringify(enableAi ? {mode:'private',endpoint:'/api/v135-beta/'} : {mode:'closed'})+'\n');
 }
 if(visitor){
-  const sessionLink='<a id="ae-visitor-session" href="/cdn-cgi/access/logout" style="display:flex;justify-content:flex-end;align-items:center;min-height:44px;padding-inline:1rem">Cloudflare Access · Abmelden / Sign out</a>';
-  const sessionPosition='<div class="scrollpane" id="screen"';
-  if(staged.split(sessionPosition).length!==2) throw new Error('Visitor session marker missing.');
-  staged=staged.replace(sessionPosition,sessionLink+sessionPosition);
+  const languageButton=/<button id="langToggle"[^>]*>[^<]*<\/button>/g;
+  if([...staged.matchAll(languageButton)].length!==1) throw new Error('Visitor header language button missing or duplicated.');
+  const sessionControl=signedIn=>`<details class="ae-account" data-signed-in="${signedIn}">
+    <summary aria-label="Konto"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/></svg></summary>
+    <a id="ae-visitor-session" href="${signedIn?'/cdn-cgi/access/logout':'/app'}">${signedIn?'Abmelden':'Anmelden'}</a>
+  </details>`;
+  const accountScript=`<script>
+(() => {
+ const account=document.querySelector('.ae-account');
+ const summary=account.querySelector('summary');
+ const link=account.querySelector('a');
+ const labels={de:['Konto','Anmelden','Abmelden'],en:['Account','Sign in','Sign out'],fr:['Compte','Se connecter','Se déconnecter'],it:['Account','Accedi','Esci']};
+ function updateLabels(){
+   const [name,signIn,signOut]=labels[document.documentElement.lang]??labels.en;
+   summary.setAttribute('aria-label',name);
+   link.textContent=account.dataset.signedIn==='true'?signOut:signIn;
+ }
+ new MutationObserver(updateLabels).observe(document.documentElement,{attributeFilter:['lang']});
+ document.addEventListener('click',event=>{
+   if(!account.contains(event.target)) account.open=false;
+ });
+ document.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&account.open){
+     account.open=false;
+     if(account.contains(document.activeElement)) summary.focus();
+   }
+ });
+ const privateView=account.dataset.signedIn==='true';
+ async function checkSession(){
+   try{
+     const response=await fetch('/app',{method:'HEAD',redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(5000)});
+     account.dataset.signedIn=String(response.status===200);
+     link.setAttribute('href',response.status===200?'/cdn-cgi/access/logout':'/app');
+     updateLabels();
+   }catch{}
+ }
+ window.addEventListener('pageshow',event=>{
+   account.open=false;
+   if(privateView&&event.persisted) location.reload();
+   if(!privateView) void checkSession();
+ });
+ updateLabels();
+})();
+</script>`;
+  function withAccount(source,signedIn){
+    return source.replace(languageButton,button=>`<div class="ae-header-tools">${button}${sessionControl(signedIn)}</div>`)
+      .replace('</header>','</header>'+accountScript);
+  }
   const visitorScript=`<script>
 const alpineGuestData=new Map();
 const alpineGuestStorage=window.alpineGuestStorage={
@@ -90,8 +134,7 @@ document.addEventListener('click',event=>{
  location.assign('/app');
 },true);
 </script>`;
-  const guestLink='<a id="ae-visitor-session" href="/app" style="display:flex;justify-content:flex-end;align-items:center;min-height:44px;padding-inline:1rem">Cloudflare Access · Anmelden / Sign in</a>';
-  const guest=staged.replace(sessionLink,guestLink+visitorScript)
+  const guest=withAccount(staged,false).replace('</header>','</header>'+visitorScript)
     .replace(/\blocalStorage\b/g,'alpineGuestStorage')
     .replace(/<script[^>]*src=["']\.\/v135\.js[^>]*><\/script>/ig,'')
     .replace("navigator.serviceWorker.register('./sw.js').catch(()=>{});","");
@@ -99,5 +142,6 @@ document.addEventListener('click',event=>{
     throw new Error('Visitor build can access protected browser storage or service worker.');
   }
   await writeFile(join(output,'visitor.html'),guest);
+  staged=withAccount(staged,true);
 }
 await writeFile(join(output,'index.html'),staged);
