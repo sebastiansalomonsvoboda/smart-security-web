@@ -68,6 +68,29 @@ export function normalizeOccupancy(location, value, now=Date.now()) {
   return ['visitors','percent','min'].some(key=>Object.hasOwn(reading,key)) ? reading : null;
 }
 
+// Person counts and estimates have different semantics. No percentage-to-count
+// conversion without an explicitly reviewed concurrent-capacity denominator.
+export function occupancyPresentation(location, reading) {
+  if (!reading || reading.closed) return {kind:'none'};
+  const method=reading.method;
+  const count=nonnegative(reading.visitors) && ['sensor_count','aggregated_count'].includes(method);
+  const range=nonnegative(reading.min) && nonnegative(reading.max) && reading.min<=reading.max;
+  const cap=nonnegative(reading.capacity) && reading.capacity>0 ? reading.capacity : undefined;
+  const percent=typeof reading.percent==='number' && Number.isFinite(reading.percent) &&
+    reading.percent>=0 && reading.percent<=100 ? reading.percent : undefined;
+  if (count) return {kind:method, visitors:reading.visitors, percent};
+  if (method==='validated_model' && range) return {kind:'estimate',min:reading.min,max:reading.max,percent};
+  // Only a source reviewed to measure people present relative to its capacity
+  // can support this coarse conversion. The tolerance must be reviewed too.
+  const tolerance=location.source?.percentTolerancePoints;
+  if (method==='operator' && location.source?.percentBasis==='concurrent_people' &&
+      cap!==undefined && percent!==undefined && Number.isFinite(tolerance) && tolerance>0 && tolerance<=100) {
+    return {kind:'estimate',min:Math.floor(cap*Math.max(0,percent-tolerance)/100),
+      max:Math.ceil(cap*(Math.min(100,percent+tolerance)/100)),percent};
+  }
+  return {kind:'none',percent};
+}
+
 export function occupancyStatus(location, entry, last, now=Date.now()) {
   if (!location.source) return location.official ? 'external' : 'info';
   if (last && now-Date.parse(last.updatedAt)<=maxHistoryMs) {

@@ -1,4 +1,4 @@
-import {locations, normalizeOccupancy, occupancyStatus, occupancyLevel, withTimeout, maxHistoryMs, refreshMs} from './data.mjs?v=139';
+import {locations, normalizeOccupancy, occupancyStatus, occupancyLevel, occupancyPresentation, withTimeout, maxHistoryMs, refreshMs} from './data.mjs?v=139';
 
 const trackerCSS=`
 .ss-occupancy .ss-occupancy-summary{padding:14px;margin:12px 0;border:1px solid #a38b58;border-radius:12px;overflow-wrap:anywhere}
@@ -59,15 +59,29 @@ const words={
 const additions=`
 .ss-occupancy .ss-occ-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
 .ss-occupancy .ss-occ-controls input{grid-column:1/-1}
-.ss-occupancy .ss-occ-controls select{min-width:0;min-height:44px;border:1px solid #a38b58;border-radius:10px;padding:4px;background:#19283c;color:#f5dfaa}
+.ss-occupancy .ss-occ-controls select{min-width:0;min-height:44px;border:1px solid #a38b58;border-radius:10px;padding:4px;background:#0a1324;color:#ebd7a4}
 .ss-occupancy .ss-occ-controls button{min-height:44px;margin:0}
 .ss-occupancy .ss-occ-band span{inset-inline-start:0;background:var(--occ-color,#6c7480)}
 .ss-occupancy [data-level=low]{--occ-color:#227942}
 .ss-occupancy [data-level=medium]{--occ-color:#a47a00}
 .ss-occupancy [data-level=high]{--occ-color:#ba5110}
 .ss-occupancy [data-level=veryHigh]{--occ-color:#a6202f}
-.ss-occupancy .ss-occ-external{color:#19283c}
+.ss-occupancy .ss-occ-external{color:#0a1324}
+.ss-occupancy .ss-occ-directory .ss-occupancy-card{background:#fff;color:#0a1324;border:1px solid #e5e7eb;border-radius:12px}
+.ss-occupancy .ss-occ-directory .ss-occ-reading{font-size:1.45rem;font-weight:700!important;line-height:1.2;font-variant-numeric:tabular-nums}
+.ss-occupancy .ss-occ-extra{font-size:.76rem;margin:3px 0 2px 14px;color:#45546a}
+.ss-occupancy [data-state=fresh][data-reading-kind=sensor_count] .ss-occ-reading,
+.ss-occupancy [data-state=fresh][data-reading-kind=aggregated_count] .ss-occ-reading{color:#166534}
+.ss-occupancy [data-reading-kind=estimate] .ss-occ-reading{color:#745922}
+.ss-occupancy [data-state=stale] .ss-occ-reading{color:#9a3412}
+.ss-occupancy .ss-occ-directory .ss-occ-body a{min-height:44px}
 `;
+const peopleCopy={
+ de:{people:'Personen',sensor:'Sensorzählung',aggregate:'Aggregierte Zählung',estimate:'Berechnete Schätzung · keine Live-Messung',unknown:'Personenzahl nicht verfügbar'},
+ en:{people:'people',sensor:'Sensor count',aggregate:'Aggregated count',estimate:'Calculated estimate · not a live measurement',unknown:'Person count unavailable'},
+ fr:{people:'personnes',sensor:'Comptage par capteurs',aggregate:'Comptage agrégé',estimate:'Estimation calculée · pas de mesure en direct',unknown:'Nombre de personnes indisponible'},
+ it:{people:'persone',sensor:'Conteggio tramite sensori',aggregate:'Conteggio aggregato',estimate:'Stima calcolata · nessuna misura in diretta',unknown:'Numero di persone non disponibile'}
+};
 const observedCounts=new Map();
 const chartLabel={
  de:'Beobachteter Verlauf dieser Sitzung',en:'Observed counts this session',
@@ -86,7 +100,7 @@ function appendObservedTrend(body,samples,lang,date,number){
  const highest=Math.max(1,...samples.map(sample=>sample.visitors));
  const line=document.createElementNS(svg.namespaceURI,'polyline');
  line.setAttribute('points',samples.map(sample=>[4+232*(Date.parse(sample.updatedAt)-start)/(end-start),60-56*sample.visitors/highest].join(',')).join(' '));
- line.setAttribute('fill','none');line.setAttribute('stroke','#8a6b34');line.setAttribute('stroke-width','2');
+ line.setAttribute('fill','none');line.setAttribute('stroke','#227942');line.setAttribute('stroke-width','2');
  svg.append(line);figure.append(svg);
 }
 const lastKnown=new Map();
@@ -116,7 +130,7 @@ function mount(root, language) {
   const statusText={external,info,loading,error:failed,stale,closed,missing,fresh:current};
   const levelText={low,medium,high,veryHigh};
   add(root,'style',trackerCSS+additions);
-  const number=new Intl.NumberFormat(lang);
+  const number=new Intl.NumberFormat(lang==='de'?'de-CH':lang);
   const date=new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Zurich'});
   const nav=add(root,'nav','','ss-occ-nav');
   const backButton=add(nav,'button',back,'back');
@@ -175,6 +189,7 @@ function mount(root, language) {
     add(title,'span',categoryName(location)+' · '+location.region,'ss-occ-tag');
     const headline=add(title,'p','','ss-occ-reading');
     const status=add(title,'p','','ss-occ-status');
+    const extra=add(title,'p','','ss-occ-extra');
     const band=add(title,'div','','ss-occ-band');
     band.setAttribute('aria-hidden','true');
     const fill=add(band,'span');
@@ -185,7 +200,7 @@ function mount(root, language) {
     if (location.official) linkTo(body,location.official,official,'ss-occ-external');
     if (location.info) linkTo(body,location.info,location.infoName);
     for (const entry of location.additionalInfo||[]) linkTo(body,entry.url,entry.name);
-    return {location,card,headline,status,details,band,fill};
+    return {location,card,headline,status,extra,details,band,fill};
   });
 
   let entries, inFlight=false, timer, expiryTimer;
@@ -213,14 +228,14 @@ function mount(root, language) {
     clearTimeout(expiryTimer);
     const now=Date.now();
     let nextExpiry=Infinity;
-    for (const {location,card,headline,status,details,band,fill} of cards) {
+    for (const {location,card,headline,status,extra,details,band,fill} of cards) {
       const entry=entries?.[location.id];
       const responseReading=entry?.state==='ok'?normalizeOccupancy(location,entry.reading,now):null;
       let last=lastKnown.get(location.id);
       if (responseReading && (!last || responseReading.updatedAt>=last.updatedAt)) {
         last=responseReading;
         lastKnown.set(location.id,last);
-        if (responseReading.method==='sensor_count' && Number.isSafeInteger(responseReading.visitors)) {
+        if (!responseReading.closed && ['sensor_count','aggregated_count'].includes(responseReading.method) && Number.isSafeInteger(responseReading.visitors)) {
           const samples=(observedCounts.get(location.id)??[]).filter(item=>now-Date.parse(item.updatedAt)<maxHistoryMs);
           if(samples.at(-1)?.updatedAt===responseReading.updatedAt) samples.pop();
           samples.push(responseReading);
@@ -240,21 +255,30 @@ function mount(root, language) {
       if (state==='stale' && entry?.state==='error') status.textContent+=' · '+failed;
       if (state==='stale' && last.closed) status.textContent+=' · '+closed;
       const display=state==='fresh'||state==='stale'||state==='closed'?last:null;
-      const percentage=display?.percent;
-      const level=state==='fresh'?occupancyLevel(location.source,percentage):'unknown';
+      const presentation=occupancyPresentation(location,display);
+      const copy=peopleCopy[lang];
+      const percentage=presentation.percent;
+      const level=state==='fresh'&&presentation.kind!=='estimate'?occupancyLevel(location.source,percentage):'unknown';
       card.dataset.level=level;
-      headline.textContent=percentage!==undefined?number.format(percentage)+' %'
-        : display?.visitors!==undefined?number.format(display.visitors)+' · '+visitors
-        : display?.min!==undefined?number.format(display.min)+'–'+number.format(display.max):'';
+      card.dataset.readingKind=presentation.kind;
+      headline.textContent=presentation.kind==='estimate'
+        ? number.format(presentation.min)+'–'+number.format(presentation.max)+' '+copy.people
+        : presentation.visitors!==undefined?number.format(presentation.visitors)+' '+copy.people:'';
       headline.hidden=!headline.textContent;
+      const kindLabel=presentation.kind==='estimate'?copy.estimate
+        :presentation.kind==='sensor_count'?copy.sensor
+        :presentation.kind==='aggregated_count'?copy.aggregate
+        :state==='closed'?'':copy.unknown;
+      extra.textContent=[kindLabel,percentage!==undefined?percentLabel+': '+number.format(percentage)+' %':''].filter(Boolean).join(' · ');
+      extra.hidden=!extra.textContent;
       band.hidden=state!=='fresh'||percentage===undefined;
       fill.style.width=state==='fresh' && percentage!==undefined?percentage+'%':'0%';
       details.replaceChildren();
       const fields=[
         [percentLabel,percentage===undefined?null:number.format(percentage)+' %'+(levelText[level]?' · '+levelText[level]:'')],
-        [visitors,display?.visitors===undefined?null:number.format(display.visitors)],
+        [copy.people,presentation.visitors===undefined?null:number.format(presentation.visitors)],
         [capacity,display?.capacity===undefined?null:number.format(display.capacity)],
-        [range,display?.min===undefined?null:number.format(display.min)+'–'+number.format(display.max)],
+        [range,presentation.kind==='estimate'?number.format(presentation.min)+'–'+number.format(presentation.max)+' '+copy.people:null],
         [uncertainty,display?.uncertainty===undefined?null:'±'+number.format(display.uncertainty)],
         [sourceLabel,location.source?.name],
         [updated,display?.updatedAt?date.format(new Date(display.updatedAt))+' · Europe/Zurich':null]

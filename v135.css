@@ -35,7 +35,7 @@
 html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
 .shell .topbar[data-ae-header] .brand { gap:8px; }
 .shell .topbar[data-ae-header] .ae-monogram { display:block; width:clamp(34px,11vw,52px); height:auto; flex:none; }
-.shell .topbar[data-ae-header] { background:#081326!important; min-height:52px; padding:calc(3px + env(safe-area-inset-top,0px)) 12px 3px; }
+.shell .topbar[data-ae-header] { background:#0a1324!important; min-height:52px; padding:calc(3px + env(safe-area-inset-top,0px)) 12px 3px; }
 .shell .topbar[data-ae-header] .brand-title { font-size:15px; letter-spacing:.8px!important; white-space:nowrap; }
 .shell .topbar[data-ae-header] .brand-title > span:first-child { color:#D6BA80; }
 .shell .topbar[data-ae-header] .lang { flex:none; min-height:44px; min-width:44px; }
@@ -103,13 +103,14 @@ html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
 
 /* V139: compact information panels and a shared app surface palette. */
 .shell {
-  --ae-navy:#0b1526;
-  --ae-navy-secondary:#19283c;
-  --ae-card:#25354d;
+  --ae-navy:#0a1324;
+  --ae-navy-secondary:#0a1324;
+  --ae-card:#ffffff;
   --ae-gold:#d6ba80;
   --ae-gold-light:#ebd7a4;
   --ae-surface:#f5f6f7;
-  --ae-ink:#16202f;
+  --ae-ink:#0a1324;
+  --ae-line:#e5e7eb;
 }
 .shell .topbar,.shell > .bottom-nav::before {background-color:var(--ae-navy)!important;}
 #screen.ss-home-screen,#screen.ss-travel-screen {background-color:var(--ae-surface);}
@@ -153,3 +154,10 @@ html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
 #screen.ss-travel-screen :is(#regionalRiskMount,#ss75-official-mount):empty {
   display:none;
 }
+
+/* Approved V139 palette: preserve emergency and semantic status colours. */
+.shell .ss-occupancy {color:var(--ae-ink);}
+.shell .ss-occupancy-card {border-color:var(--ae-line);}
+.shell .ss-occ-directory input {border-color:var(--ae-line);}
+.shell #screen.ss-home-screen .ss53-daily .ss75-alert,
+.shell #screen #newsMount .ss75-alert {background:var(--ae-card);border-color:var(--ae-line);}
