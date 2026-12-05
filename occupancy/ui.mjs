@@ -76,6 +76,37 @@ const additions=`
 .ss-occupancy [data-state=stale] .ss-occ-reading{color:#9a3412}
 .ss-occupancy .ss-occ-directory .ss-occ-body a{min-height:44px}
 `;
+const dashboardCSS=`
+.ss-occupancy .ss-occ-hero{background:#0a1324;color:#e9d2a0;border-radius:18px;padding:16px;margin:8px 0 12px}
+.ss-occupancy .ss-occ-hero h1{color:inherit;font-size:1.35rem;margin:0 0 6px}
+.ss-occupancy .ss-occ-hero p{color:#d6dce5;margin:0;font-size:.9rem}
+.ss-occupancy .ss-occ-directory .ss-occupancy-card{border-radius:16px;margin:8px 0;border:1px solid #dfe3e8;box-shadow:0 2px 8px #0a132409}
+.ss-occupancy .ss-occ-directory .ss-occupancy-card>summary{padding:14px;list-style:none}
+.ss-occupancy .ss-occ-directory summary::-webkit-details-marker{display:none}
+.ss-occupancy .ss-occ-directory summary h2{display:block;font-size:1.1rem;line-height:1.3}
+.ss-occupancy .ss-occ-directory .ss-occ-tag{margin:4px 0 8px}
+.ss-occupancy .ss-occ-status{display:inline-block;border-radius:20px;padding:4px 8px;background:#edf0f4;color:#45546a}
+.ss-occupancy [data-state=fresh] .ss-occ-status{background:#e0f3e7;color:#166534}
+.ss-occupancy [data-state=stale] .ss-occ-status,.ss-occupancy [data-state=error] .ss-occ-status{background:#fff1e5;color:#9a3412}
+.ss-occupancy .ss-occ-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.ss-occupancy .ss-occ-metric-label{display:block;font-size:.78rem;color:#45546a;margin:0 0 4px}
+.ss-occupancy .ss-occ-directory .ss-occ-reading,.ss-occupancy .ss-occ-percent{margin:0;font-size:1.55rem;font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums}
+.ss-occupancy .ss-occ-directory .ss-occ-extra,.ss-occupancy .ss-occ-directory .ss-occ-band{margin:8px 0}
+.ss-occupancy .ss-occ-directory .ss-occ-status{margin:0}
+.ss-occupancy .ss-occ-source{font-size:.75rem;color:#45546a;border-top:1px solid #e2e5e9;padding-top:8px;margin-top:9px;line-height:1.5}
+.ss-occupancy .ss-occ-trend{margin:10px 0;color:#45546a}
+.ss-occupancy .ss-occ-trend svg{max-width:none;background:transparent}
+.ss-occupancy .ss-occ-chart-times{display:flex;justify-content:space-between;gap:8px;font-size:.7rem}
+.ss-occupancy .ss-occ-directory .ss-occ-body{padding:0 14px 12px}
+.ss-occupancy .ss-occ-detail-hint{display:block;font-size:.75rem;margin-top:8px;color:#6a542b;text-decoration:underline}
+.ss-occupancy .ss-occ-metrics[hidden],.ss-occupancy .ss-occ-source[hidden]{display:none!important}
+`;
+const dashboardCopy={
+ de:{persons:'Personen vor Ort',detail:'Quellen und Details anzeigen',noChart:'Verlauf erst ab zwei bestätigten Messwerten',checked:'Abruf geprüft',noData:'Keine aktuellen Messwerte bestätigt',partial:'Einzelne Quellen nicht erreichbar',disabled:'Live-Abruf noch nicht freigegeben.',subtitle:'Intelligente Besucherfrequenz'},
+ en:{persons:'People on site',detail:'Show sources and details',noChart:'Trend requires two confirmed readings',checked:'Feed checked',noData:'No current readings confirmed',partial:'Some sources unavailable',disabled:'Live data access has not been enabled.',subtitle:'Visitor occupancy intelligence'},
+ fr:{persons:'Personnes sur place',detail:'Afficher les sources et détails',noChart:'Courbe à partir de deux mesures confirmées',checked:'Flux vérifié',noData:'Aucune mesure actuelle confirmée',partial:'Certaines sources indisponibles',disabled:'L’accès aux données en direct n’est pas activé.',subtitle:'Fréquentation intelligente'},
+ it:{persons:'Persone sul posto',detail:'Mostra fonti e dettagli',noChart:'Andamento da due misure confermate',checked:'Dati verificati',noData:'Nessuna misura attuale confermata',partial:'Alcune fonti non disponibili',disabled:'L’accesso ai dati in diretta non è attivo.',subtitle:'Affluenza intelligente'}
+};
 const peopleCopy={
  de:{people:'Personen',sensor:'Sensorzählung',aggregate:'Aggregierte Zählung',estimate:'Berechnete Schätzung · keine Live-Messung',unknown:'Personenzahl nicht verfügbar'},
  en:{people:'people',sensor:'Sensor count',aggregate:'Aggregated count',estimate:'Calculated estimate · not a live measurement',unknown:'Person count unavailable'},
@@ -88,7 +119,7 @@ const chartLabel={
  fr:'Mesures observées pendant cette session',it:'Misurazioni osservate in questa sessione'
 };
 function appendObservedTrend(body,samples,lang,date,number){
- if(samples.length<2)return;
+ if(samples.length<2||Date.parse(samples.at(-1).updatedAt)<=Date.parse(samples[0].updatedAt))return;
  const caption=chartLabel[lang];
  const figure=add(body,'figure','','ss-occ-trend');
  add(figure,'figcaption',caption);
@@ -98,10 +129,21 @@ function appendObservedTrend(body,samples,lang,date,number){
  svg.setAttribute('aria-label',samples.map(({updatedAt,visitors})=>date.format(new Date(updatedAt))+' · '+number.format(visitors)).join('; '));
  const start=Date.parse(samples[0].updatedAt),end=Date.parse(samples.at(-1).updatedAt);
  const highest=Math.max(1,...samples.map(sample=>sample.visitors));
+ for(const y of [4,23,42,60]){
+  const grid=document.createElementNS(svg.namespaceURI,'line');
+  for(const [key,value] of Object.entries({x1:4,x2:236,y1:y,y2:y,stroke:'#dfe3e8','stroke-width':1}))grid.setAttribute(key,value);
+  svg.append(grid);
+ }
+ const points=samples.map(sample=>[4+232*(Date.parse(sample.updatedAt)-start)/(end-start),60-56*sample.visitors/highest].join(',')).join(' ');
+ const area=document.createElementNS(svg.namespaceURI,'polygon');
+ area.setAttribute('points','4,60 '+points+' 236,60');area.setAttribute('fill','#227942');area.setAttribute('fill-opacity','.10');svg.append(area);
  const line=document.createElementNS(svg.namespaceURI,'polyline');
  line.setAttribute('points',samples.map(sample=>[4+232*(Date.parse(sample.updatedAt)-start)/(end-start),60-56*sample.visitors/highest].join(',')).join(' '));
  line.setAttribute('fill','none');line.setAttribute('stroke','#227942');line.setAttribute('stroke-width','2');
  svg.append(line);figure.append(svg);
+ const times=add(figure,'div','','ss-occ-chart-times');
+ const time=new Intl.DateTimeFormat(lang,{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Zurich'});
+ add(times,'span',time.format(new Date(start)));add(times,'span',time.format(new Date(end)));
 }
 const lastKnown=new Map();
 let dispose;
@@ -129,7 +171,8 @@ function mount(root, language) {
   const [back,camera,subtitle,searchLabel,all,current,information,refreshLabel,results,none,external,info,loading,failed,stale,closed,missing,visitors,capacity,updated,sourceLabel,official,thermal,pool,low,medium,high,veryHigh,percentLabel,range,uncertainty,sensorNote]=words[lang];
   const statusText={external,info,loading,error:failed,stale,closed,missing,fresh:current};
   const levelText={low,medium,high,veryHigh};
-  add(root,'style',trackerCSS+additions);
+  const dc=dashboardCopy[lang];
+  add(root,'style',trackerCSS+additions+dashboardCSS);
   const number=new Intl.NumberFormat(lang==='de'?'de-CH':lang);
   const date=new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Zurich'});
   const nav=add(root,'nav','','ss-occ-nav');
@@ -139,8 +182,9 @@ function mount(root, language) {
   const cameraButton=add(nav,'button',camera,'btn soft');
   cameraButton.type='button';
   cameraButton.dataset.go='liveview';
-  add(root,'h1','LIVE TRACKER');
-  add(root,'p',subtitle,'ss-occ-summary-note');
+  const hero=add(root,'header','','ss-occ-hero');
+  add(hero,'h1','LIVE TRACKER');
+  add(hero,'p',dc.subtitle);
 
   const directory=add(root,'section','','ss-occ-directory');
   const controls=add(directory,'div','','ss-occ-controls');
@@ -187,12 +231,21 @@ function mount(root, language) {
     const title=add(card,'summary');
     add(title,'h2',location.name);
     add(title,'span',categoryName(location)+' · '+location.region,'ss-occ-tag');
-    const headline=add(title,'p','','ss-occ-reading');
     const status=add(title,'p','','ss-occ-status');
+    const metrics=add(title,'div','','ss-occ-metrics');
+    const people=add(metrics,'div');
+    const personLabel=add(people,'span',dc.persons,'ss-occ-metric-label');
+    const headline=add(people,'p','','ss-occ-reading');
+    const occupancy=add(metrics,'div');
+    add(occupancy,'span',percentLabel,'ss-occ-metric-label');
+    const percent=add(occupancy,'p','','ss-occ-percent');
     const extra=add(title,'p','','ss-occ-extra');
     const band=add(title,'div','','ss-occ-band');
     band.setAttribute('aria-hidden','true');
     const fill=add(band,'span');
+    const trend=add(title,'div');
+    const source=add(title,'p','','ss-occ-source');
+    add(title,'span',dc.detail,'ss-occ-detail-hint');
     const body=add(card,'div','','ss-occ-body');
     const details=add(body,'dl');
     if (location.source?.method==='sensor_count') add(body,'p',sensorNote);
@@ -200,7 +253,7 @@ function mount(root, language) {
     if (location.official) linkTo(body,location.official,official,'ss-occ-external');
     if (location.info) linkTo(body,location.info,location.infoName);
     for (const entry of location.additionalInfo||[]) linkTo(body,entry.url,entry.name);
-    return {location,card,headline,status,extra,details,band,fill};
+    return {location,card,headline,status,extra,details,band,fill,metrics,personLabel,percent,occupancy,trend,source};
   });
 
   let entries, inFlight=false, timer, expiryTimer;
@@ -228,7 +281,7 @@ function mount(root, language) {
     clearTimeout(expiryTimer);
     const now=Date.now();
     let nextExpiry=Infinity;
-    for (const {location,card,headline,status,extra,details,band,fill} of cards) {
+    for (const {location,card,headline,status,extra,details,band,fill,metrics,personLabel,percent,occupancy,trend,source} of cards) {
       const entry=entries?.[location.id];
       const responseReading=entry?.state==='ok'?normalizeOccupancy(location,entry.reading,now):null;
       let last=lastKnown.get(location.id);
@@ -264,12 +317,16 @@ function mount(root, language) {
       headline.textContent=presentation.kind==='estimate'
         ? number.format(presentation.min)+'–'+number.format(presentation.max)+' '+copy.people
         : presentation.visitors!==undefined?number.format(presentation.visitors)+' '+copy.people:'';
-      headline.hidden=!headline.textContent;
+      personLabel.textContent=presentation.kind==='estimate'?copy.estimate:dc.persons;
+      metrics.hidden=!headline.textContent&&percentage===undefined;
+      headline.textContent=headline.textContent||'—';
+      occupancy.hidden=percentage===undefined;
+      percent.textContent=percentage===undefined?'—':number.format(percentage)+' %';
       const kindLabel=presentation.kind==='estimate'?copy.estimate
         :presentation.kind==='sensor_count'?copy.sensor
         :presentation.kind==='aggregated_count'?copy.aggregate
         :state==='closed'?'':copy.unknown;
-      extra.textContent=[kindLabel,percentage!==undefined?percentLabel+': '+number.format(percentage)+' %':''].filter(Boolean).join(' · ');
+      extra.textContent=[kindLabel,display?.capacity!==undefined?capacity+': '+number.format(display.capacity):'',levelText[level]||''].filter(Boolean).join(' · ');
       extra.hidden=!extra.textContent;
       band.hidden=state!=='fresh'||percentage===undefined;
       fill.style.width=state==='fresh' && percentage!==undefined?percentage+'%':'0%';
@@ -288,9 +345,13 @@ function mount(root, language) {
         add(details,'dt',{de:'Datenqualität',en:'Data quality',fr:'Qualité des données',it:'Qualità dei dati'}[lang]);
         add(details,'dd',sensorNote);
       }
-      const body=details.parentElement;
-      body.querySelector('.ss-occ-trend')?.remove();
-      if(display && !display.closed) appendObservedTrend(body,observedCounts.get(location.id)??[],lang,date,number);
+      trend.replaceChildren();
+      if(display && !display.closed && ['sensor_count','aggregated_count'].includes(display.method)){
+        appendObservedTrend(trend,observedCounts.get(location.id)??[],lang,date,number);
+        if(!trend.childElementCount)add(trend,'p',dc.noChart,'ss-occ-summary-note');
+      }
+      source.textContent=[display?.updatedAt?updated+': '+date.format(new Date(display.updatedAt))+' · Europe/Zurich':'',location.source?.name?sourceLabel+': '+location.source.name:''].filter(Boolean).join(' · ');
+      source.hidden=!source.textContent;
       details.hidden=!details.childElementCount;
     }
     filter();
@@ -304,6 +365,7 @@ function mount(root, language) {
     inFlight=true;
     refreshButton.disabled=true;
     notice.textContent=loading;
+    let requestFailed=false;
     try {
       entries=await withTimeout(8500,async signal=>{
         const response=await fetch('/api/occupancy',{signal,cache:'no-store'});
@@ -317,19 +379,19 @@ function mount(root, language) {
         }));
       });
     } catch {
+      requestFailed=true;
       entries=Object.fromEntries(locations.filter(({source})=>source).map(({id})=>[id,{state:'error'}]));
     } finally {
       inFlight=false;
     }
     if (!root.isConnected) return;
     refreshButton.disabled=feedPaused;
-    notice.textContent=feedPaused ? {
-      de:'Live-Abruf noch nicht freigegeben.',
-      en:'Live data access has not been enabled.',
-      fr:'L’accès aux données en direct n’est pas activé.',
-      it:'L’accesso ai dati in tempo reale non è attivo.'
-    }[lang] : '';
     render();
+    const confirmed=cards.filter(({card})=>card.dataset.state==='fresh'||card.dataset.state==='closed').length;
+    const failedSources=Object.values(entries||{}).some(entry=>entry.state==='error');
+    notice.textContent=feedPaused?dc.disabled:requestFailed?failed:
+      confirmed?dc.checked+': '+date.format(new Date())+' · '+number.format(confirmed)+' '+current+(failedSources?' · '+dc.partial:''):
+      dc.noData+(failedSources?' · '+dc.partial:'');
     if (!feedPaused) timer=setTimeout(refresh,refreshMs);
   }
 
