@@ -39,12 +39,12 @@ test('closed domain Safety-Bot keeps compact controls and a usable composer',asy
         assert.equal(await page.locator('[data-ss-ad-slot="home-banner"]').isVisible(),true);
         assert.match(await page.locator('[data-ss-ad-slot="home-banner"]').textContent(),/WERBUNG/);
         assert.equal(await page.locator('#load-news').isVisible(),true);
-        assert.match(await page.locator('#load-news').textContent(),/Aktualisieren/);
+        assert.match(await page.locator('#load-news').textContent(),/Meldungen aktualisieren/i);
         await page.locator('.nav-tab[data-tab="emergency"]').click();
         assert.equal(await page.locator('.ae-sos-guidance').isVisible(),true);
         assert.equal(await page.locator('.ae-home-partner').count(),0);
         await page.locator('.nav-tab[data-tab="travel"]').click();
-        assert.match(await page.locator('#newsMount #load-news').textContent(),/Aktualisieren/);
+        assert.match(await page.locator('#newsMount #load-news').textContent(),/Meldungen aktualisieren/i);
         await page.locator('#newsMount .ae-news-status').getByText(/Aktualisierung fehlgeschlagen/).waitFor({state:'attached',timeout:15000}).catch(async()=>{assert.match(await page.locator('#newsMount .ae-news-status').textContent(),/Aktualisierung fehlgeschlagen/);});
         await page.locator('#risk-refresh').evaluate(node=>node.click());
         await page.locator('#riskMount').getByText(/Feed abgerufen/).waitFor({state:'attached',timeout:5000});
