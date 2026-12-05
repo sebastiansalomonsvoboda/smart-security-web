@@ -85,7 +85,9 @@ async function main(){
   await checkAccess();
   console.log('::notice title=Rollback verified::Previous LIVE Worker version '+before+'; protected ingress and closed AI mode verified.');
   const candidate=await api(workerPath+'/versions/'+candidateVersion);
-  if(candidate?.id!==candidateVersion||candidate.annotations?.['workers/tag']!==candidateTag||await active()!==before){
+  // Some API versions omit annotations from the detailed resource response.
+  const observedTag=candidate?.annotations?.['workers/tag']??candidate?.metadata?.annotations?.['workers/tag'];
+  if(candidate?.id!==candidateVersion||(observedTag!==undefined&&observedTag!==candidateTag)||await active()!==before){
     throw Error('Uploaded version or rollback baseline could not be verified. Nothing activated.');
   }
   const version=candidate.id;
