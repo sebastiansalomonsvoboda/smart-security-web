@@ -38,13 +38,28 @@ test('Zürich source uses valid explicit observations and keeps counts distinct 
     ['low','medium','high','veryHigh','veryHigh']);
 });
 
+test('Zürich feed follows only documented HTTPS origins',async()=>{
+  const {fetchZurichCsv,zurichFeed}=await import('../occupancy/data.mjs');
+  const allowed='https://ckan-prod.zurich.datopian.com/test.csv';
+  const attempts=[];
+  assert.equal(await fetchZurichCsv(async url=>{
+    attempts.push(url);
+    return url===zurichFeed?Response.redirect(allowed,302):new Response(csv);
+  }),csv);
+  assert.deepEqual(attempts,[zurichFeed,allowed]);
+  await assert.rejects(fetchZurichCsv(async url=>{
+    assert.equal(url,zurichFeed);
+    return Response.redirect('https://unapproved.example/test.csv',302);
+  }),/unverified origin/);
+});
+
 test('authenticated Worker uses the CC0 endpoint once per cache window and reports upstream failure',async()=>{
   const {createOccupancyService,zurichFeed}=await import('../occupancy/data.mjs');
   const {stagingWorker}=await import('../staging/worker.mjs');
   let calls=0,time=now;
   const service=createOccupancyService(async(url,init)=>{
     assert.equal(url,zurichFeed);
-    assert.equal(init.redirect,'error');
+    assert.equal(init.redirect,'manual');
     return ++calls===1 ? new Response(csv) : new Response('',{status:503});
   },()=>time);
   const [first,second]=await Promise.all([service(),service()]);

@@ -132,16 +132,40 @@ export async function withTimeout(ms, run) {
   finally { clearTimeout(timer); }
 }
 
+const zurichOrigins = new Set([
+  'https://data.stadt-zuerich.ch',
+  'https://ckan-prod.zurich.datopian.com'
+]);
+
+export async function fetchZurichCsv(fetcher=fetch, signal){
+  let url=new URL(zurichFeed);
+  for(let attempt=0;attempt<4;attempt++){
+    const response=await fetcher(url.href,{redirect:'manual',signal,headers:{Accept:'text/csv'}});
+    if(response.status>=300 && response.status<400){
+      const target=response.headers.get('location');
+      await response.body?.cancel();
+      if(!target) throw Error('Zürich feed redirect without a destination.');
+      url=new URL(target,url);
+      if(!zurichOrigins.has(url.origin)||url.username||url.password){
+        throw Error('Zürich feed redirects to an unverified origin: '+url.origin);
+      }
+      continue;
+    }
+    if(!response.ok) throw Error('Zürich CSV request failed (HTTP '+response.status+').');
+    const text=await response.text();
+    if(text.length>150_000) throw Error('Zürich CSV exceeds the adapter limit.');
+    return text;
+  }
+  throw Error('Too many Zürich feed redirects.');
+}
+
 export function createOccupancyService(fetcher=fetch, clock=Date.now) {
   let cityCache, pending;
   async function city() {
     if (cityCache && clock()<cityCache.expires) return cityCache;
     if (!pending) {
       pending=withTimeout(5500,async signal=>{
-        const response=await fetcher(zurichFeed,{redirect:'error',signal,headers:{Accept:'text/csv'}});
-        if (!response.ok) throw Error('Zürich feed unavailable');
-        const text=await response.text();
-        if (text.length>150_000) throw Error('oversized feed');
+        const text=await fetchZurichCsv(fetcher,signal);
         return {state:'ok',readings:parseZurichReadings(text,clock()),expires:clock()+60_000};
       }).catch(()=>({state:'error',readings:{},expires:clock()+15_000})).then(value=>{
         cityCache=value;

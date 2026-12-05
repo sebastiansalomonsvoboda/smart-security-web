@@ -38,11 +38,8 @@ jobs:
       - name: Verify the official aggregate feed without touching any Worker
         run: |
           node --input-type=module <<'JS'
-          import {parseZurichReadings,zurichFeed} from './occupancy/data.mjs';
-          const response=await fetch(zurichFeed,{redirect:'error',signal:AbortSignal.timeout(12000)});
-          if(!response.ok) throw Error('Zürich CSV request failed (HTTP '+response.status+').');
-          const csv=await response.text();
-          if(csv.length>150000) throw Error('Zürich CSV exceeds the adapter limit.');
+          import {fetchZurichCsv,parseZurichReadings} from './occupancy/data.mjs';
+          const csv=await fetchZurichCsv(fetch,AbortSignal.timeout(12000));
           const readings=Object.values(parseZurichReadings(csv));
           if(!readings.length) throw Error('HTTP 200 but no recent observation matched the adapter.');
           const newest=readings.map(record=>record.updatedAt).sort().at(-1);
