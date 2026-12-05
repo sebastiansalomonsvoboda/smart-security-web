@@ -173,7 +173,7 @@ for (const place of cases) {
         await page.locator('.nav-tab[data-tab="home"]').click();
         await action.click();
         assert.match(await page.title(), /ALPINE EYE SECURITY/);
-        assert.equal(await page.locator('meta[name="alpine-eye-version"]').getAttribute('content'), 'V138');
+        assert.equal(await page.locator('meta[name="alpine-eye-version"]').getAttribute('content'), 'V139');
         assert.doesNotMatch(await page.locator('[data-ae-header]').innerText(), /V13[78]/);
         const select = page.locator('[name="provider"]');
         await select.locator('option[value="feratel"][disabled]').waitFor({ state: 'attached' });

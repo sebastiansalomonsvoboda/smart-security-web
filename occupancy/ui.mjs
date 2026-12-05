@@ -1,4 +1,4 @@
-import {locations, normalizeOccupancy, occupancyStatus, occupancyLevel, withTimeout, maxHistoryMs, refreshMs} from './data.mjs?v=138.1';
+import {locations, normalizeOccupancy, occupancyStatus, occupancyLevel, withTimeout, maxHistoryMs, refreshMs} from './data.mjs?v=139';
 
 const trackerCSS=`
 .ss-occupancy .ss-occupancy-summary{padding:14px;margin:12px 0;border:1px solid #a38b58;border-radius:12px;overflow-wrap:anywhere}
@@ -34,6 +34,8 @@ const trackerCSS=`
 .ss-occupancy .ss-occ-band{height:8px;border-radius:5px;background:#e6e8eb;position:relative;margin:6px 0}
 .ss-occupancy .ss-occ-band span{position:absolute;height:100%;border-radius:5px;background:#b69a60}
 .ss-occupancy .ss-occ-band[hidden]{display:none}
+.ss-occupancy .ss-occ-trend{margin:8px 0;font-size:.8rem}
+.ss-occupancy .ss-occ-trend svg{display:block;width:100%;max-width:320px;height:auto;background:#f5f6f7}
 .ss-occupancy .ss-occ-directory .ss-occupancy-card{margin:4px 0;border-radius:10px}
 .ss-occupancy .ss-occ-directory .ss-occupancy-card>summary{padding:8px 10px}
 .ss-occupancy .ss-occ-directory .ss-occupancy-card>summary h2{font-size:.95rem}
@@ -66,6 +68,27 @@ const additions=`
 .ss-occupancy [data-level=veryHigh]{--occ-color:#a6202f}
 .ss-occupancy .ss-occ-external{color:#19283c}
 `;
+const observedCounts=new Map();
+const chartLabel={
+ de:'Beobachteter Verlauf dieser Sitzung',en:'Observed counts this session',
+ fr:'Mesures observées pendant cette session',it:'Misurazioni osservate in questa sessione'
+};
+function appendObservedTrend(body,samples,lang,date,number){
+ if(samples.length<2)return;
+ const caption=chartLabel[lang];
+ const figure=add(body,'figure','','ss-occ-trend');
+ add(figure,'figcaption',caption);
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 240 64');
+ svg.setAttribute('role','img');
+ svg.setAttribute('aria-label',samples.map(({updatedAt,visitors})=>date.format(new Date(updatedAt))+' · '+number.format(visitors)).join('; '));
+ const start=Date.parse(samples[0].updatedAt),end=Date.parse(samples.at(-1).updatedAt);
+ const highest=Math.max(1,...samples.map(sample=>sample.visitors));
+ const line=document.createElementNS(svg.namespaceURI,'polyline');
+ line.setAttribute('points',samples.map(sample=>[4+232*(Date.parse(sample.updatedAt)-start)/(end-start),60-56*sample.visitors/highest].join(',')).join(' '));
+ line.setAttribute('fill','none');line.setAttribute('stroke','#8a6b34');line.setAttribute('stroke-width','2');
+ svg.append(line);figure.append(svg);
+}
 const lastKnown=new Map();
 let dispose;
 
@@ -197,6 +220,12 @@ function mount(root, language) {
       if (responseReading && (!last || responseReading.updatedAt>=last.updatedAt)) {
         last=responseReading;
         lastKnown.set(location.id,last);
+        if (responseReading.method==='sensor_count' && Number.isSafeInteger(responseReading.visitors)) {
+          const samples=(observedCounts.get(location.id)??[]).filter(item=>now-Date.parse(item.updatedAt)<maxHistoryMs);
+          if(samples.at(-1)?.updatedAt===responseReading.updatedAt) samples.pop();
+          samples.push(responseReading);
+          observedCounts.set(location.id,samples.slice(-96));
+        }
       }
       if (last && now-Date.parse(last.updatedAt)>=maxHistoryMs) {lastKnown.delete(location.id);last=null;}
       const effectiveEntry=responseReading?.updatedAt===last?.updatedAt && responseReading ? entry
@@ -218,7 +247,7 @@ function mount(root, language) {
         : display?.visitors!==undefined?number.format(display.visitors)+' · '+visitors
         : display?.min!==undefined?number.format(display.min)+'–'+number.format(display.max):'';
       headline.hidden=!headline.textContent;
-      band.hidden=!location.source || state==='closed' || (state==='fresh' && percentage===undefined);
+      band.hidden=state!=='fresh'||percentage===undefined;
       fill.style.width=state==='fresh' && percentage!==undefined?percentage+'%':'0%';
       details.replaceChildren();
       const fields=[
@@ -231,6 +260,13 @@ function mount(root, language) {
         [updated,display?.updatedAt?date.format(new Date(display.updatedAt))+' · Europe/Zurich':null]
       ];
       for (const [label,text] of fields) if (text) {add(details,'dt',label);add(details,'dd',text);}
+      if(display?.method==='sensor_count'){
+        add(details,'dt',{de:'Datenqualität',en:'Data quality',fr:'Qualité des données',it:'Qualità dei dati'}[lang]);
+        add(details,'dd',sensorNote);
+      }
+      const body=details.parentElement;
+      body.querySelector('.ss-occ-trend')?.remove();
+      if(display && !display.closed) appendObservedTrend(body,observedCounts.get(location.id)??[],lang,date,number);
       details.hidden=!details.childElementCount;
     }
     filter();

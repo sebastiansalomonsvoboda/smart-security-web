@@ -12,6 +12,19 @@ const pools = [
   ['leimbach','Hallenbad Leimbach'], ['oerlikon','Hallenbad Oerlikon'], ['kaeferberg','Wärmebad Käferberg']
 ];
 
+const summerPools = [
+  ['dolder','Dolder Wellenbad',false], ['au-hoengg','Flussbad Au-Höngg',false],
+  ['oberer-letten','Flussbad Oberer Letten'], ['unterer-letten','Flussbad Unterer Letten'],
+  ['unterer-letten-flussteil','Flussbad Unterer Letten (Flussteil)',false],
+  ['stadthausquai','Frauenbad Stadthausquai'], ['allenmoos','Freibad Allenmoos'],
+  ['auhof','Freibad Auhof'], ['heuried','Freibad Heuried'], ['letzigraben','Freibad Letzigraben'],
+  ['seebach','Freibad Seebach'], ['hoelzern','Freibad Zwischen den Hölzern'],
+  ['schanzengraben','Männerbad Schanzengraben'], ['enge','Seebad Enge',false],
+  ['katzensee','Seebad Katzensee',false], ['utoquai','Seebad Utoquai'],
+  ['mythenquai','Strandbad Mythenquai'], ['tiefenbrunnen','Strandbad Tiefenbrunnen'],
+  ['wollishofen','Strandbad Wollishofen']
+];
+
 export const locations = [
   {id:'ch-baden-hot-fountain',name:'Heisser Brunnen Baden',city:'Baden',region:'Aargau',category:'thermal',country:'CH',source:null,
    info:'https://www.baden.ch/de/home/politik-verwaltung/medien/aktuelle-meldungen.html/901/news/11256/newsarchive/1',infoName:'Stadt Baden',additionalInfo:[{name:'DeinBaden',url:'https://www.deinbaden.ch/de/ort/heisse-brunnen'}]},
@@ -19,8 +32,8 @@ export const locations = [
    info:'https://www.ennetbaden.ch/freizeit/heisse-brunnen/',infoName:'Gemeinde Ennetbaden',additionalInfo:[{name:'Bagni Popolari',url:'https://bagnopopolare.ch/projekte/heisse-brunnen/'}]},
   {id:'ch-baden-fortyseven',name:'FORTYSEVEN Thermalbad Baden',city:'Baden',region:'Aargau',category:'thermal',country:'CH',source:null,
    official:'https://www.fortyseven.ch/',info:'https://www.fortyseven.ch/kontakt',infoName:'FORTYSEVEN'},
-  ...pools.map(([id,name])=>({
-    id:'ch-zurich-'+id,name,city:'Zürich',region:'Zürich',category:'pool',country:'CH',source:zurich,
+  ...[...pools,...summerPools,['altstetten','Hallenbad Altstetten',false]].map(([id,name,hasSource=true])=>({
+    id:'ch-zurich-'+id,name,city:'Zürich',region:'Zürich',category:'pool',country:'CH',source:hasSource?zurich:null,
     official:'https://www.stadt-zuerich.ch/badi-aktuell',infoName:'Stadt Zürich'
   }))
 ];

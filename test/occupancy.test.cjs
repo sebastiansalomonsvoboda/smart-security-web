@@ -139,12 +139,12 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
         await about.locator('..').locator('..').locator(':scope > summary').click();
         assert.equal(await about.locator('small').isVisible(),false);
         await about.locator('summary').click();
-        assert.match(await about.locator('small').innerText(),/V138/);
+        assert.match(await about.locator('small').innerText(),/V139/);
         await page.locator('[data-go="occupancy"]').click();
         const city=page.locator('[data-location="ch-zurich-city"]');
         const operator=page.locator('[data-location="ch-baden-fortyseven"]');
         await page.locator('[data-location="ch-zurich-city"][data-state=fresh]').waitFor();
-        assert.equal(await page.locator('.ss-occupancy-card').count(),9);
+        assert.equal(await page.locator('.ss-occupancy-card').count(),29);
         assert.equal(await operator.getAttribute('data-state'),'external');
         assert.equal(await operator.locator('.ss-occ-external').getAttribute('href'),'https://www.fortyseven.ch/');
         assert.equal(await operator.locator('.ss-occ-reading').isVisible(),false);
@@ -159,10 +159,10 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
         await search.fill('Zurich City');
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),1);
         await search.fill(await city.locator('.ss-occ-tag').textContent().then(text=>text.split(' · ')[0]));
-        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),6);
+        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),26);
         await search.fill('');
         await filter.selectOption({label:info});
-        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),3);
+        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),9);
         await filter.selectOption({label:current});
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),1);
         await city.locator('summary').click();

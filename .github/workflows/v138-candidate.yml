@@ -1,7 +1,7 @@
 name: Validate the V138 AI candidate
 on:
   push:
-    branches: [v138-ai-integration, v138-live-tracker-review]
+    branches: [v138-ai-integration, v138-live-tracker-review, v139-functional-update]
 permissions:
   contents: read
 jobs:
@@ -25,7 +25,7 @@ jobs:
           cmp icons/ALPINE_EYE_Master.svg staging/.domain-ai-assets/icons/ALPINE_EYE_Master.svg
 
   zurich_source:
-    if: github.ref == 'refs/heads/v138-live-tracker-review'
+    if: github.ref == 'refs/heads/v138-live-tracker-review' || github.ref == 'refs/heads/v139-functional-update'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
