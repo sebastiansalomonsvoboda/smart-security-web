@@ -5,11 +5,11 @@ on:
 permissions:
   contents: read
 env:
-  WEB_REF: 8fde050c8a9828859266517e350bfd8bb8bf747c
+  WEB_REF: cde4b57a92a0d9e38b50b0f97e915bd2a2d7d62d
 jobs:
   validate:
     if: >-
-      github.event.head_commit.message == 'Release V139 report isolation behind Access' ||
+      github.event.head_commit.message == 'Release V139 feed and mobile hotfix behind Access' ||
       github.event.head_commit.message == 'Verify V139 public paths'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
+      - name: Check public London geocoding and Winterthur news sources
+        run: node automation/v139-feed-probe.mjs
       - name: Verify exact candidate, browser isolation, build and Worker dry run
         run: |
           set -euo pipefail
@@ -44,7 +46,7 @@ jobs:
           retention-days: 7
   protected:
     name: Review the V139 visitor Worker operation
-    if: github.event.head_commit.message == 'Release V139 report isolation behind Access'
+    if: github.event.head_commit.message == 'Release V139 feed and mobile hotfix behind Access'
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -70,8 +72,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
           ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
-          ALPINE_REPORT_STORAGE_KEYS: ${{ secrets.ALPINE_REPORT_STORAGE_KEYS }}
-        run: node automation/v139-visitor-preflight.mjs account-storage
+        run: node automation/v139-visitor-preflight.mjs feed-hotfix
   public-probe:
     if: github.event.head_commit.message == 'Verify V139 public paths'
     needs: validate
@@ -86,7 +87,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
-      - name: Verify exactly 27 public paths and the remaining private challenges
+      - name: Verify exactly 27 public paths and ten private challenges
         env:
           ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
         run: node automation/v139-visitor-preflight.mjs probe
