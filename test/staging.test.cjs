@@ -178,7 +178,7 @@ test('V139 place and news lookups require verified Access and only contact fixed
   let fail=false;
   const worker=stagingWorker(async(url,options)=>{
     sources.push(url.href);
-    assert.equal(options.redirect,'error');
+    assert.equal(options.redirect,'manual');
     assert.deepEqual(Object.keys(options.headers),url.hostname==='news.google.com'?['Accept','User-Agent']:['Accept']);
     if(fail) return new Response('<html>',{headers:{'Content-Type':'text/html'}});
     return url.hostname==='news.google.com'
@@ -198,6 +198,9 @@ test('V139 place and news lookups require verified Access and only contact fixed
   }
   assert.equal(sources.length,0);
   assert.equal((await worker.fetch(new Request(host+places.replace('open-meteo','arbitrary'),{headers}),env)).status,400);
+  const diagnostic='/app/live-feed-check';
+  assert.ok(!PUBLIC_PATHS.includes(diagnostic));
+  assert.equal((await worker.fetch(new Request(host+diagnostic),env)).status,401);
   const geo=await worker.fetch(new Request(host+places+'&url=https://example.com',{headers}),env);
   assert.equal(geo.headers.get('Cache-Control'),'private, no-store');
   assert.equal((await geo.json()).results[0].name,'London');
@@ -209,5 +212,15 @@ test('V139 place and news lookups require verified Access and only contact fixed
     'https://raw.githubusercontent.com/sebastiansalomonsvoboda/smart-security-web/main/news.json'
   ]);
   fail=true;
-  assert.equal((await worker.fetch(new Request(host+news,{headers}),env)).status,502);
+  const broken=await worker.fetch(new Request(host+news,{headers}),env);
+  assert.equal(broken.status,502);
+  assert.deepEqual(await broken.json(),{error:'source_unavailable',upstreamStatus:200,reason:'content_type'});
+  const probe=await worker.fetch(new Request(host+diagnostic,{headers}),env);
+  assert.equal(probe.status,200);
+  assert.equal(probe.headers.get('Cache-Control'),'private, no-store');
+  const diagnostics=await probe.json();
+  assert.equal(diagnostics.access,'verified_by_backend');
+  assert.equal(diagnostics.results.length,5);
+  assert.ok(diagnostics.results.every(item=>item.status===502&&item.reason==='content_type'));
+  assert.doesNotMatch(JSON.stringify(diagnostics),/London|Winterthur|fixture-only|https:/);
 });

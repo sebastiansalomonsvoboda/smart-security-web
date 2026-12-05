@@ -1475,12 +1475,22 @@ async function ss128Places(query, protectedLookup=false){
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  const hints=parts.slice(1).map(norm), lang=appLang==='de'?'de':'en';
  const match=x=>hints.every(h=>[x.country,x.country_code,x.admin1,x.admin2,x.admin3].some(v=>norm(v)===h));
- const lookup=(provider,query,url)=>fetch(protectedLookup?'/api/v139/places?'+new URLSearchParams({provider,q:query,lang}):url,{
-  signal:AbortSignal.timeout(12000),...(protectedLookup?{cache:'no-store',redirect:'error'}:{})
- });
+ const lookup=async(provider,query,url)=>{
+  if(!protectedLookup)return fetch(url,{signal:AbortSignal.timeout(12000)});
+  const response=await fetch('/api/v139/places?'+new URLSearchParams({provider,q:query,lang}),{
+   cache:'no-store',redirect:'manual',signal:AbortSignal.timeout(10000)
+  });
+  if(response.type==='opaqueredirect'||[401,403].includes(response.status))throw Error('place_access_required');
+  if(response.status!==502)return response;
+  const failure=await response.json().catch(()=>null);
+  if(failure?.error!=='source_unavailable')return response;
+  // The Worker authenticated the session and reported a source failure.
+  // Retry the same already configured geocoder from the browser network.
+  return fetch(url,{signal:AbortSignal.timeout(7000),credentials:'omit',referrerPolicy:'no-referrer'});
+ };
  let places=[], ok=false;
- try{const q=new URLSearchParams({name,count:'30',language:lang});const r=await lookup('open-meteo',name,'https://geocoding-api.open-meteo.com/v1/search?'+q);if(r.ok){const j=await r.json();places=(j.results||[]).filter(x=>Number.isFinite(x.latitude)&&Number.isFinite(x.longitude)&&match(x));ok=true;}}catch{}
- if(!places.length){try{const q=new URLSearchParams({q:query,limit:'15',lang});const r=await lookup('photon',query,'https://photon.komoot.io/api/?'+q);if(r.ok){const j=await r.json();places=j.features.filter(x=>['city','town','village','hamlet','suburb','locality','municipality','district','neighbourhood'].includes(x.properties?.type)||x.properties?.osm_key==='place').map(x=>({name:x.properties.name||x.properties.city,country:x.properties.country,country_code:x.properties.countrycode,admin1:x.properties.state,admin2:x.properties.county,longitude:x.geometry?.coordinates?.[0],latitude:x.geometry?.coordinates?.[1]})).filter(x=>x.name&&Number.isFinite(x.latitude)&&Number.isFinite(x.longitude));ok=true;}}catch{}}
+ try{const q=new URLSearchParams({name,count:'30',language:lang});const r=await lookup('open-meteo',name,'https://geocoding-api.open-meteo.com/v1/search?'+q);if(r.ok){const j=await r.json();places=(j.results||[]).filter(x=>Number.isFinite(x.latitude)&&Number.isFinite(x.longitude)&&match(x));ok=true;}}catch(error){if(error.message==='place_access_required')throw error;}
+ if(!places.length){try{const q=new URLSearchParams({q:query,limit:'15',lang});const r=await lookup('photon',query,'https://photon.komoot.io/api/?'+q);if(r.ok){const j=await r.json();places=j.features.filter(x=>['city','town','village','hamlet','suburb','locality','municipality','district','neighbourhood'].includes(x.properties?.type)||x.properties?.osm_key==='place').map(x=>({name:x.properties.name||x.properties.city,country:x.properties.country,country_code:x.properties.countrycode,admin1:x.properties.state,admin2:x.properties.county,longitude:x.geometry?.coordinates?.[0],latitude:x.geometry?.coordinates?.[1]})).filter(x=>x.name&&Number.isFinite(x.latitude)&&Number.isFinite(x.longitude));ok=true;}}catch(error){if(error.message==='place_access_required')throw error;}}
  if(!ok)throw Error('geocoding unavailable');return places;
 }
 let ss126Seq=0;

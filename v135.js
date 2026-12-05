@@ -682,7 +682,16 @@
           };
           choices.append(entry);
         }
-      } catch { if (form.isConnected && request === revision) status.textContent = t(lang,'unavailable'); }
+      } catch(error) {
+        if(form.isConnected&&request===revision){
+          status.textContent=error.message==='place_access_required'?({
+            de:'Die Sitzung kann nicht bestätigt werden. Bitte erneut anmelden.',
+            en:'The session could not be verified. Please sign in again.',
+            fr:'La session n’a pas pu être vérifiée. Veuillez vous reconnecter.',
+            it:'Impossibile verificare la sessione. Accedi di nuovo.'
+          })[lng(lang)]:t(lang,'unavailable');
+        }
+      }
       finally { if (request === revision) submit.disabled = false; }
     });
   }

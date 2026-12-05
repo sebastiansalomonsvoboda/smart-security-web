@@ -64,6 +64,12 @@ Exact paths for the existing destinations:
 
 ## Release and rollback
 
+### Authenticated feed diagnosis
+
+The read-only incident run confirmed the edge redirects and the deployed versions. Cloudflare's Telemetry Query API returned HTTP 403. The prepared feed release adds a private `/app/live-feed-check` endpoint. It first performs the existing production backend Access check, then exercises the Worker fetch path with fixed London, Winterthur and country-feed requests. Its no-store response includes only result flags, HTTP statuses and safe failure categories. It does not issue a search for the account's data. No exception is added to the 27-path list.
+
+An authenticated, worker-confirmed geocoder source failure can use the same source through the browser network. The browser omits credentials and referrer. An Access redirect or denial requires sign-in and never takes that fallback. Unavailable live news sources retain the existing separately dated country feed.
+
 ### Browser cache and hotfix verification
 
 The validation job tests a pinned commit. Only the successful **Review the V139 visitor Worker operation** job confirms that a deployed version received 100% of traffic. Its Cloudflare notices identify the immutable version and tag. The generic ALPINE EYE protected workflow may report success for validation alone.

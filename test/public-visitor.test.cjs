@@ -242,7 +242,7 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
     const browser=await browserType.launch(engine==='Chromium'?{executablePath:process.env.CHROMIUM_PATH||undefined}:{});
     try{
       const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:390,height:844}});
-      let geo=0,news=0,direct=0;
+      let geo=0,news=0,direct=0,geoMode='server-fallback';
       await page.addInitScript(()=>{
         localStorage.setItem('ss-lang','de');
         localStorage.setItem('ss-city','Winterthur');
@@ -251,7 +251,15 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
       await page.route('**/*',route=>{
         const url=new URL(route.request().url());
         if(url.origin!==host){
-          if(/open-meteo\.com|photon\.komoot|rss2json|allorigins/.test(url.hostname))direct++;
+          if(/open-meteo\.com|photon\.komoot|rss2json|allorigins/.test(url.hostname)){
+            direct++;
+            if(geoMode==='browser-fallback'&&url.hostname==='geocoding-api.open-meteo.com'){
+              assert.equal(route.request().headers().cookie,undefined);
+              return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{results:[{
+                name:'London',country:'United Kingdom',country_code:'GB',latitude:51.5072,longitude:-0.1276
+              }]}});
+            }
+          }
           return route.abort();
         }
         if(url.pathname==='/api/news-rss'){
@@ -265,6 +273,8 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
         if(url.pathname==='/api/v139/places'){
           geo++;
           assert.equal(url.searchParams.get('q'),'London');
+          if(geoMode==='unauthorized')return route.fulfill({status:401});
+          if(geoMode==='browser-fallback')return route.fulfill({status:502,json:{error:'source_unavailable'}});
           if(url.searchParams.get('provider')==='open-meteo') return route.fulfill({status:502});
           return route.fulfill({json:{features:[{properties:{name:'London',country:'United Kingdom',countrycode:'GB',type:'city'},geometry:{coordinates:[-0.1276,51.5072]}}]}});
         }
@@ -303,6 +313,14 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
       await report.locator('[data-ss135-places]').getByRole('button',{name:/London/}).waitFor();
       assert.equal(geo,2);
       assert.equal(direct,0);
+      geoMode='unauthorized';
+      await report.locator('[type="submit"]').click();
+      await report.locator('[role="status"]').getByText(/Bitte erneut anmelden/).waitFor();
+      assert.equal(direct,0);
+      geoMode='browser-fallback';
+      await report.locator('[type="submit"]').click();
+      await report.locator('[data-ss135-places]').getByRole('button',{name:/London/}).waitFor();
+      assert.equal(direct,1);
     }finally{await browser.close();}
   });
 }

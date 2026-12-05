@@ -1,5 +1,13 @@
-const jsonError=(error,status)=>Response.json({error},{status,headers:{'Cache-Control':'private, no-store'}});
+const jsonError=(error,status,diagnostic={})=>Response.json({error,...diagnostic},{status,headers:{'Cache-Control':'private, no-store'}});
 export const VISITOR_FEED_PATHS=new Set(['/api/v139/places','/api/news-rss']);
+export const VISITOR_FEED_CHECK_PATH='/app/live-feed-check';
+
+function validFeedRequest(request,url){
+  if(request.method!=='GET') return jsonError('method_not_allowed',405);
+  if(request.headers.get('Sec-Fetch-Site')==='cross-site'||
+     (request.headers.has('Origin')&&request.headers.get('Origin')!==url.origin)) return jsonError('origin',403);
+  return null;
+}
 
 function feedTarget(url){
   const params=url.searchParams;
@@ -37,21 +45,22 @@ function feedTarget(url){
 }
 
 export async function visitorFeed(request,url,fetcher){
-  if(request.method!=='GET') return jsonError('method_not_allowed',405);
-  if(request.headers.get('Sec-Fetch-Site')==='cross-site'||
-     (request.headers.has('Origin')&&request.headers.get('Origin')!==url.origin)) return jsonError('origin',403);
+  const denied=validFeedRequest(request,url);
+  if(denied) return denied;
   const feed=feedTarget(url);
   if(!feed) return jsonError('invalid_query',400);
+  let upstreamStatus=null;
   try{
     // Only the validated source query is sent upstream. Browser credentials
     // and other request headers stay on Alpine Eye.
     const response=await fetcher(feed.target,{
       headers:{Accept:feed.contentType,...(feed.userAgent?{'User-Agent':feed.userAgent}:{})},
-      redirect:'error',signal:AbortSignal.timeout(7500)
+      redirect:'manual',signal:AbortSignal.timeout(7500)
     });
+    upstreamStatus=response.status;
     if(!response.ok||!feed.validType.test(response.headers.get('Content-Type')??'')||!response.body){
       await response.body?.cancel();
-      return jsonError('source_unavailable',502);
+      return jsonError('source_unavailable',502,{upstreamStatus,reason:response.ok?'content_type':'upstream_http'});
     }
     const reader=response.body.getReader();
     const chunks=[];
@@ -62,7 +71,7 @@ export async function visitorFeed(request,url,fetcher){
       length+=value.byteLength;
       if(length>(feed.maxBytes??1024*1024)){
         await reader.cancel();
-        return jsonError('source_unavailable',502);
+        return jsonError('source_unavailable',502,{upstreamStatus,reason:'response_size'});
       }
       chunks.push(value);
     }
@@ -70,9 +79,51 @@ export async function visitorFeed(request,url,fetcher){
       'Content-Type':feed.contentType+'; charset=utf-8',
       'Cache-Control':'private, no-store',
       'X-Content-Type-Options':'nosniff',
-      'Cross-Origin-Resource-Policy':'same-origin'
+      'Cross-Origin-Resource-Policy':'same-origin',
+      'X-Alpine-Upstream-Status':String(upstreamStatus)
     }});
-  }catch{
-    return jsonError('source_unavailable',502);
+  }catch(error){
+    const reason=error?.name==='TimeoutError'||error?.name==='AbortError'?'timeout':'transport';
+    return jsonError('source_unavailable',502,{upstreamStatus,reason});
   }
+}
+
+// The router calls this only after a successful production backend Access
+// check. The fixed requests contain no user's search or report data.
+export async function visitorFeedCheck(request,url,fetcher){
+  const denied=validFeedRequest(request,url);
+  if(denied) return denied;
+  const rss='/api/news-rss?q=Winterthur%20when%3A7d&hl=de-CH&gl=CH&ceid=CH%3Ade';
+  const sources=[
+    ['open-meteo','/api/v139/places?provider=open-meteo&q=London&lang=en'],
+    ['photon','/api/v139/places?provider=photon&q=London&lang=en'],
+    ['rss',rss],
+    ['rss2json',rss+'&source=rss2json'],
+    ['published','/api/news-rss?source=published']
+  ];
+  const results=await Promise.all(sources.map(async([source,path])=>{
+    const target=new URL(path,url.origin);
+    const response=await visitorFeed(new Request(target),target,fetcher);
+    if(!response.ok){
+      const {upstreamStatus,reason}=await response.json();
+      return {source,status:response.status,upstreamStatus,reason};
+    }
+    const upstreamStatus=Number(response.headers.get('X-Alpine-Upstream-Status'));
+    try{
+      if(source==='rss') return {source,status:response.status,upstreamStatus,
+        valid:/<rss[\s>]/i.test(await response.text())};
+      const data=await response.json();
+      const london=value=>typeof value==='string'&&/london/i.test(value);
+      const valid=source==='open-meteo'?data.results?.some(place=>london(place.name)&&place.country_code==='GB'):
+        source==='photon'?data.features?.some(place=>london(place.properties?.name)&&place.properties?.countrycode==='GB'):
+        source==='rss2json'?data.status==='ok'&&Array.isArray(data.items):
+        data.version===1&&Number.isFinite(Date.parse(data.fetched_at))&&!!data.countries?.CH;
+      return {source,status:response.status,upstreamStatus,valid:valid===true};
+    }catch{
+      return {source,status:response.status,upstreamStatus,valid:false};
+    }
+  }));
+  return Response.json({access:'verified_by_backend',results},{headers:{
+    'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin'
+  }});
 }

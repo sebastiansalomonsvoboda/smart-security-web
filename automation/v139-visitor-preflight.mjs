@@ -2,11 +2,11 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync,readdirSync} from 'node:fs';
 import {PUBLIC_ASSETS,PUBLIC_PATHS} from '../staging/worker.mjs';
 import {REPORT_STORAGE_PATH} from '../staging/report-storage.mjs';
-import {VISITOR_FEED_PATHS} from '../staging/visitor-feeds.mjs';
+import {VISITOR_FEED_CHECK_PATH,VISITOR_FEED_PATHS} from '../staging/visitor-feeds.mjs';
 
 const host='security.alpine-eye.com';
 const worker='alpine-eye-security-v135';
-const previous='4c8d78f8-8828-42ab-9eee-3a9ef437d8da';
+const previous='36b9e506-d11e-4e8e-8c77-e524c58c8843';
 const directory='staging/.visitor-assets';
 const config='staging/wrangler.v139-visitor.toml';
 
@@ -34,7 +34,7 @@ function verifyBuild(){
   for(const path of PUBLIC_ASSETS){
     if(path!=='/') readFileSync(directory+path);
   }
-  if(PUBLIC_PATHS.length!==27||[REPORT_STORAGE_PATH,...VISITOR_FEED_PATHS].some(path=>PUBLIC_PATHS.includes(path))){
+  if(PUBLIC_PATHS.length!==27||[REPORT_STORAGE_PATH,VISITOR_FEED_CHECK_PATH,...VISITOR_FEED_PATHS].some(path=>PUBLIC_PATHS.includes(path))){
     throw Error('The reviewed visitor exceptions do not contain the expected 27 public paths.');
   }
   const targets=readdirSync(directory,{recursive:true,withFileTypes:true});
@@ -75,7 +75,7 @@ async function main(){
     }
     const issuer=process.env.ACCESS_ISSUER;
     if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com\/?$/.test(issuer??'')) throw Error('Access issuer required.');
-    for(const path of ['/app',REPORT_STORAGE_PATH,...VISITOR_FEED_PATHS,'/api/v135/staging/health','/api/v135-beta/health','/v135-stage/liveview/providers','/admin','/datenschutz','/api/occupancy/']){
+    for(const path of ['/app',REPORT_STORAGE_PATH,VISITOR_FEED_CHECK_PATH,...VISITOR_FEED_PATHS,'/api/v135/staging/health','/api/v135-beta/health','/v135-stage/liveview/providers','/admin','/datenschutz','/api/occupancy/']){
       const response=await fetch(base+path,{redirect:'manual',signal:AbortSignal.timeout(12000)});
       const location=response.headers.get('location');
       await response.body?.cancel();
@@ -83,7 +83,7 @@ async function main(){
         throw Error('Private path '+path+' is missing its expected Access challenge.');
       }
     }
-    console.log(PUBLIC_PATHS.length+' public HTTPS 200 responses and ten protected Access challenges verified.');
+    console.log(PUBLIC_PATHS.length+' public HTTPS 200 responses and eleven protected Access challenges verified.');
     return;
   }
   verifyBuild();
@@ -110,7 +110,7 @@ async function main(){
   if(await active()!==previous) throw Error('The pinned rollback version is not the sole active deployment.');
   const baseline=await api(base+'/versions/'+previous);
   if(baseline?.id!==previous) throw Error('The pinned rollback version could not be confirmed.');
-  if((baseline.annotations?.['workers/tag']??baseline.metadata?.annotations?.['workers/tag'])!=='alpine-v139-visitor-47523290419-1'){
+  if((baseline.annotations?.['workers/tag']??baseline.metadata?.annotations?.['workers/tag'])!=='alpine-v139-visitor-47541323770-1'){
     throw Error('The active visitor rollback version does not match its reviewed tag.');
   }
   const subdomain=await api(base+'/subdomain');
@@ -150,7 +150,7 @@ async function main(){
   const exact=accessApps?.filter(app=>app.domain===host||app.destinations?.some(destination=>destination.uri===host));
   if(exact?.length!==1||!exact[0].aud) throw Error('Exact protected Access application or audience not found.');
   async function protectedAccess(){
-  for(const path of ['/','/app',REPORT_STORAGE_PATH,...VISITOR_FEED_PATHS,'/api/occupancy','/api/v135/staging/health','/api/v135-beta/health','/v135-stage/liveview/providers']){
+  for(const path of ['/','/app',REPORT_STORAGE_PATH,VISITOR_FEED_CHECK_PATH,...VISITOR_FEED_PATHS,'/api/occupancy','/api/v135/staging/health','/api/v135-beta/health','/v135-stage/liveview/providers']){
     const response=await fetch('https://'+host+path,{redirect:'manual',signal:AbortSignal.timeout(10000)});
     const target=response.headers.get('location');
     await response.body?.cancel();
