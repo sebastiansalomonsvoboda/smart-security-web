@@ -290,9 +290,14 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
       await report.locator('[name="end"]').fill(date(8));
       for(const width of [320,390,430]){
         await page.setViewportSize({width,height:844});
-        const [arrival,departure]=await Promise.all(['start','end'].map(name=>report.locator('[name="'+name+'"]').boundingBox()));
+        const [arrival,departure,form]=await Promise.all([
+          ...['start','end'].map(name=>report.locator('[name="'+name+'"]').boundingBox()),
+          report.locator('form').boundingBox()
+        ]);
         assert.ok(arrival.y+arrival.height<=departure.y);
         assert.ok(arrival.x+arrival.width<=width&&departure.x+departure.width<=width);
+        assert.ok([arrival,departure].every(field=>field.x>=form.x-1&&field.x+field.width<=form.x+form.width+1));
+        assert.equal(await report.locator('.ss135-fields').evaluate(fields=>fields.scrollWidth<=fields.clientWidth),true);
       }
       await report.locator('[type="submit"]').click();
       await report.locator('[data-ss135-places]').getByRole('button',{name:/London/}).waitFor();

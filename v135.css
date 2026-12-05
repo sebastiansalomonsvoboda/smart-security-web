@@ -1,10 +1,16 @@
 .ss135-panel { display:grid; gap:10px; }
-.ss135-panel form { display:grid; gap:8px; }
-.ss135-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.ss135-panel:has(form) { grid-template-columns:minmax(0,1fr); }
+.ss135-panel form { display:grid; grid-template-columns:minmax(0,1fr); min-inline-size:0; gap:8px; }
+.ss135-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); min-inline-size:0; gap:8px; }
+.ss135-fields label { grid-template-columns:minmax(0,1fr); }
 .ss135-panel label { display:grid; gap:4px; min-width:0; }
 .ss135-panel label:has(input[type="checkbox"]) { display:flex; align-items:flex-start; }
 .ss135-panel :is(input,textarea,select):not([type="checkbox"]) { width:100%; min-width:0; font-size:16px; }
-.ss135-fields input[type="date"] { display:block; max-inline-size:100%; min-inline-size:0; min-block-size:44px; }
+.ss135-fields input[type="date"] {
+  display:block; box-sizing:border-box; inline-size:100%; max-inline-size:100%;
+  min-inline-size:0; min-block-size:44px; -webkit-appearance:none; appearance:none;
+}
+.ss135-fields input[type="date"]::-webkit-date-and-time-value { min-width:0; margin:0; text-align:start; }
 .ss135-panel textarea { resize:vertical; }
 .ss135-panel h2, .ss135-panel h3, .ss135-panel p { margin:0; }
 .ss135-actions { display:flex; flex-wrap:wrap; gap:6px; }
