@@ -1,0 +1,82 @@
+name: Protected V139 visitor release
+on:
+  push:
+    branches: [v135-deployment-automation]
+permissions:
+  contents: read
+env:
+  WEB_REF: ad6e8b0aa9359bd921cc700c6fa35c15468d0753
+jobs:
+  validate:
+    if: >-
+      github.event.head_commit.message == 'Prepare V139 visitor release workflow' ||
+      github.event.head_commit.message == 'Upload V139 visitor candidate' ||
+      github.event.head_commit.message == 'Activate V139 visitor candidate behind Access'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.WEB_REF }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify exact candidate, browser isolation, build and Worker dry run
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$WEB_REF"
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright@1.58.2
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          node --test test/*.test.cjs
+          env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --public-visitor
+          node automation/v139-visitor-preflight.mjs check
+          cmp icons/ALPINE_EYE_Master.svg staging/.visitor-assets/icons/ALPINE_EYE_Master.svg
+          npx --yes wrangler@4.170.0 deploy --dry-run --outdir "$RUNNER_TEMP/visitor-bundle" --config staging/wrangler.v139-visitor.toml
+          node automation/v139-visitor-preflight.mjs paths > "$RUNNER_TEMP/exact-public-overrides.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exact-public-overrides
+          path: ${{ runner.temp }}/exact-public-overrides.json
+          if-no-files-found: error
+          retention-days: 7
+  protected:
+    name: Review the V139 visitor Worker operation
+    if: >-
+      github.event.head_commit.message == 'Upload V139 visitor candidate' ||
+      github.event.head_commit.message == 'Activate V139 visitor candidate behind Access'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: alpine-eye-protected
+    concurrency:
+      group: alpine-eye-security-domain-push
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.WEB_REF }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Rebuild pinned guest assets without credentials
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$WEB_REF"
+          env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --public-visitor
+      - name: Execute only the reviewed Worker operation
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+          ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+          V139_VISITOR_VERSION: ${{ vars.ALPINE_V139_VISITOR_VERSION }}
+          V139_VISITOR_TAG: ${{ vars.ALPINE_V139_VISITOR_TAG }}
+          SUBJECT: ${{ github.event.head_commit.message }}
+        run: |
+          case "$SUBJECT" in
+            'Upload V139 visitor candidate') node automation/v139-visitor-preflight.mjs upload ;;
+            'Activate V139 visitor candidate behind Access') node automation/v139-visitor-preflight.mjs activate ;;
+            *) exit 1 ;;
+          esac
