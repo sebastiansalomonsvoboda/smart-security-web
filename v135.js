@@ -267,7 +267,8 @@
     finally{clearTimeout(timer);}
   }
   async function storageSession(){
-    const response=await fetchWithTimeout('/app/report-storage',{cache:'no-store',redirect:'error'},5000);
+    const response=await fetchWithTimeout('/app/report-storage',{cache:'no-store',redirect:'manual'},5000);
+    if(response.type==='opaqueredirect'||[401,403].includes(response.status))throw Error('Report access expired');
     if(!response.ok) throw Error('Report storage unavailable');
     const session=await response.json();
     if(![session.scope,session.key].every(value=>/^[A-Za-z0-9_-]{43}$/.test(value??''))) throw Error('Report storage unavailable');
@@ -536,19 +537,34 @@
     }
   }
   if(protectedStorage){
+    let checkRevision=0;
     function concealReports(conceal){
       for(const element of document.querySelectorAll('.ss135-report,[data-ss135-saved]')){
         element.style.visibility=conceal?'hidden':'';
       }
     }
     async function recheckReportSession(){
+      const revision=++checkRevision;
+      let changed=false;
       try{
         const session=await storageSession();
-        if(session.scope===await initialScope){
-          if(document.visibilityState==='visible') concealReports(false);
+        const initial=await initialScope;
+        if(revision!==checkRevision||document.hidden)return;
+        if(session.scope===initial){
+          concealReports(false);
           return;
         }
-      }catch{}
+        changed=initial!==null;
+      }catch(error){
+        if(revision!==checkRevision||document.hidden)return;
+        changed=error.message==='Report access expired';
+      }
+      if(!changed){
+        // A read failure cannot authenticate another account. Keep private
+        // reports concealed while leaving the independent place forms alive.
+        concealReports(true);
+        return;
+      }
       draft=null;
       document.querySelector('.ss135-report')?.remove();
       document.querySelector('[data-ss135-saved]')?.replaceChildren();
@@ -556,7 +572,7 @@
     }
     document.addEventListener('visibilitychange',()=>{
       if(document.visibilityState==='visible') void recheckReportSession();
-      else concealReports(true);
+      else{checkRevision++;concealReports(true);}
     });
     window.addEventListener('pagehide',()=>concealReports(true));
     window.addEventListener('pageshow',event=>{if(event.persisted) void recheckReportSession();});

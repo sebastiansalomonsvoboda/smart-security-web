@@ -242,7 +242,7 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
     const browser=await browserType.launch(engine==='Chromium'?{executablePath:process.env.CHROMIUM_PATH||undefined}:{});
     try{
       const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:390,height:844}});
-      let geo=0,news=0,direct=0,published=0,geoMode='server-fallback';
+      let geo=0,news=0,direct=0,published=0,geoMode='server-fallback',storageChecks=0;
       let releaseStorage,releaseOld;
       const storageWait=new Promise(resolve=>{releaseStorage=resolve;});
       const oldWait=new Promise(resolve=>{releaseOld=resolve;});
@@ -298,8 +298,9 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
           return route.fulfill({json:{features:[{properties:{name:'London',country:'United Kingdom',countrycode:'GB',type:'city'},geometry:{coordinates:[-0.1276,51.5072]}}]}});
         }
         if(url.pathname==='/app/report-storage'){
+          storageChecks++;
           await storageWait;
-          return route.fulfill({status:401});
+          return route.fulfill({status:503});
         }
         if(url.pathname.startsWith('/api/')) return route.fulfill({status:404});
         const name=url.pathname==='/app'?'index.html':url.pathname.slice(1);
@@ -340,6 +341,11 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
       releaseStorage();
       await report.locator('[data-ss135-storage-status]').getByText(/derzeit nicht verfügbar/).waitFor();
       assert.doesNotMatch(await report.locator('[data-ss135-lookup="destination"] [data-ss135-lookup-status]').textContent(),/nicht verfügbar/);
+      assert.ok(await report.locator('[data-ss135-places]').getByRole('button',{name:/London/}).isVisible());
+      const storageRecheck=page.waitForResponse(response=>response.url().endsWith('/app/report-storage'));
+      await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+      await storageRecheck;
+      assert.ok(storageChecks>=2);
       assert.ok(await report.locator('[data-ss135-places]').getByRole('button',{name:/London/}).isVisible());
       geoMode='unauthorized';
       await report.locator('[data-ss135-lookup="destination"] [data-ss135-find]').click();
