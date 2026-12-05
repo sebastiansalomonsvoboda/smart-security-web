@@ -56,7 +56,12 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
         await page.route('**/*',route=>{
           const {origin,pathname}=new URL(route.request().url());
           if(origin!=='https://security.alpine-eye.com') return route.abort();
-          if(pathname==='/app'&&route.request().method()==='HEAD') return route.fulfill({status:signedIn?200:302,headers:signedIn?{}:{Location:'/fixture-sign-in'}});
+          if(pathname==='/app'&&route.request().method()==='HEAD'){
+            // WebKit interception cannot synthesize redirects. Exercise the
+            // alternate denial status there; Chromium covers the Access redirect.
+            if(signedIn) return route.fulfill({status:200});
+            return route.fulfill(engine==='WebKit'?{status:401}:{status:302,headers:{Location:'/fixture-sign-in'}});
+          }
           if(pathname==='/app') signedIn=true;
           if(pathname==='/cdn-cgi/access/logout'){
             signedIn=false;
