@@ -16,6 +16,10 @@ function feedTarget(url){
     };
     return null;
   }
+  if(params.size===1&&params.get('source')==='published') return {
+    target:new URL('https://raw.githubusercontent.com/sebastiansalomonsvoboda/smart-security-web/main/news.json'),
+    contentType:'application/json',validType:/^(?:application\/json|text\/plain)\b/i,maxBytes:2*1024*1024
+  };
   const q=params.get('q')?.trim(),hl=params.get('hl'),gl=params.get('gl'),ceid=params.get('ceid');
   if(!q||q.length>650||!['de-CH','de-DE','en-US','sk-SK'].includes(hl)||
      hl.split('-')[1]!==gl||ceid!==gl+':'+hl.split('-')[0]) return null;
@@ -27,7 +31,8 @@ function feedTarget(url){
   if(params.has('source')) return null;
   return {
     target:rss,
-    contentType:'application/rss+xml', validType:/^(?:application\/(?:rss\+)?xml|text\/xml)\b/i
+    contentType:'application/rss+xml', validType:/^(?:application\/(?:rss\+)?xml|text\/xml)\b/i,
+    userAgent:'SMART-SECURITY-News/1.2'
   };
 }
 
@@ -41,7 +46,8 @@ export async function visitorFeed(request,url,fetcher){
     // Only the validated source query is sent upstream. Browser credentials
     // and other request headers stay on Alpine Eye.
     const response=await fetcher(feed.target,{
-      headers:{Accept:feed.contentType},redirect:'error',signal:AbortSignal.timeout(7500)
+      headers:{Accept:feed.contentType,...(feed.userAgent?{'User-Agent':feed.userAgent}:{})},
+      redirect:'error',signal:AbortSignal.timeout(7500)
     });
     if(!response.ok||!feed.validType.test(response.headers.get('Content-Type')??'')||!response.body){
       await response.body?.cancel();
@@ -54,7 +60,7 @@ export async function visitorFeed(request,url,fetcher){
       const {done,value}=await reader.read();
       if(done) break;
       length+=value.byteLength;
-      if(length>1024*1024){
+      if(length>(feed.maxBytes??1024*1024)){
         await reader.cancel();
         return jsonError('source_unavailable',502);
       }

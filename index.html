@@ -2056,8 +2056,13 @@ function ss122Checked(c){
  if(ss109Jobs.has(key)||newsBusy)return aeCopy('Meldungen werden aktualisiert …','Updating reports …','Mise à jour des alertes…','Aggiornamento degli avvisi…');
  if(navigator.onLine===false)return T('Offline – Aktualisierung nicht möglich.','Offline – refresh unavailable.')+(x?.lastSuccess?' · '+T('Letzter erfolgreicher Abruf: ','Last successful check: ')+time(x.lastSuccess):'');
  if(!x?.finished)return T('Noch kein Live-Abruf bestätigt.','No live check confirmed yet.');
- if(!x.success)return aeCopy('Aktualisierung fehlgeschlagen','Refresh failed','Échec de l’actualisation','Aggiornamento non riuscito')+
-  (x.lastSuccess?' · '+aeCopy('Letzter erfolgreicher Abruf: ','Last successful check: ','Dernière vérification réussie : ','Ultima verifica riuscita: ')+time(x.lastSuccess):'');
+ if(!x.success){
+  const snapshot=countryNews(c).stamp;
+  const published=Number.isFinite(Date.parse(snapshot))&&feedAge(snapshot)>=-3600000&&feedAge(snapshot)<=7*86400000;
+  return aeCopy('Live-Abruf fehlgeschlagen','Live refresh failed','Échec de l’actualisation en direct','Aggiornamento in diretta non riuscito')+
+   (x.lastSuccess?' · '+aeCopy('Letzter erfolgreicher Live-Abruf: ','Last successful live check: ','Dernière vérification en direct : ','Ultima verifica in diretta: ')+time(x.lastSuccess):'')+
+   (published?' · '+aeCopy('Länderfeed vom ','Country feed from ','Flux national du ','Feed nazionale del ')+time(snapshot):'');
+ }
  return aeCopy('Aktualisiert: ','Updated: ','Mis à jour : ','Aggiornato: ')+time(x.lastSuccess)+
   (x.changed?' · '+T('Neue Meldungen gefunden','New reports found'):' · '+aeCopy('Keine neuen Meldungen','No new reports','Aucune nouvelle alerte','Nessun nuovo avviso'))+
    (x.failed?' · '+T('Teilabruf: nicht alle Quellen erreichbar','Partial check: some sources unavailable'):'');
@@ -2251,8 +2256,8 @@ function travel(){const c=getCountry();if(!riskAttempted&&location.protocol.star
 async function fetchNews(){
  ss109Load(true);
  if(newsBusy)return;newsBusy=true;newsAttemptAt=Date.now();updateNewsCard();
- const urls=[NEWS_REMOTE];if(location.protocol.startsWith('http'))urls.unshift(new URL('news.json',location.href).href);
- async function candidate(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);try{const resp=await fetch(url+'?v='+Date.now(),{cache:'no-store',signal:controller.signal});if(!resp.ok)throw Error('HTTP '+resp.status);const obj=await resp.json();const age=feedAge(obj?.fetched_at);if(obj?.version!==1||!obj.countries||typeof obj.countries!=='object'||!Number.isFinite(age)||age< -3600000||age>7*86400000)throw Error('Invalid feed');return obj;}finally{clearTimeout(timer);}}
+ const urls=[document.body.hasAttribute('data-ae-protected-feeds')?'/api/news-rss?source=published':NEWS_REMOTE];if(location.protocol.startsWith('http'))urls.unshift(new URL('news.json',location.href).href);
+ async function candidate(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);try{const resp=await fetch(url,{cache:'no-store',signal:controller.signal});if(!resp.ok)throw Error('HTTP '+resp.status);const obj=await resp.json();const age=feedAge(obj?.fetched_at);if(obj?.version!==1||!obj.countries||typeof obj.countries!=='object'||!Number.isFinite(age)||age< -3600000||age>7*86400000)throw Error('Invalid feed');return obj;}finally{clearTimeout(timer);}}
  try{const results=(await Promise.allSettled(urls.map(candidate))).filter(x=>x.status==='fulfilled').map(x=>x.value);if(!results.length)throw Error('No feed');results.sort((a,b)=>Date.parse(b.fetched_at)-Date.parse(a.fetched_at));const obj=results[0];if(!state.newsPayload||Date.parse(obj.fetched_at)>=Date.parse(state.newsPayload.fetched_at||0))state.newsPayload=obj;state.newsStatus='ok';}
  catch(err){state.newsStatus='error';}finally{newsBusy=false;updateNewsCard();ss109Load(false);}
 }

@@ -178,7 +178,7 @@ test('V139 place and news lookups require verified Access and only contact fixed
   const worker=stagingWorker(async(url,options)=>{
     sources.push(url.href);
     assert.equal(options.redirect,'error');
-    assert.deepEqual(Object.keys(options.headers),['Accept']);
+    assert.deepEqual(Object.keys(options.headers),url.hostname==='news.google.com'?['Accept','User-Agent']:['Accept']);
     if(fail) return new Response('<html>',{headers:{'Content-Type':'text/html'}});
     return url.hostname==='news.google.com'
       ?new Response('<rss><channel/></rss>',{headers:{'Content-Type':'application/rss+xml'}})
@@ -201,9 +201,11 @@ test('V139 place and news lookups require verified Access and only contact fixed
   assert.equal(geo.headers.get('Cache-Control'),'private, no-store');
   assert.equal((await geo.json()).results[0].name,'London');
   assert.equal((await worker.fetch(new Request(host+news,{headers}),env)).status,200);
+  assert.equal((await worker.fetch(new Request(host+'/api/news-rss?source=published',{headers}),env)).status,200);
   assert.deepEqual(sources,[
     'https://geocoding-api.open-meteo.com/v1/search?name=London&count=30&language=de',
-    'https://news.google.com/rss/search?q=Winterthur&hl=de-CH&gl=CH&ceid=CH%3Ade'
+    'https://news.google.com/rss/search?q=Winterthur&hl=de-CH&gl=CH&ceid=CH%3Ade',
+    'https://raw.githubusercontent.com/sebastiansalomonsvoboda/smart-security-web/main/news.json'
   ]);
   fail=true;
   assert.equal((await worker.fetch(new Request(host+news,{headers}),env)).status,502);

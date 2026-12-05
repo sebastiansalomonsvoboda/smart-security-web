@@ -19,6 +19,12 @@ const checks=[
   ['RSS2JSON','/api/news-rss?'+news+'&source=rss2json',async response=>{
     const data=await response.json();
     return data.status==='ok'&&Array.isArray(data.items)?data.items.length:null;
+  }],
+  ['Published country feed','/api/news-rss?source=published',async response=>{
+    const data=await response.json();
+    const age=Date.now()-Date.parse(data.fetched_at);
+    return data.version===1&&age>=-3600000&&age<=86400000&&data.countries?.CH
+      ?Object.keys(data.countries).length:null;
   }]
 ];
 const values=await Promise.all(checks.map(async([name,path,count])=>{
@@ -38,7 +44,10 @@ const values=await Promise.all(checks.map(async([name,path,count])=>{
     return null;
   }
 }));
-if(!values.slice(0,2).some(value=>value>0)||!values.slice(2).some(Number.isInteger)){
+if(!values.slice(0,2).some(value=>value>0)||!(values[4]>0)){
   console.error('Required public source checks did not pass. Protected release remains gated.');
   process.exitCode=1;
+}
+if(!values.slice(2,4).some(Number.isInteger)){
+  console.log('::warning::Live RSS providers unavailable in the probe. The published country feed was verified.');
 }
