@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 const host='security.alpine-eye.com';
 const worker='alpine-eye-security-v135';
 const backend='alpine-eye-security-api-v135';
-const expected='d678fa67-e776-4a7a-a7ee-4aa4fa2682f6';
+const expected='ff7008a8-181a-4eaf-b5e3-b1cbb2b3ded7';
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const config='staging/wrangler.v139-live.toml';
 
@@ -58,7 +58,7 @@ async function main(){
   async function checkRuntime(trackerEnabled=false){
     const settings=await api(workerPath+'/settings');
     const bindings=settings?.bindings;
-    const flags=['ALPINE_PRIVACY_PUBLIC','V138_AI_ENABLED'];
+    const flags=['ALPINE_PRIVACY_PUBLIC','V138_AI_ENABLED','ALPINE_PUBLIC_BROWSE'];
     if(!Array.isArray(bindings)||!bindings.some(item=>item.name==='INTELLIGENCE'&&item.type==='service'&&item.service===backend)||
       bindings.some(item=>item.name==='LEGACY_AI'||(flags.includes(item.name)&&!(item.type==='plain_text'&&item.text==='false')))){
       throw Error('LIVE bindings or feature flags differ from the reviewed closed profile.');
@@ -82,7 +82,7 @@ async function main(){
   if(before!==expected) throw Error('LIVE version differs from the previously reviewed rollback baseline. Nothing uploaded.');
   const previous=await api(workerPath+'/versions/'+before);
   if(previous?.id!==before) throw Error('The rollback version could not be verified.');
-  await checkRuntime();
+  await checkRuntime(true);
   await checkAccess();
   console.log('::notice title=Rollback verified::Previous LIVE Worker version '+before+'; protected ingress and closed AI mode verified.');
   if(await active()!==before) throw Error('LIVE baseline changed before deployment.');
@@ -101,7 +101,7 @@ async function main(){
       if(version && current!==version) throw Error('Another version became active. Inspect deployment history.');
       await activate(before);
       if(await active()!==before) throw Error('Rollback could not be confirmed.');
-      await checkRuntime(false);
+      await checkRuntime(true);
       await checkAccess();
       throw Error('V139 verification failed. Previous Worker version restored.');
     }

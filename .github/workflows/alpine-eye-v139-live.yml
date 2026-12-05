@@ -8,7 +8,7 @@ concurrency:
   group: alpine-eye-security-domain-push
   cancel-in-progress: false
 env:
-  WEB_REF: 717fe5d1018ca98bae6a1ad4a850a2da50b9d449
+  WEB_REF: b201d69a59f1c1ec31727840f489582c208de548
 jobs:
   validate:
     if: github.event.head_commit.message == 'Release protected V139 LIVE web'
