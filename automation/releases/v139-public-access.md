@@ -64,6 +64,14 @@ Exact paths for the existing destinations:
 
 ## Release and rollback
 
+### Public launch hold after the account-menu release
+
+[Run 47520293001](https://github.com/sebastiansalomonsvoboda/smart-security-web/actions/runs/47520293001) activated `a5f36b1c-909a-4f23-a0b8-504e3cc2d4ec` behind Access and confirmed the protected-path challenges. Its Web Analytics inventory did not return a usable result.
+
+The released `v135.js` reads and writes saved travel reports under the same origin-local `ss135-reports` key for every account. A Chromium browser test with synthetic data and one shared browser profile confirmed that the second account view displays the first view's saved report. This is not a live two-identity Access test. Guest in-memory isolation in the browser fixture does not establish isolation between authorized accounts.
+
+Keep all overrides unapplied until saved reports are isolated by verified identity. A key prefix alone leaves stored plaintext readable in the same browser profile. Existing records carry no owner metadata, so any migration must leave ownership confirmation with the user rather than assigning the old records to the next login. Verify the fix with two authorized test accounts in one browser profile, then inspect the effective Web Analytics configuration for the official host. Do not enable tracking during this check.
+
 The first visitor build (`214878e7-bd70-481c-8ad1-a3ca1e3e405b`) was activated behind Access in [run 47518285563](https://github.com/sebastiansalomonsvoboda/smart-security-web/actions/runs/47518285563).
 For the account-control refresh, the protected workflow verifies that exact version and tag as its rollback target, uploads the reviewed build and activates it behind the same Access gate. Failed post-activation probes restore the pinned rollback version. The refresh performs a read-only Web Analytics inventory check.
 
