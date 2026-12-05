@@ -1,4 +1,3 @@
-import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 
 const host='security.alpine-eye.com';
@@ -7,6 +6,9 @@ const backend='alpine-eye-security-api-v135';
 const expected='08c6dc1a-734b-49c0-a98d-a63657e88d5b';
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const config='staging/wrangler.v138-release.toml';
+// Immutable upload from the successful upload step of run 47458115494.
+const candidateVersion='d678fa67-e776-4a7a-a7ee-4aa4fa2682f6';
+const candidateTag='alpine-v138-live-47458115494-1';
 
 function verifyBuild(){
   const file=readFileSync(config,'utf8');
@@ -34,9 +36,8 @@ async function main(){
   verifyBuild();
   if(process.argv[2]==='check') return;
   if(process.argv[2]!=='publish') throw Error('Unknown release operation.');
-  const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token,ACCESS_ISSUER:issuer,GITHUB_RUN_ID:run,GITHUB_RUN_ATTEMPT:attempt}=process.env;
-  if(!/^[a-f0-9]{32}$/i.test(account??'')||!token||!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com\/?$/.test(issuer??'')||
-     !/^\d+$/.test(run??'')||!/^\d+$/.test(attempt??'')) throw Error('Protected environment configuration is incomplete.');
+  const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token,ACCESS_ISSUER:issuer}=process.env;
+  if(!/^[a-f0-9]{32}$/i.test(account??'')||!token||!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com\/?$/.test(issuer??'')) throw Error('Protected environment configuration is incomplete.');
   const accountURL='https://api.cloudflare.com/client/v4/accounts/'+account;
   const workerPath='/workers/scripts/'+worker;
   async function api(path,method='GET',body){
@@ -83,12 +84,11 @@ async function main(){
   await checkRuntime();
   await checkAccess();
   console.log('::notice title=Rollback verified::Previous LIVE Worker version '+before+'; protected ingress and closed AI mode verified.');
-  const tag='alpine-v138-live-'+run+'-'+attempt;
-  execFileSync('npx',['--yes','wrangler@4.170.0','versions','upload','--tag',tag,'--config',config],{stdio:'inherit'});
-  const versions=await api(workerPath+'/versions?per_page=10');
-  const next=versions?.filter(item=>item.annotations?.['workers/tag']===tag);
-  if(next?.length!==1||!uuid.test(next[0].id)||await active()!==before) throw Error('Upload identity or rollback baseline could not be verified. Nothing activated.');
-  const version=next[0].id;
+  const candidate=await api(workerPath+'/versions/'+candidateVersion);
+  if(candidate?.id!==candidateVersion||candidate.annotations?.['workers/tag']!==candidateTag||await active()!==before){
+    throw Error('Uploaded version or rollback baseline could not be verified. Nothing activated.');
+  }
+  const version=candidate.id;
   const activate=version_id=>api(workerPath+'/deployments','POST',{strategy:'percentage',versions:[{version_id,percentage:100}]});
   try{
     await activate(version);
