@@ -121,7 +121,7 @@ test('public visitor mode is opt-in, origin scoped, read-only and does not expos
   const host='https://security.alpine-eye.com';
   let assetCalls=0,privateCalls=0,feedCalls=0;
   const worker=stagingWorker(async()=>{feedCalls++;return new Response('uid,name,currentfill,retrievaltime\ncity,Hallenbad City,12,'+new Date(Date.now()-1000).toISOString()+'\n');});
-  const env={ALPINE_PUBLIC_BROWSE:'true',V138_OCCUPANCY_FEEDS_ENABLED:'true',ASSETS:{fetch:async request=>{
+  const env={ALPINE_PUBLIC_BROWSE:'true',V138_OCCUPANCY_FEEDS_ENABLED:'true',VISITOR_OCCUPANCY_LIMIT:{limit:async({key})=>({success:key==='192.0.2.2'})},ASSETS:{fetch:async request=>{
     assetCalls++;assert.equal(request.headers.get('Cookie'),null);return new Response('public asset');
   }},INTELLIGENCE:{fetch:async()=>{privateCalls++;return new Response(null,{status:403});}}};
   for(const path of ['/','/index.html','/news.json','/v135.css','/occupancy/ui.mjs']){
@@ -134,8 +134,36 @@ test('public visitor mode is opt-in, origin scoped, read-only and does not expos
   assert.equal((await worker.fetch(new Request(host+'/api/occupancy',{method:'POST'}),env)).status,401);
   assert.equal((await worker.fetch(new Request('https://v138-test.alpine-eye.com/'),env)).status,401);
   assert.equal((await worker.fetch(new Request(host),{...env,ALPINE_PUBLIC_BROWSE:'false'})).status,401);
-  const result=await worker.fetch(new Request(host+'/api/occupancy'),env);
+  const protectedPaths=['/app','/visitor','/visitor.html','/datenschutz','/admin','/api/occupancy/','/api/%6fccupancy'];
+  for(const path of protectedPaths) assert.equal((await worker.fetch(new Request(host+path),env)).status,401);
+  const limited=await worker.fetch(new Request(host+'/api/occupancy',{headers:{'CF-Connecting-IP':'192.0.2.3'}}),env);
+  assert.equal(limited.status,429);
+  assert.equal((await worker.fetch(new Request(host+'/api/occupancy'),env)).status,503);
+  const result=await worker.fetch(new Request(host+'/api/occupancy',{headers:{'CF-Connecting-IP':'192.0.2.2'}}),env);
   assert.equal(result.status,200);
   assert.equal((await result.json()).entries['ch-zurich-city'].reading.visitors,12);
   assert.equal(feedCalls,1);assert.equal(privateCalls,0);assert.equal(assetCalls,5);
+});
+
+
+test('protected app entry and private routes require the existing backend authorization',async()=>{
+  const {stagingWorker}=await import('../staging/worker.mjs');
+  const host='https://security.alpine-eye.com';
+  const worker=stagingWorker();
+  const hosts=[];
+  const env={
+    ALPINE_PUBLIC_BROWSE:'true',
+    ASSETS:{fetch:async request=>{hosts.push(new URL(request.url).pathname);return new Response('application');}},
+    INTELLIGENCE:{fetch:async req=>new Response(null,{status:req.headers.get('Cf-Access-Jwt-Assertion')==='allowed'?204:401})}
+  };
+  const denied=await worker.fetch(new Request(host+'/app',{headers:{'Cf-Access-Jwt-Assertion':'forged'}}),env);
+  assert.equal(denied.status,401);
+  assert.deepEqual(hosts,[]);
+  const signed=await worker.fetch(new Request(host+'/app',{headers:{'Cf-Access-Jwt-Assertion':'allowed'}}),env);
+  assert.equal(signed.status,200);
+  const guest=await worker.fetch(new Request(host+'/'),env);
+  assert.equal(guest.status,200);
+  assert.match(guest.headers.get('Content-Security-Policy'),/connect-src 'self'/);
+  assert.match(guest.headers.get('Permissions-Policy'),/geolocation=\(\)/);
+  assert.deepEqual(hosts,['/','/visitor']);
 });

@@ -20,7 +20,7 @@ function privateResponse(response) {
 // Explicit, opt-in public read-only routes. Never use a generic asset fallback
 // for an anonymous request. Private APIs continue to require a valid Access JWT.
 const PUBLIC_HOST='https://security.alpine-eye.com';
-const PUBLIC_ASSETS=new Set([
+export const PUBLIC_ASSETS=new Set([
   '/', '/index.html','/v135.css','/v135.js','/v135-config.json','/v135.webmanifest',
   '/sw.js','/ai-config.json','/advisories.json','/multi-advisories.json','/news.json',
   '/occupancy/data.mjs','/occupancy/ui.mjs',
@@ -31,6 +31,25 @@ const PUBLIC_ASSETS=new Set([
   '/icons/ALPINE_EYE_Maskable_192.png','/icons/ALPINE_EYE_Maskable_512.png',
   '/icons/ALPINE_EYE_Master.svg','/icons/smart-security-192.png','/icons/smart-security-512.png'
 ]);
+export const PUBLIC_PATHS=Object.freeze([...PUBLIC_ASSETS,'/api/occupancy']);
+const guestHeaders={
+  'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'none'; frame-ancestors 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'",
+  'Referrer-Policy':'no-referrer',
+  'Permissions-Policy':'geolocation=(), camera=(), microphone=()',
+  'X-Content-Type-Options':'nosniff'
+};
+
+async function publicAsset(request, env, url){
+  const html=url.pathname==='/'||url.pathname==='/index.html';
+  const target=html?new URL('/visitor',url):url;
+  const response=privateResponse(await env.ASSETS.fetch(new Request(target,{method:request.method})));
+  if(html){
+    for(const [name,value] of Object.entries(guestHeaders)) response.headers.set(name,value);
+    response.headers.delete('Set-Cookie');
+  }
+  return response;
+}
+
 const ACCESS_HEADER = 'Cf-Access-Jwt-Assertion';
 const INTERNAL_HEADER = 'X-V135-Access-Assertion';
 
@@ -62,12 +81,18 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
         if(env.ALPINE_PUBLIC_BROWSE==='true' && url.origin===PUBLIC_HOST &&
             ['GET','HEAD'].includes(request.method) && PUBLIC_ASSETS.has(url.pathname)){
           // Do not forward visitor credentials to the static asset binding.
-          return privateResponse(await env.ASSETS.fetch(new Request(url,{method:request.method})));
+          return publicAsset(request,env,url);
         }
         if(env.ALPINE_PUBLIC_BROWSE==='true' && url.origin===PUBLIC_HOST &&
             request.method==='GET' && url.pathname==='/api/occupancy'){
           if(env.V138_OCCUPANCY_FEEDS_ENABLED!=='true'){
             return Response.json({version:2,enabled:false,entries:{}},{headers:{'Cache-Control':'private, no-store'}});
+          }
+          const ip=request.headers.get('CF-Connecting-IP');
+          if(!ip||!env.VISITOR_OCCUPANCY_LIMIT) return blocked(503);
+          const permitted=await env.VISITOR_OCCUPANCY_LIMIT.limit({key:ip});
+          if(permitted?.success!==true){
+            return Response.json({error:'rate_limit'},{status:429,headers:{'Cache-Control':'private, no-store','Retry-After':'60'}});
           }
           // This service is public only for the reviewed municipal aggregate feed.
           // Never pass private occupancy bindings into this route.
@@ -87,6 +112,10 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
         }
         const access = await authorize(env,url,assertion);
         if (access !== 204) return blocked(access);
+        if (url.origin===PUBLIC_HOST && url.pathname==='/app' &&
+            ['GET','HEAD'].includes(request.method)){
+          return privateResponse(await env.ASSETS.fetch(new Request(new URL('/',url),{method:request.method})));
+        }
         if (url.pathname === '/api/occupancy') {
           if (request.method !== 'GET') return new Response(null,{status:405,headers:{Allow:'GET'}});
           if (env.V138_OCCUPANCY_FEEDS_ENABLED!=='true') {

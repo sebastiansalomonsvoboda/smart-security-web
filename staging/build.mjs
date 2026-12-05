@@ -8,8 +8,12 @@ const root = fileURLToPath(new URL('../',import.meta.url));
 const profile = process.argv[2];
 const enablePrivacy=profile==='--domain' && process.argv.includes('--enable-privacy');
 if(enablePrivacy && !privacyPublicationReady) throw new Error('Privacy copy has not been approved for publication.');
+const visitor=profile==='--domain' && process.argv.includes('--public-visitor');
 const enableAi = profile === '--domain' && process.argv.includes('--enable-ai');
-const assetDirectory = profile === '--domain' ? (enableAi ? '.domain-ai-assets' : '.domain-assets') : profile === '--brand' ? '.brand-assets' : '.assets';
+if(visitor&&(enableAi||enablePrivacy||process.env.ALPINE_PARTNER_EMAIL)){
+  throw new Error('Visitor build requires closed AI, paused privacy and no public partner contact.');
+}
+const assetDirectory = visitor ? '.visitor-assets' : profile === '--domain' ? (enableAi ? '.domain-ai-assets' : '.domain-assets') : profile === '--brand' ? '.brand-assets' : '.assets';
 const output = join(root,'staging',assetDirectory);
 const files = [
   'v135.css','occupancy/data.mjs','occupancy/ui.mjs','v135.js','v135.webmanifest','sw.js','icons',
@@ -66,5 +70,34 @@ if (profile === '--domain') {
       .replace(legacy,"const u=new URL('/api/v135-beta/',location.origin);");
   } else staged=staged.replace(panel,unavailable);
   await writeFile(join(output,'ai-config.json'),JSON.stringify(enableAi ? {mode:'private',endpoint:'/api/v135-beta/'} : {mode:'closed'})+'\n');
+}
+if(visitor){
+  const sessionLink='<a id="ae-visitor-session" href="/cdn-cgi/access/logout" style="display:flex;justify-content:flex-end;align-items:center;min-height:44px;padding-inline:1rem">Cloudflare Access · Abmelden / Sign out</a>';
+  const sessionPosition='<div class="scrollpane" id="screen"';
+  if(staged.split(sessionPosition).length!==2) throw new Error('Visitor session marker missing.');
+  staged=staged.replace(sessionPosition,sessionLink+sessionPosition);
+  const visitorScript=`<script>
+const alpineGuestData=new Map();
+const alpineGuestStorage=window.alpineGuestStorage={
+ getItem:key=>alpineGuestData.get(key)??null,
+ setItem:(key,value)=>alpineGuestData.set(key,String(value)),
+ removeItem:key=>alpineGuestData.delete(key)
+};
+document.addEventListener('click',event=>{
+ const trigger=event.target.closest('[data-go="ai"],[data-go="liveview"],[data-go="travelreport"],[data-go="smartalert"]');
+ if(!trigger)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ location.assign('/app');
+},true);
+</script>`;
+  const guestLink='<a id="ae-visitor-session" href="/app" style="display:flex;justify-content:flex-end;align-items:center;min-height:44px;padding-inline:1rem">Cloudflare Access · Anmelden / Sign in</a>';
+  const guest=staged.replace(sessionLink,guestLink+visitorScript)
+    .replace(/\blocalStorage\b/g,'alpineGuestStorage')
+    .replace(/<script[^>]*src=["']\.\/v135\.js[^>]*><\/script>/ig,'')
+    .replace("navigator.serviceWorker.register('./sw.js').catch(()=>{});","");
+  if(guest.includes('src="./v135.js')||/\blocalStorage\b|serviceWorker\.register/.test(guest)){
+    throw new Error('Visitor build can access protected browser storage or service worker.');
+  }
+  await writeFile(join(output,'visitor.html'),guest);
 }
 await writeFile(join(output,'index.html'),staged);
