@@ -82,7 +82,7 @@ for (const [lang,heading,missing] of [
       });
 
       await page.goto(origin+'/');
-      assert.match(await page.title(), /ALPINE EYE SECURITY V138/);
+      assert.match(await page.title(), /ALPINE EYE SECURITY/);
       assert.match(await page.locator('[data-ae-header] .brand-title').textContent(),/ALPINE EYE/);
       const logo=await page.locator('[data-ae-header] img.ae-monogram').evaluate(async image=>{
         await image.decode();
@@ -143,11 +143,14 @@ for (const [lang,heading,missing] of [
       await hero.waitFor();
       await page.locator('.nav-tab[data-tab="more"]').click();
       assert.equal(await page.locator('.ss-more-tools').evaluate(grid=>getComputedStyle(grid).gridTemplateColumns.split(' ').length),2);
+      const partners=page.locator('[data-ae-partners]');
+      assert.equal(await partners.count(),0);
       await page.locator('.ss-more-tools [data-go="premium"]').click();
       assert.equal(await page.locator('#screen h1').textContent(),'AE PREMIUM');
       const plan=page.locator('.ss135-comparison');
-      assert.equal(await plan.locator('thead th').nth(1).textContent(),'BASIC');
-      assert.match(await plan.locator('thead th').nth(2).textContent(),/PREMIUM/);
+      assert.equal(await plan.locator('thead th').nth(1).textContent(),'FREE');
+      assert.equal(await plan.locator('thead th').nth(2).textContent(),'PREMIUM');
+      assert.doesNotMatch(await page.locator('#screen').innerText(), /CHF|Bronze|Silber|Silver|Argent|Argento|Gold|Oro/);
       await page.locator('.ss135-actions [data-go="travelreport"]').click();
 
       const report=page.locator('[data-ss135="report"]');

@@ -1,4 +1,4 @@
-import {occupancyResponse} from '../occupancy/data.mjs';
+import {createOccupancyService} from '../occupancy/data.mjs';
 import {privacyResponse} from '../legal/privacy.mjs';
 
 const API = '/api/v135/';
@@ -38,6 +38,7 @@ async function authorize(env, url, assertion) {
 }
 
 export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
+  const occupancyResponse = createOccupancyService(fetcher);
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
@@ -60,6 +61,9 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
         if (access !== 204) return blocked(access);
         if (url.pathname === '/api/occupancy') {
           if (request.method !== 'GET') return new Response(null,{status:405,headers:{Allow:'GET'}});
+          if (env.V138_OCCUPANCY_FEEDS_ENABLED!=='true') {
+            return Response.json({version:2,enabled:false,entries:{}},{headers:{'Cache-Control':'private, no-store'}});
+          }
           return occupancyResponse(env.OCCUPANCY);
         }
         if (url.pathname.startsWith(BETA)) {

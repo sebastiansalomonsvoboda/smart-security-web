@@ -144,22 +144,12 @@ for (const place of cases) {
 
         await page.locator('.nav-tab[data-tab="more"]').click();
         const tools = page.locator('.ss-more-tools');
-        const partner = page.locator('[data-ss-ad-slot="more-banner"]');
+        const partner = page.locator('[data-ae-partners]');
         assert.deepEqual(await tools.locator('[data-go]').evaluateAll(buttons =>
           buttons.map(button => button.dataset.go)), ['ai', 'liveview', 'travelreport', 'smartalert', 'transport', 'check', 'topics', 'premium']);
-        if (isMobile) {
-          const partnerFits = () => partner.evaluate(el => {
-            const area = el.getBoundingClientRect();
-            const screen = document.getElementById('screen').getBoundingClientRect();
-            return area.top >= screen.top && area.bottom <= screen.bottom;
-          });
-          assert.ok(await partnerFits());
-          await page.setViewportSize({ width: 320, height: 568 });
-          assert.ok(await partnerFits());
-          await page.setViewportSize(iphone.viewport);
-        }
-        const info = page.locator('.ss-more-group').nth(0);
-        const settings = page.locator('.ss-more-group').nth(1);
+        assert.equal(await partner.count(), 0);
+        const info = page.locator('.ss-more-group:not([data-ae-partners])').nth(0);
+        const settings = page.locator('.ss-more-group:not([data-ae-partners])').nth(1);
         assert.equal(await page.locator('.ss-more-group[open]').count(), 0);
         await info.locator(':scope > summary').click();
         assert.ok(await tools.locator('[data-go="premium"]').isVisible());
@@ -182,8 +172,9 @@ for (const place of cases) {
         await page.locator('#screen .back[data-go="more"]').waitFor();
         await page.locator('.nav-tab[data-tab="home"]').click();
         await action.click();
-        assert.match(await page.title(), /ALPINE EYE SECURITY V138/);
-        assert.equal(await page.locator('.ss50-version').textContent(), 'V138');
+        assert.match(await page.title(), /ALPINE EYE SECURITY/);
+        assert.equal(await page.locator('meta[name="alpine-eye-version"]').getAttribute('content'), 'V138');
+        assert.doesNotMatch(await page.locator('[data-ae-header]').innerText(), /V13[78]/);
         const select = page.locator('[name="provider"]');
         await select.locator('option[value="feratel"][disabled]').waitFor({ state: 'attached' });
         const radius = page.locator('[name="radius"]');

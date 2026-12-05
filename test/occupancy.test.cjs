@@ -1,96 +1,200 @@
 const assert=require('node:assert/strict');
-const {readFileSync}=require('node:fs');
+const {readFileSync,mkdirSync}=require('node:fs');
 const {test}=require('node:test');
-const {chromium}=require('playwright');
+const {chromium,webkit,devices}=require('playwright');
 
-test('occupancy accepts only registered, fresh aggregate data and projects the public fields',async()=>{
-  const {locations,normalizeOccupancy,occupancyResponse,parseOperatorPercent}=await import('../occupancy/data.mjs');
-  const now=Date.parse('2026-12-03T12:00:00Z');
-  const source={method:'aggregated_count',quality:'verified',maxAgeMs:60000};
-  const location={...locations[0],source};
-  const reading={min:3,max:8,uncertainty:2,method:'aggregated_count',updatedAt:'2026-12-03T11:59:50Z'};
-  assert.deepEqual(normalizeOccupancy(location,{...reading,privateField:'discard'},now),reading);
+const now=Date.parse('2026-12-04T12:00:00Z');
+const header='uid,name,currentfill,retrievaltime,occupancy_icons\n';
+const csv=header+'city,"Hallenbad City",12,2026-12-04 12:55:00+0100,2\n'+
+  'oerlikon,Hallenbad Oerlikon,0,2026-12-04T11:55:00Z,1\n'+
+  'leimbach,Hallenbad Leimbach,,2026-12-04T11:55:00Z,\n'+
+  'blaesi,Hallenbad Bläsi,5,2026-12-04T11:55:00,2\n'+
+  'kaeferberg,Wärmebad Käferberg,4,2026-02-30T11:55:00Z,2\n'+
+  'not-reviewed,Unknown location,5,2026-12-04T11:55:00Z,2\n';
+
+test('Zürich source uses valid explicit observations and keeps counts distinct from percentages',async()=>{
+  const {parseZurichReadings,normalizeOccupancy,locations,occupancyStatus,occupancyLevel}=await import('../occupancy/data.mjs');
+  const readings=parseZurichReadings(csv,now);
+  const city=locations.find(location=>location.id==='ch-zurich-city');
+  const reading=readings[city.id];
+  assert.deepEqual({...readings},{
+    'ch-zurich-city':{method:'sensor_count',updatedAt:'2026-12-04T11:55:00.000Z',visitors:12},
+    'ch-zurich-oerlikon':{method:'sensor_count',updatedAt:'2026-12-04T11:55:00.000Z',visitors:0}
+  });
+  assert.throws(()=>parseZurichReadings('<html>error</html>',now));
+  assert.throws(()=>parseZurichReadings(header+'x,"unterminated',now));
   assert.equal(normalizeOccupancy(locations[0],reading,now),null);
-  for(const changes of [
-    {min:9},{max:-1},{uncertainty:0.3},{method:'validated_model'},
-    {updatedAt:'2026-12-03T12:01:00Z'},{updatedAt:'2026-12-03T11:58:00Z'},{updatedAt:'soon'}
-  ]) assert.equal(normalizeOccupancy(location,{...reading,...changes},now),null);
-  assert.equal(parseOperatorPercent('<b>54%</b> Besucher-<br>aufkommen'),54);
-  assert.equal(parseOperatorPercent('101% Besucheraufkommen'),null);
-  assert.equal(parseOperatorPercent('54% Rabatt'),null);
-  assert.equal(parseOperatorPercent('54% Besucheraufkommen 22% Besucheraufkommen'),null);
-  const original=global.fetch; global.fetch=async()=>new Response('54% Besucher- aufkommen');
-  try {const result=await (await occupancyResponse({fetch(){assert.fail('unapproved feed called');}})).json();assert.equal(result.operatorFortyseven.percent,54);} finally {global.fetch=original;}
+  assert.equal(normalizeOccupancy(city,{...reading,updatedAt:'2026-12-04T12:00:01Z'},now),null);
+  const entry={state:'ok',reading};
+  assert.equal(occupancyStatus(city,null,null,now),'loading');
+  assert.equal(occupancyStatus(city,{state:'missing'},null,now),'missing');
+  assert.equal(occupancyStatus(city,{state:'error'},null,now),'error');
+  assert.equal(occupancyStatus(city,entry,reading,now),'fresh');
+  assert.equal(occupancyStatus(city,entry,reading,now+30*60_000),'stale');
+  assert.equal(occupancyStatus(city,{state:'error'},reading,now),'stale');
+  assert.equal(occupancyStatus(city,entry,normalizeOccupancy(city,{...reading,closed:true},now),now),'closed');
+  assert.equal(occupancyLevel(city.source,12),'unknown');
+  assert.deepEqual([0,30,60,85,100].map(percent=>occupancyLevel({thresholds:[30,60,85]},percent)),
+    ['low','medium','high','veryHigh','veryHigh']);
 });
 
-test('authenticated staging serves an empty occupancy feed and anonymous requests are denied',async()=>{
-  const {default:worker}=await import('../staging/worker.mjs');
+test('Zürich feed follows only documented HTTPS origins',async()=>{
+  const {fetchZurichCsv,zurichFeed}=await import('../occupancy/data.mjs');
+  const allowed='https://ckan-prod.zurich.datopian.com/test.csv';
+  const attempts=[];
+  assert.equal(await fetchZurichCsv(async url=>{
+    attempts.push(url);
+    return url===zurichFeed?Response.redirect(allowed,302):new Response(csv);
+  }),csv);
+  assert.deepEqual(attempts,[zurichFeed,allowed]);
+  await assert.rejects(fetchZurichCsv(async url=>{
+    assert.equal(url,zurichFeed);
+    return Response.redirect('https://unapproved.example/test.csv',302);
+  }),/unverified origin/);
+});
+
+test('authenticated Worker uses the CC0 endpoint once per cache window and reports upstream failure',async()=>{
+  const {createOccupancyService,zurichFeed}=await import('../occupancy/data.mjs');
+  const {stagingWorker}=await import('../staging/worker.mjs');
+  let calls=0,time=now;
+  const service=createOccupancyService(async(url,init)=>{
+    assert.equal(url,zurichFeed);
+    assert.equal(init.redirect,'manual');
+    return ++calls===1 ? new Response(csv) : new Response('',{status:503});
+  },()=>time);
+  const [first,second]=await Promise.all([service(),service()]);
+  assert.equal(calls,1);
+  assert.equal(first.headers.get('cache-control'),'private, no-store');
+  assert.equal(first.headers.get('access-control-allow-origin'),null);
+  assert.equal((await first.json()).entries['ch-zurich-city'].reading.visitors,12);
+  assert.equal((await second.json()).entries['ch-zurich-leimbach'].state,'missing');
+  time+=60_001;
+  assert.equal((await (await service()).json()).entries['ch-zurich-city'].state,'error');
+  await service();
+  assert.equal(calls,2);
+
+  let external=0;
+  const worker=stagingWorker(async url=>{
+    assert.equal(url,zurichFeed);
+    external++;
+    const fresh=new Date(Date.now()-1000).toISOString();
+    return new Response(header+'city,Hallenbad City,12,'+fresh+',2\n');
+  });
   const url='https://staging.example.test/api/occupancy';
   const env={INTELLIGENCE:{fetch:async()=>new Response(null,{status:204})}};
   assert.equal((await worker.fetch(new Request(url),env)).status,401);
+  assert.equal(external,0);
   const headers={'Cf-Access-Jwt-Assertion':'fixture'};
-  const original=global.fetch; global.fetch=async()=>new Response('unavailable',{status:503});
-  try {assert.deepEqual(await (await worker.fetch(new Request(url,{headers}),env)).json(),{});} finally {global.fetch=original;}
   assert.equal((await worker.fetch(new Request(url,{headers,method:'POST'}),env)).status,405);
+  const paused=await worker.fetch(new Request(url,{headers}),env);
+  assert.deepEqual(await paused.json(),{version:2,enabled:false,entries:{}});
+  assert.equal(external,0);
+  const response=await worker.fetch(new Request(url,{headers}),{...env,V138_OCCUPANCY_FEEDS_ENABLED:'true'});
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).entries['ch-zurich-city'].reading.visitors,12);
+  assert.equal(external,1);
 });
 
-test('LIVE TRACKER renders all three unapproved locations in four languages on mobile',async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
+const modes=[
+  ['de',devices['iPhone 13'],'Aktuelle Messwerte','Standortinformationen','Letzter bestätigter Messwert'],
+  ['en',devices['Pixel 7'],'Current measurements','Location information','Last confirmed measurement'],
+  ['fr',devices['iPhone 13'],'Mesures actuelles','Informations sur le site','Dernière mesure confirmée'],
+  ['it',{viewport:{width:1440,height:900}},'Misurazioni attuali','Informazioni sul luogo','Ultima misurazione confermata']
+];
+
+test('directory, refresh, states, fallback and About in four locales',async()=>{
+  const engine=process.env.OCCUPANCY_WEBKIT==='true'?webkit:chromium;
+  const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM_PATH || undefined}:{});
+  const artifacts=process.env.OCCUPANCY_SCREENSHOTS;
+  if (artifacts) mkdirSync(artifacts,{recursive:true});
   try {
-    for(const [lang,status] of Object.entries({
-      de:'Messwert fehlt',en:'Measurement unavailable',fr:'Mesure indisponible',it:'Misurazione non disponibile'
-    })){
-      const page=await browser.newPage({viewport:{width:390,height:844}});
+    for(const [lang,device,current,info,last] of modes){
+      const page=await browser.newPage(device);
       try {
-        let feedCalls=0;
-        let operatorAvailable=false;
+        const errors=[];
+        page.on('pageerror',error=>errors.push(error.message));
+        let feedCalls=0,mode='fresh';
+        await page.clock.install();
         await page.addInitScript(lang=>localStorage.setItem('ss-lang',lang),lang);
         await page.route('**/*',route=>{
           const url=new URL(route.request().url());
           if(url.hostname!=='app.example.test') return route.abort();
-          if(url.pathname==='/api/occupancy'){feedCalls++;return route.fulfill({json:operatorAvailable?{operatorFortyseven:{percent:54,retrievedAt:new Date().toISOString()}}:{}});}
+          if(url.pathname==='/api/occupancy'){
+            feedCalls++;
+            if (mode==='failure') return route.fulfill({status:503,json:{error:'unavailable'}});
+            const updatedAt=new Date(Date.now()-(mode==='stale'?35*60_000:60_000)).toISOString();
+            const entry=mode==='missing'?{state:'missing'}:{state:'ok',reading:{updatedAt,method:'sensor_count',visitors:12,closed:mode==='closed'}};
+            return route.fulfill({json:{version:2,entries:{'ch-zurich-city':entry}}});
+          }
           const file=url.pathname==='/'?'index.html':url.pathname.slice(1);
-          const type=file.endsWith('.html')?'text/html':/\.m?js$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':'application/json';
+          const type=file.endsWith('.html')?'text/html':/\.m?js$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':'application/json';
           try{return route.fulfill({body:readFileSync(file),contentType:type});}
           catch{return route.fulfill({status:404});}
         });
         await page.goto('https://app.example.test/');
+        assert.doesNotMatch(await page.locator('[data-ae-header]').innerText(), /V13[78]/);
+        assert.equal(await page.title(),'ALPINE EYE SECURITY');
         await page.locator('[data-tab="more"]').click();
+        const about=page.locator('[data-ae-about]');
+        await about.locator('..').locator('..').locator(':scope > summary').click();
+        assert.equal(await about.locator('small').isVisible(),false);
+        await about.locator('summary').click();
+        assert.match(await about.locator('small').innerText(),/V138/);
         await page.locator('[data-go="occupancy"]').click();
-        assert.deepEqual(await page.locator('.ss-occupancy-card h2').allTextContents(),[
-          'FORTYSEVEN Thermalbad Baden','Heisser Brunnen Baden','Heisser Brunnen Ennetbaden'
-        ]);
-        assert.equal(await page.getByText(status,{exact:true}).count(),1);
-        assert.deepEqual(await page.locator('.ss-occupancy-card .ss-occ-reading').allTextContents(),['—','—','—']);
-        assert.equal(await page.locator('.ss-occupancy-card .ss-occ-external').getAttribute('href'),'https://www.fortyseven.ch/');
-        assert.equal(await page.locator('.ss-occupancy-card a').count(),5);
-        assert.equal(await page.locator('.ss-occupancy-card a[href="https://www.ennetbaden.ch/freizeit/heisse-brunnen/"]').count(),1);
-        assert.equal(await page.locator('.ss-occ-nav [data-go="liveview"]').count(),1);
-        assert.equal(await page.locator('.ss-occupancy-card[open]').count(),0);
-        assert.equal(await page.locator('.ss-occ-country-title').count(),1);
-        assert.equal(await page.locator('.ss-occ-city-title').count(),2);
-        await page.locator('#ss-occ-search').fill('Ennetbaden');
+        const city=page.locator('[data-location="ch-zurich-city"]');
+        const operator=page.locator('[data-location="ch-baden-fortyseven"]');
+        await page.locator('[data-location="ch-zurich-city"][data-state=fresh]').waitFor();
+        assert.equal(await page.locator('.ss-occupancy-card').count(),9);
+        assert.equal(await operator.getAttribute('data-state'),'external');
+        assert.equal(await operator.locator('.ss-occ-external').getAttribute('href'),'https://www.fortyseven.ch/');
+        assert.equal(await operator.locator('.ss-occ-reading').isVisible(),false);
+        assert.match(await city.locator('.ss-occ-reading').innerText(),/^12/);
+        assert.match(await city.locator('.ss-occ-status').innerText(),new RegExp(current));
+        assert.equal(await city.locator('.ss-occ-band').isVisible(),false);
+
+        const search=page.locator('#ss-occ-search');
+        const filter=page.locator('.ss-occ-controls select');
+        await search.fill('Ennetbaden Aargau CH');
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),1);
-        await page.locator('.ss-occupancy-card:visible summary').click();
-        assert.equal(await page.locator('.ss-occupancy-card:visible[open] a:visible').count(),2);
-        assert.equal(await page.locator('.ss-occupancy-card:visible[open] dl:visible').count(),0);
-        assert.equal(await page.locator('.ss-occupancy-card:visible[open] .ss-occ-reading:visible').count(),0);
-        assert.equal(await page.locator('.ss-occ-band:visible').count(),0);
-        await page.locator('#ss-occ-search').fill('not-a-location');
-        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),0);
-        await page.locator('#ss-occ-search').fill('');
+        await search.fill('Zurich City');
+        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),1);
+        await search.fill(await city.locator('.ss-occ-tag').textContent().then(text=>text.split(' · ')[0]));
+        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),6);
+        await search.fill('');
+        await filter.selectOption({label:info});
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),3);
-        assert.ok(feedCalls>=1);
+        await filter.selectOption({label:current});
+        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),1);
+        await city.locator('summary').click();
+        assert.match(await city.locator('dd').allTextContents().then(values=>values.join(' ')),/Open Data Zürich.*Europe\/Zurich/);
+        if(artifacts) {
+          await filter.selectOption({label:info});
+          await operator.locator('summary').click();
+          await page.screenshot({path:artifacts+'/tracker-'+lang+'.png'});
+          await filter.selectOption('all');
+        }
+        await filter.selectOption('all');
+
+        mode='failure';
+        const refresh=page.locator('.ss-occ-controls button');
+        await refresh.click();
+        await city.locator('.ss-occ-status').getByText(last,{exact:false}).waitFor();
+        assert.equal(await city.getAttribute('data-state'),'stale');
+        assert.match(await city.locator('.ss-occ-reading').innerText(),/^12/);
+        assert.equal(await city.getAttribute('data-level'),'unknown');
+        mode='closed';
+        await page.clock.fastForward(61_000);
+        await city.and(page.locator('[data-state=closed]')).waitFor();
+        assert.equal(await city.locator('.ss-occ-reading').isVisible(),false);
+        assert.equal(feedCalls,3);
+        mode='stale';
+        await refresh.click();
+        await city.and(page.locator('[data-state=stale]')).waitFor();
+        mode='missing';
+        await refresh.click();
+        await city.locator('.ss-occ-status').getByText(last,{exact:false}).waitFor();
         assert.equal(await page.locator('.ss-occupancy').evaluate(node=>node.scrollWidth>node.clientWidth),false);
-        operatorAvailable=true;
-        await page.locator('.ss-occ-nav [data-go="liveview"]').click();
-        await page.locator('#screen [data-go="occupancy"]').click();
-        assert.equal(await page.locator('.ss-occupancy-card').count(),3);
-        await page.locator('.ss-occ-reading').filter({hasText:'54'}).waitFor({state:'visible'});
-        assert.equal(await page.locator('.ss-occ-band:visible').count(),1);
-        assert.equal(await page.locator('.ss-occupancy-card[open]').count(),0);
-        assert.equal(await page.locator('.ss-occupancy-card a:visible').count(),0);
-        assert.equal(await page.locator('.ss50-version').textContent(),'V138');
+        assert.deepEqual(errors,[]);
       } finally {await page.close();}
     }
   } finally {await browser.close();}

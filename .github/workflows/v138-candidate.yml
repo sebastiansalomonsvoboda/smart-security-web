@@ -1,7 +1,7 @@
 name: Validate the V138 AI candidate
 on:
   push:
-    branches: [v138-ai-integration]
+    branches: [v138-ai-integration, v138-live-tracker-review]
 permissions:
   contents: read
 jobs:
@@ -23,3 +23,25 @@ jobs:
           node --test test/*.test.cjs
           node staging/build.mjs --domain --enable-ai
           cmp icons/ALPINE_EYE_Master.svg staging/.domain-ai-assets/icons/ALPINE_EYE_Master.svg
+
+  zurich_source:
+    if: github.ref == 'refs/heads/v138-live-tracker-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify the official aggregate feed without touching any Worker
+        run: |
+          node --input-type=module <<'JS'
+          import {fetchZurichCsv,parseZurichReadings} from './occupancy/data.mjs';
+          const csv=await fetchZurichCsv(fetch,AbortSignal.timeout(12000));
+          const readings=Object.values(parseZurichReadings(csv));
+          if(!readings.length) throw Error('HTTP 200 but no recent observation matched the adapter.');
+          const newest=readings.map(record=>record.updatedAt).sort().at(-1);
+          console.log('::notice title=Source verified::HTTP 200. '+readings.length+' recognised records. Latest source timestamp '+newest+'.');
+          JS
