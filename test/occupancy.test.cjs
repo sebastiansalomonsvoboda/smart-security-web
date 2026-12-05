@@ -123,7 +123,7 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
             feedCalls++;
             if (mode==='failure') return route.fulfill({status:503,json:{error:'unavailable'}});
             const updatedAt=new Date(Date.now()-(mode==='stale'?35*60_000:60_000)).toISOString();
-            const entry=mode==='missing'?{state:'missing'}:{state:'ok',reading:{updatedAt,method:'sensor_count',visitors:12,closed:mode==='closed'}};
+            const entry=mode==='missing'?{state:'missing'}:{state:'ok',reading:{updatedAt,method:'sensor_count',visitors:mode==='second'?18:12,closed:mode==='closed'}};
             return route.fulfill({json:{version:2,entries:{'ch-zurich-city':entry}}});
           }
           const file=url.pathname==='/'?'index.html':url.pathname.slice(1);
@@ -132,7 +132,7 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
           catch{return route.fulfill({status:404});}
         });
         await page.goto('https://app.example.test/');
-        assert.doesNotMatch(await page.locator('[data-ae-header]').innerText(), /V13[78]/);
+        assert.doesNotMatch(await page.locator('[data-ae-header]').innerText(), /V13[789]/);
         assert.equal(await page.title(),'ALPINE EYE SECURITY');
         await page.locator('[data-tab="more"]').click();
         const about=page.locator('[data-ae-about]');
@@ -182,11 +182,15 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
         assert.equal(await city.getAttribute('data-state'),'stale');
         assert.match(await city.locator('.ss-occ-reading').innerText(),/^12/);
         assert.equal(await city.getAttribute('data-level'),'unknown');
+        mode='second';
+        await refresh.click();
+        await city.locator('.ss-occ-reading').getByText(/^18/).waitFor();
+        assert.equal(await city.locator('.ss-occ-trend svg polyline').count(),1);
         mode='closed';
         await page.clock.fastForward(61_000);
         await city.and(page.locator('[data-state=closed]')).waitFor();
         assert.equal(await city.locator('.ss-occ-reading').isVisible(),false);
-        assert.equal(feedCalls,3);
+        assert.equal(feedCalls,4);
         mode='stale';
         await refresh.click();
         await city.and(page.locator('[data-state=stale]')).waitFor();
