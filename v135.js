@@ -353,7 +353,7 @@
         (id,index)=>`<option value="${id}">${t(lang,'profiles')[index+1]}</option>`).join('')}</select></label>
       <label><input name="ai" type="checkbox"> ${t(lang,'aiConsent')}</label>`}
       <button class="btn" type="submit">${t(lang,'find')}</button><div data-ss135-places></div>
-      </form><p role="status" data-ss135-status></p>${alert ? '<div class="ss135-actions" data-ss135-settings></div><div data-ss135-history></div>' : '<div data-ss135-saved></div>'}</section>`;
+      </form><p role="status" data-ss135-status></p>${alert ? '<div class="ss135-actions" data-ss135-settings></div><div data-ss135-history></div>' : '<p role="status" data-ss135-storage-status></p><div data-ss135-saved></div>'}</section>`;
   }
   async function json(target, options = {}) {
     const response = await fetchWithTimeout(target,options,12000);
@@ -428,15 +428,16 @@
       <p><small>${t(lang,'reportNotice')}</small></p>
       <div class="ss135-actions">${button(t(lang,'save'),'data-ss135-save')}${button(t(lang,'share'),'data-ss135-share')}${button(t(lang,'print'),'data-ss135-print')}</div>`;
     root.after(node);
-    node.querySelector('[data-ss135-camera]').onclick = () => root.ss135Bridge.camera(report.place);
+    const camera=node.querySelector('[data-ss135-camera]');
+    if(camera) camera.onclick=()=>root.ss135Bridge.camera(report.place);
     node.querySelector('[data-ss135-save]').onclick = async () => {
       const stored = {...report,sections:report.sections.map(section =>
         ({...section,items:section.items.map(({preview,...item})=>item)}))};
       try{
         const ok = await save(items=>[stored,...items.filter(x => x.id !== report.id)].slice(0,30));
-        root.querySelector('[role=status]').textContent = ok ? t(lang,'saved') : t(lang,'unavailable');
+        storageStatus(root,lang,ok);
         await saved(root,lang);
-      }catch{root.querySelector('[role=status]').textContent=t(lang,'unavailable');}
+      }catch(error){storageStatus(root,lang,false);root.ss135Bridge.diagnose?.('storage_save',error);}
     };
     node.querySelector('[data-ss135-print]').onclick = () => {
       document.body.classList.add('ss135-print');
@@ -449,20 +450,36 @@
         if (navigator.share) await navigator.share({ title:report.destination, text });
         else await navigator.clipboard.writeText(text);
       } catch (error) {
-        if (error.name !== 'AbortError') root.querySelector('[role=status]').textContent = t(lang,'unavailable');
+        if(error.name!=='AbortError'&&root.isConnected){
+          storageStatus(root,lang,false);
+          root.ss135Bridge.diagnose?.('report_share',error);
+        }
       }
     };
   }
+  function storageStatus(root,lang,success){
+    if(!root.isConnected)return;
+    root.querySelector('[data-ss135-storage-status]').textContent=success?t(lang,'saved'):({
+      de:'Gespeicherte Reiseberichte sind derzeit nicht verfügbar.',
+      en:'Saved travel reports are currently unavailable.',
+      fr:'Les rapports de voyage enregistrés sont momentanément indisponibles.',
+      it:'I rapporti di viaggio salvati non sono al momento disponibili.'
+    })[lng(lang)];
+  }
   async function saved(root, lang) {
     const host = root.querySelector('[data-ss135-saved]');
+    const revision=host.ss135Revision=(host.ss135Revision??0)+1;
     let reports;
     try{reports=await rows();}
-    catch{
-      host.replaceChildren();
-      root.querySelector('[role=status]').textContent=t(lang,'unavailable');
+    catch(error){
+      if(root.isConnected&&host.ss135Revision===revision){
+        host.replaceChildren();
+        storageStatus(root,lang,false);
+        root.ss135Bridge.diagnose?.('storage_list',error);
+      }
       return;
     }
-    if(!root.isConnected) return;
+    if(!root.isConnected||host.ss135Revision!==revision) return;
     host.innerHTML = reports.length ? `<h3>${t(lang,'saved')}</h3>` : '';
     for (const report of reports) {
       const row = document.createElement('div');
@@ -472,13 +489,13 @@
       row.lastElementChild.onclick = async () => {
         try{
           if (!await save(items=>items.filter(x => x.id !== report.id))){
-            root.querySelector('[role=status]').textContent=t(lang,'unavailable');
+            storageStatus(root,lang,false);
             return;
           }
           if (draft?.id === report.id) draft = null;
           if (root.ss135ReportId === report.id) root.nextElementSibling?.remove();
           await saved(root,lang);
-        }catch{root.querySelector('[role=status]').textContent=t(lang,'unavailable');}
+        }catch(error){storageStatus(root,lang,false);root.ss135Bridge.diagnose?.('storage_delete',error);}
       };
       host.append(row);
     }
@@ -640,37 +657,52 @@
     if (alert) alerts(root,lang).catch(() => {});
     else { saved(root,lang); if (draft) draw(root,draft,lang); }
     const form = root.querySelector('form');
-    const status = root.querySelector('[role=status]');
+    const status = root.querySelector('[data-ss135-status]');
+    const submit=form.querySelector('[type=submit]');
+    const choices=form.querySelector('[data-ss135-places]');
     let revision = 0;
+    let lookup;
     form.addEventListener('input', () => {
       revision++;
-      form.querySelector('[data-ss135-places]').replaceChildren();
-      form.querySelector('[type=submit]').disabled = false;
+      lookup?.abort();
+      choices.replaceChildren();
+      status.textContent='';
+      submit.disabled=false;
     });
     form.addEventListener('submit', async event => {
       event.preventDefault();
+      if(submit.disabled)return;
+      const request=++revision;
+      lookup?.abort();
+      const current=()=>form.isConnected&&request===revision;
       const values = Object.fromEntries(new FormData(form));
-      const submit = form.querySelector('[type=submit]');
-      const choices = form.querySelector('[data-ss135-places]');
       choices.replaceChildren();
       if (!values.destination.trim() || !values.start || !values.end || values.end < values.start || (alert && values.end < day())) {
         status.textContent = t(lang,'invalid'); return;
       }
-      const request = ++revision;
+      const controller=lookup=new AbortController();
       submit.disabled = true;
       status.textContent = '…';
+      let stage='place_lookup';
       try {
-        const places = (await bridge.places(values.destination.trim())).map(place =>
-          ({...place,country_code:String(place.country_code || '').toUpperCase()})).filter(place =>
-          /^[A-Z]{2}$/.test(place.country_code) && Number.isFinite(place.latitude) && Number.isFinite(place.longitude));
-        if (!form.isConnected || request !== revision) return;
-        status.textContent = t(lang, places.length ? 'confirm' : 'missing');
+        const raw=await bridge.places(values.destination.trim(),controller.signal);
+        if(!current())return;
+        stage='place_mapping';
+        const places=raw.filter(place=>place&&typeof place.name==='string'&&place.name.trim()&&
+          typeof place.country_code==='string'&&/^[a-z]{2}$/i.test(place.country_code)&&
+          Number.isFinite(place.latitude)&&Number.isFinite(place.longitude))
+          .map(place=>({...place,country_code:place.country_code.toUpperCase(),
+            admin1:typeof place.admin1==='string'?place.admin1:'',
+            country:typeof place.country==='string'?place.country:''}));
+        stage='place_render';
+        const buttons=document.createDocumentFragment();
         for (const place of places.slice(0,8)) {
           const entry = document.createElement('button');
           entry.type = 'button';
           entry.className = 'btn soft full';
           entry.textContent = title(place) + (alert ? ' · ' + t(lang,'startMonitoring') : '');
           entry.onclick = async () => {
+            if(!current()||submit.disabled)return;
             choices.replaceChildren();
             submit.disabled = true;
             status.textContent = '…';
@@ -682,13 +714,22 @@
                 const result = await report(root,values,place,lang);
                 if (form.isConnected && request === revision) { draft = result; draw(root,result,lang); status.textContent = ''; }
               }
-            } catch { if (form.isConnected && request === revision) status.textContent = t(lang,'unavailable'); }
+            } catch(error) {
+              if(current()){
+                status.textContent=t(lang,'unavailable');
+                bridge.diagnose?.('report_create',error);
+              }
+            }
             finally { if (request === revision) submit.disabled = false; }
           };
-          choices.append(entry);
+          buttons.append(entry);
         }
+        choices.replaceChildren(buttons);
+        status.textContent=t(lang,places.length?'confirm':'missing');
+        bridge.diagnose?.('place_rendered',{received:raw.length,valid:places.length,displayed:choices.children.length});
       } catch(error) {
-        if(form.isConnected&&request===revision){
+        if(current()&&!controller.signal.aborted){
+          bridge.diagnose?.(stage,error);
           status.textContent=error.message==='place_access_required'?({
             de:'Die Sitzung kann nicht bestätigt werden. Bitte erneut anmelden.',
             en:'The session could not be verified. Please sign in again.',
@@ -697,7 +738,7 @@
           })[lng(lang)]:t(lang,'unavailable');
         }
       }
-      finally { if (request === revision) submit.disabled = false; }
+      finally { if(current())submit.disabled=false; }
     });
   }
   window.ss135 = { comparison, page, mount };

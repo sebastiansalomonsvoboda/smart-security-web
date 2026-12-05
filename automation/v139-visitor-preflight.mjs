@@ -6,7 +6,7 @@ import {VISITOR_FEED_CHECK_PATH,VISITOR_FEED_PATHS} from '../staging/visitor-fee
 
 const host='security.alpine-eye.com';
 const worker='alpine-eye-security-v135';
-const previous='b13897a4-cf93-4ec0-8f52-db4c4a57706e';
+const previous='68f68eea-564b-47f7-a9d8-7ac8e5be4336';
 const directory='staging/.visitor-assets';
 const config='staging/wrangler.v139-visitor.toml';
 
@@ -110,7 +110,7 @@ async function main(){
   if(await active()!==previous) throw Error('The pinned rollback version is not the sole active deployment.');
   const baseline=await api(base+'/versions/'+previous);
   if(baseline?.id!==previous) throw Error('The pinned rollback version could not be confirmed.');
-  if((baseline.annotations?.['workers/tag']??baseline.metadata?.annotations?.['workers/tag'])!=='alpine-v139-visitor-47552939302-1'){
+  if((baseline.annotations?.['workers/tag']??baseline.metadata?.annotations?.['workers/tag'])!=='alpine-v139-visitor-47561513780-1'){
     throw Error('The active visitor rollback version does not match its reviewed tag.');
   }
   const subdomain=await api(base+'/subdomain');

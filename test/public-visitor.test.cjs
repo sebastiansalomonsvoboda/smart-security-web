@@ -209,7 +209,7 @@ test('verified accounts, guest, and encrypted legacy reports stay separated in o
     await ownReport.waitFor();
     await ownReport.click();
     await page.locator('[data-ss135-save]').click();
-    await page.locator('[data-ss135="report"] [role="status"]').getByText('Gespeicherte Berichte').waitFor();
+    await page.locator('[data-ss135-storage-status]').getByText('Gespeicherte Berichte').waitFor();
     assert.doesNotMatch(await page.evaluate(address=>localStorage.getItem(address),address),/Synthetic private report/);
     await useAccount();
     await page.waitForURL(host+'/');
@@ -243,12 +243,15 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
     try{
       const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:390,height:844}});
       let geo=0,news=0,direct=0,published=0,geoMode='server-fallback';
+      let releaseStorage,releaseOld;
+      const storageWait=new Promise(resolve=>{releaseStorage=resolve;});
+      const oldWait=new Promise(resolve=>{releaseOld=resolve;});
       await page.addInitScript(()=>{
         localStorage.setItem('ss-lang','de');
         localStorage.setItem('ss-city','Winterthur');
         localStorage.setItem('ss-country','CH');
       });
-      await page.route('**/*',route=>{
+      await page.route('**/*',async route=>{
         const url=new URL(route.request().url());
         if(url.origin!==host){
           if(url.hostname==='raw.githubusercontent.com'&&url.pathname.endsWith('/main/news.json')){
@@ -280,13 +283,24 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
         }
         if(url.pathname==='/api/v139/places'){
           geo++;
+          if(geoMode==='race'){
+            if(url.searchParams.get('q')==='London'){
+              await oldWait;
+              return route.fulfill({status:503}).catch(()=>{});
+            }
+            assert.equal(url.searchParams.get('q'),'Paris');
+            return route.fulfill({json:{results:[{name:null,country_code:'FR',latitude:1,longitude:2},{name:'Paris',country_code:'FR',latitude:48.8,longitude:2.3}]}});
+          }
           assert.equal(url.searchParams.get('q'),'London');
           if(geoMode==='unauthorized')return route.fulfill({status:401});
           if(geoMode==='browser-fallback')return route.fulfill({status:502,json:{error:'source_unavailable'}});
           if(url.searchParams.get('provider')==='open-meteo') return route.fulfill({status:502});
           return route.fulfill({json:{features:[{properties:{name:'London',country:'United Kingdom',countrycode:'GB',type:'city'},geometry:{coordinates:[-0.1276,51.5072]}}]}});
         }
-        if(url.pathname==='/app/report-storage') return route.fulfill({status:401});
+        if(url.pathname==='/app/report-storage'){
+          await storageWait;
+          return route.fulfill({status:401});
+        }
         if(url.pathname.startsWith('/api/')) return route.fulfill({status:404});
         const name=url.pathname==='/app'?'index.html':url.pathname.slice(1);
         const type=({'.html':'text/html','.css':'text/css','.js':'application/javascript','.mjs':'application/javascript','.svg':'image/svg+xml','.json':'application/json'})[extname(name)];
@@ -294,6 +308,7 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
         catch{return route.fulfill({status:404});}
       });
       await page.goto(host+'/app');
+      assert.equal(await page.locator('#ae-travel-lookup-check').count(),0);
       await page.locator('#ss53-home-news').getByText('Polizei Winterthur warnt vor Betrug').waitFor();
       assert.ok(news>0);
       await page.locator('#ss53-home-news').getByText(/Aktualisiert:/).first().waitFor();
@@ -322,14 +337,28 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
       await report.locator('[data-ss135-places]').getByRole('button',{name:/London/}).waitFor();
       assert.equal(geo,2);
       assert.equal(direct,0);
+      releaseStorage();
+      await report.locator('[data-ss135-storage-status]').getByText(/derzeit nicht verfügbar/).waitFor();
+      assert.doesNotMatch(await report.locator('[data-ss135-status]').textContent(),/nicht verfügbar/);
+      assert.ok(await report.locator('[data-ss135-places]').getByRole('button',{name:/London/}).isVisible());
       geoMode='unauthorized';
       await report.locator('[type="submit"]').click();
-      await report.locator('[role="status"]').getByText(/Bitte erneut anmelden/).waitFor();
+      await report.locator('[data-ss135-status]').getByText(/Bitte erneut anmelden/).waitFor();
       assert.equal(direct,0);
       geoMode='browser-fallback';
       await report.locator('[type="submit"]').click();
       await report.locator('[data-ss135-places]').getByRole('button',{name:/London/}).waitFor();
       assert.equal(direct,1);
+      geoMode='race';
+      const old=page.waitForRequest(req=>req.url().includes('q=London'));
+      await report.locator('[type="submit"]').click();
+      await old;
+      await report.locator('[name="destination"]').fill('Paris');
+      await report.locator('[type="submit"]').click();
+      await report.locator('[data-ss135-places]').getByRole('button',{name:'Paris'}).waitFor();
+      releaseOld();
+      assert.equal(await report.locator('[data-ss135-places] button').count(),1);
+      assert.doesNotMatch(await report.locator('[data-ss135-status]').textContent(),/nicht verfügbar/);
     }finally{await browser.close();}
   });
 }
@@ -404,6 +433,8 @@ test('iPhone form diagnostic submits its real GET through the Worker to a live g
       Object.defineProperty(AbortSignal,'timeout',{value:undefined,configurable:true});
       localStorage.setItem('ss-lang','de');
     });
+    const scope='a'.repeat(43),key=Buffer.alloc(32,7).toString('base64url');
+    let reportCalls=0;
     const requests=[];
     await page.route('**/*',async route=>{
       const url=new URL(route.request().url());
@@ -415,7 +446,15 @@ test('iPhone form diagnostic submits its real GET through the Worker to a live g
         }),env);
         return route.fulfill({status:result.status,headers:Object.fromEntries(result.headers),body:await result.text()});
       }
-      if(url.pathname==='/app/report-storage')return route.fulfill({status:401});
+      if(url.pathname==='/app/report-storage')return route.fulfill({json:{scope,key}});
+      if(url.pathname==='/api/v135/report'){
+        reportCalls++;
+        const submitted=route.request().postDataJSON();
+        assert.equal(route.request().method(),'POST');
+        assert.equal(submitted.ai,false);
+        assert.match(submitted.city,/London/i);
+        return route.fulfill({json:{text:'',created:new Date().toISOString()}});
+      }
       if(url.pathname.startsWith('/api/'))return route.fulfill({status:404});
       const asset=url.pathname==='/app'?'index.html':url.pathname.slice(1);
       const contentType=({'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml'})[extname(asset)];
@@ -427,6 +466,29 @@ test('iPhone form diagnostic submits its real GET through the Worker to a live g
     const trace=(await page.locator('#ae-travel-lookup-check').textContent()).trim().split('\n').map(line=>JSON.parse(line));
     assert.equal(trace[0].timeoutApi,false);
     assert.ok(trace.some(row=>row.stage==='response'&&row.status===200));
+    assert.ok(trace.some(row=>row.stage==='place_rendered'&&row.received>=row.displayed&&row.displayed>0));
     assert.ok(requests.length&&requests.every(row=>JSON.stringify(row)===JSON.stringify(['GET','London','de'])));
+    await page.locator('[data-ss135-places]').getByRole('button',{name:/London/i}).first().click();
+    await page.locator('.ss135-report').getByText(/Zürich/).first().waitFor();
+    assert.equal(reportCalls,1);
+    await page.locator('[data-ss135-save]').click();
+    await page.locator('[data-ss135-saved] button').filter({hasText:/London/i}).waitFor();
+    const address='ae-report-v1:'+scope;
+    const stored=await page.evaluate(address=>localStorage.getItem(address),address);
+    assert.doesNotMatch(stored,/London|Zürich/);
+    const sealed=JSON.parse(stored);
+    const aes=await crypto.subtle.importKey('raw',Buffer.from(key,'base64url'),'AES-GCM',false,['decrypt']);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:Buffer.from(sealed.iv,'base64'),additionalData:Buffer.from(address)},aes,
+      Buffer.from(sealed.data,'base64'));
+    assert.match(JSON.parse(Buffer.from(plain).toString())[0].destination,/London/i);
+    await page.evaluate(()=>{
+      document.createDocumentFragment=()=>{throw Error('Synthetic result-render exception');};
+    });
+    await page.locator('[data-ss135="report"] button[type="submit"]').click();
+    await page.locator('#ae-travel-lookup-check').getByText(/Synthetic result-render exception/).waitFor();
+    const diagnostic=await page.locator('#ae-travel-lookup-check').textContent();
+    const failure=diagnostic.trim().split('\n').map(line=>JSON.parse(line)).find(row=>row.stage==='place_render'&&row.stack);
+    assert.match(failure.stack,/Synthetic result-render exception/);
+    assert.match(failure.stack,/v135\.js/);
   }finally{await browser.close();}
 });
