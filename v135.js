@@ -260,8 +260,14 @@
   let memory = [];
   const fromBase64=value=>Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')),char=>char.charCodeAt(0));
   const toBase64=buffer=>btoa(Array.from(new Uint8Array(buffer),byte=>String.fromCharCode(byte)).join(''));
+  async function fetchWithTimeout(url,options,ms){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),ms);
+    try{return await fetch(url,{signal:controller.signal,...options});}
+    finally{clearTimeout(timer);}
+  }
   async function storageSession(){
-    const response=await fetch('/app/report-storage',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
+    const response=await fetchWithTimeout('/app/report-storage',{cache:'no-store',redirect:'error'},5000);
     if(!response.ok) throw Error('Report storage unavailable');
     const session=await response.json();
     if(![session.scope,session.key].every(value=>/^[A-Za-z0-9_-]{43}$/.test(value??''))) throw Error('Report storage unavailable');
@@ -350,7 +356,7 @@
       </form><p role="status" data-ss135-status></p>${alert ? '<div class="ss135-actions" data-ss135-settings></div><div data-ss135-history></div>' : '<div data-ss135-saved></div>'}</section>`;
   }
   async function json(target, options = {}) {
-    const response = await fetch(target, { signal:AbortSignal.timeout(12000), ...options });
+    const response = await fetchWithTimeout(target,options,12000);
     if (!response.ok) throw Error(String(response.status));
     return response.json();
   }
@@ -385,11 +391,10 @@
     while (performance.now() < deadline) {
       let response;
       try {
-        response = await fetch('/api/v135/report', {
+        response = await fetchWithTimeout('/api/v135/report', {
           method:'POST', credentials:'same-origin',
-          headers:{'Content-Type':'application/json'}, body:payload,
-          signal:AbortSignal.timeout(Math.max(1,Math.ceil(deadline-performance.now())))
-        });
+          headers:{'Content-Type':'application/json'}, body:payload
+        },Math.max(1,Math.ceil(deadline-performance.now())));
       } catch (error) {
         if (++transientRetries > 1 || performance.now() >= deadline) throw error;
       }

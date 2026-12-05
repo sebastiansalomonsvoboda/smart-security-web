@@ -32,6 +32,7 @@ for (const [lang,heading,missing] of [
       let targets=[];
       page.on('pageerror',error=>errors.push(error.message));
       await page.addInitScript(locale=>{
+        if(locale==='de')Object.defineProperty(AbortSignal,'timeout',{value:undefined,configurable:true});
         localStorage.setItem('ss-lang',locale);
         window.print=()=>{
           window.printedReport=document.body.classList.contains('ss135-print');
