@@ -14,7 +14,7 @@ jobs:
       github.event.head_commit.message == 'Activate V139 visitor candidate behind Access' ||
       github.event.head_commit.message == 'Release V139 account menu behind Access' ||
       github.event.head_commit.message == 'Verify V139 public paths'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
