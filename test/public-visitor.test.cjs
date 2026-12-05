@@ -242,7 +242,7 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
     const browser=await browserType.launch(engine==='Chromium'?{executablePath:process.env.CHROMIUM_PATH||undefined}:{});
     try{
       const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:390,height:844}});
-      let geo=0,news=0,direct=0,geoMode='server-fallback';
+      let geo=0,news=0,direct=0,published=0,geoMode='server-fallback';
       await page.addInitScript(()=>{
         localStorage.setItem('ss-lang','de');
         localStorage.setItem('ss-city','Winterthur');
@@ -251,6 +251,13 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
       await page.route('**/*',route=>{
         const url=new URL(route.request().url());
         if(url.origin!==host){
+          if(url.hostname==='raw.githubusercontent.com'&&url.pathname.endsWith('/main/news.json')){
+            published++;
+            assert.equal(route.request().headers().cookie,undefined);
+            return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{
+              version:1,fetched_at:new Date().toISOString(),countries:{CH:{}}
+            }});
+          }
           if(/open-meteo\.com|photon\.komoot|rss2json|allorigins/.test(url.hostname)){
             direct++;
             if(geoMode==='browser-fallback'&&url.hostname==='geocoding-api.open-meteo.com'){
@@ -264,6 +271,7 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
         }
         if(url.pathname==='/api/news-rss'){
           news++;
+          if(url.searchParams.get('source')==='published') return route.fulfill({status:502,json:{error:'source_unavailable'}});
           if(url.searchParams.get('source')!=='rss2json') return route.fulfill({status:502});
           return route.fulfill({json:{status:'ok',items:[{
             title:'Polizei Winterthur warnt vor Betrug',link:'https://stadt.winterthur.ch/polizeimeldungen',
@@ -289,6 +297,7 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
       await page.locator('#ss53-home-news').getByText('Polizei Winterthur warnt vor Betrug').waitFor();
       assert.ok(news>0);
       await page.locator('#ss53-home-news').getByText(/Aktualisiert:/).first().waitFor();
+      assert.ok(published>0);
       await page.locator('.nav-tab[data-tab="more"]').click();
       await page.locator('.ss-more-tools [data-go="premium"]').click();
       await page.locator('.ss135-actions [data-go="travelreport"]').click();
