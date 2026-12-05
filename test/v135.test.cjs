@@ -144,9 +144,7 @@ for (const [lang,heading,missing] of [
       await page.locator('.nav-tab[data-tab="more"]').click();
       assert.equal(await page.locator('.ss-more-tools').evaluate(grid=>getComputedStyle(grid).gridTemplateColumns.split(' ').length),2);
       const partners=page.locator('[data-ae-partners]');
-      await partners.locator('summary').click();
-      assert.doesNotMatch(await partners.innerText(), /Bronze|Silber|Silver|Argent|Argento|Gold|Oro|CHF/);
-      assert.equal(await partners.locator('a, form').count(),0);
+      assert.equal(await partners.count(),0);
       await page.locator('.ss-more-tools [data-go="premium"]').click();
       assert.equal(await page.locator('#screen h1').textContent(),'AE PREMIUM');
       const plan=page.locator('.ss135-comparison');

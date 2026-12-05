@@ -1867,14 +1867,12 @@ function more() {
 
   return intro(aeCopy('Mehr','More','Plus','Altro'), aeCopy('Funktionen & Einstellungen','Tools & settings','Outils et réglages','Funzioni e impostazioni')) + `
     <div class="ss42-more-list ss-more-tools">${tools.map(row).join('')}</div>
-    <details class="ss-more-group" data-ae-partners>
+    ${partnerContact ? `<details class="ss-more-group" data-ae-partners>
       <summary>${aeCopy('Werbepartner werden','Advertising enquiries','Partenariats publicitaires','Partnership pubblicitarie')}</summary>
       <div class="panel">
-        ${partnerContact
-          ? `<a href="mailto:${escape(partnerEmail)}">${aeCopy('Per E-Mail anfragen','Enquire by email','Nous écrire','Scrivici via e-mail')}</a>`
-          : `<p>${aeCopy('Der Kontakt für Partnerschaftsanfragen wird eingerichtet.','The contact address for partnership enquiries is being set up.','L’adresse pour les demandes de partenariat est en cours de configuration.','L’indirizzo per le richieste di partnership è in fase di configurazione.')}</p>`}
+        <a href="mailto:${escape(partnerEmail)}">${aeCopy('Per E-Mail anfragen','Enquire by email','Nous écrire','Scrivici via e-mail')}</a>
       </div>
-    </details>
+    </details>` : ''}
     <div class="ss42-more-list">${row(['occupancy','◌','LIVE TRACKER',aeCopy('Besucherauslastung','Visitor occupancy','Fréquentation','Affluenza')])}</div>
     <details class="ss-more-group">
       <summary>${aeCopy('Informationen','Information','Informations','Informazioni')}</summary>
