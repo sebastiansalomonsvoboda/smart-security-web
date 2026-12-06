@@ -47,3 +47,26 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
           ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
         run: node ../release/automation/v139-test-web.mjs
+  test_entitlement:
+    name: Review and configure the designated test account only
+    if: github.event.head_commit.message == 'Repair protected V139 test entitlement'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: alpine-eye-protected
+    concurrency:
+      group: alpine-eye-v139-test-web
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Confirm private provider bindings and repair the test entitlement
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+          V138_D1_TOKEN: ${{ secrets.ALPINE_EYE_V138_D1_TOKEN }}
+          ACCESS_EMAIL: ${{ secrets.ALPINE_EYE_ACCESS_EMAIL }}
+        run: node automation/v139-test-entitlement.mjs
