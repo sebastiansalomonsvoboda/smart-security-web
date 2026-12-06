@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-06T01:45:42.711303+00:00"
+      "checked_at": "2026-12-06T07:44:53.555883+00:00"
     },
     "AU": {
       "generated": null,
@@ -997,7 +997,7 @@
         },
         "GT": {
           "level": 1,
-          "updated": "2026-12-03",
+          "updated": "2026-12-06",
           "url": "https://www.smartraveller.gov.au/destinations/americas/guatemala"
         },
         "GN": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-06T01:45:42.711303+00:00"
+      "checked_at": "2026-12-06T07:44:53.555883+00:00"
     }
   }
 }
