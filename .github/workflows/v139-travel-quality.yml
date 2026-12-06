@@ -30,6 +30,11 @@ jobs:
           cmp icons/ALPINE_EYE_Master.svg staging/.visitor-assets/icons/ALPINE_EYE_Master.svg
           env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --private-travel-test
           test ! -e staging/.travel-test-assets/visitor.html
+          test -s staging/.travel-test-assets/travel-acceptance.html
+          node --check staging/.travel-test-assets/travel-acceptance.js
+          if grep -Eiq 'static\.cloudflareinsights\.com|/cdn-cgi/rum|googletagmanager\.com|google-analytics\.com' staging/.travel-test-assets/*.html; then
+            exit 1
+          fi
           cmp icons/ALPINE_EYE_Master.svg staging/.travel-test-assets/icons/ALPINE_EYE_Master.svg
           npx --yes wrangler@4.170.0 deploy --dry-run --config staging/wrangler.v139-travel-test.toml --outdir "$RUNNER_TEMP/travel-test-bundle"
   global-sources:

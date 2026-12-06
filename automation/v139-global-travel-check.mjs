@@ -43,6 +43,7 @@ for(const [city,code,lat,lon] of destinations){
   const emergency=country?.emergency_verified===true&&!!country.source;
   const advisory=Object.values(advisories.sources).some(source=>!!source.countries?.[code]?.url);
   lines.push('| '+[city,code,provider,emergency,advisory,!!news.countries?.[code]].join(' | ')+' |');
+  if(process.env.GITHUB_ACTIONS)console.log('::notice title=Travel sources::'+[city,code,provider,emergency,advisory,!!news.countries?.[code]].join(' / '));
 }
 const headers={'User-Agent':'Alpine Eye Security (https://security.alpine-eye.com)',Accept:'application/geo+json'};
 async function nws(path){
@@ -57,10 +58,10 @@ try{
   const forecastData=await nws(forecast.pathname);
   const periods=forecastData.properties.periods;
   const upcoming=periods.filter(p=>Number.isFinite(p.temperature)&&['F','C'].includes(p.temperatureUnit)&&
-    Date.parse(p.endTime)>Date.now());
+    Number.isFinite(Date.parse(p.startTime))&&Date.parse(p.endTime)>Date.now());
   if(!upcoming.length) throw Error('NWS numeric forecast absent');
   const {temperature,temperatureUnit,startTime}=upcoming[0];
-  lines.push('', 'NWS New York numeric forecast: '+temperature+' °'+temperatureUnit+' at '+startTime+'.');
+  lines.push('', 'NWS New York numeric forecast: '+temperature+' °'+temperatureUnit+' at '+new Date(startTime).toISOString()+'.');
   const response=await source('/api/news-rss',{source:'nws',lat:'40.713',lon:'-74.006'});
   const alerts=await response.json();
   if(!response.ok||alerts.type!=='FeatureCollection'||!Array.isArray(alerts.features)) throw Error('NWS alert feed HTTP '+response.status);
@@ -85,5 +86,8 @@ for(const host of ['security.alpine-eye.com','v138-test.alpine-eye.com']){
 }
 const report=lines.join('\n')+'\n';
 console.log(report);
+if(process.env.GITHUB_ACTIONS){
+  for(const line of lines.filter(line=>line&&!line.startsWith('|'))) console.log('::notice title=Read-only LIVE proof::'+line.replace(/[\r\n]/g,' '));
+}
 if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,report);
 if(failed)process.exitCode=1;

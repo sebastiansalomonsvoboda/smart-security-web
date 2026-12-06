@@ -258,12 +258,16 @@ test('private travel candidate and US warning adapter retain Access and scope up
   const headers={'Cf-Access-Jwt-Assertion':'test-account',Cookie:'private=not-for-upstream'};
   const send=(path,headers={},origin=host)=>worker.fetch(new Request(origin+path,{headers}),env);
   assert.equal(PUBLIC_PATHS.length,27);
-  for(const route of ['/','/app',path])assert.equal((await send(route)).status,401);
+  for(const route of ['/','/app','/travel-acceptance.html','/travel-acceptance.js',path])assert.equal((await send(route)).status,401);
   assert.equal((await send(path,{...headers,Origin:'https://other.example'})).status,403);
   assert.equal((await send(path+'&target=unknown',headers)).status,400);
   assert.equal((await send(path.replace('40.713','99'),headers)).status,400);
   assert.equal(calls,0);
   assert.equal(await (await send('/app',headers)).text(),'private /');
+  const acceptance=await send('/travel-acceptance.html',headers);
+  assert.equal(acceptance.status,200);
+  assert.match(acceptance.headers.get('Content-Security-Policy'),/connect-src 'self'/);
+  assert.equal((await send('/travel-acceptance.html',headers,'https://security.alpine-eye.com')).status,404);
   const response=await send(path,headers);
   assert.equal(response.status,200);
   assert.equal(response.headers.get('Cache-Control'),'private, no-store');

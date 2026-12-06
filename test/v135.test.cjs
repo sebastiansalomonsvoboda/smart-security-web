@@ -180,7 +180,9 @@ for (const [lang,heading,missing] of [
       assert.equal(calls[0].ai,true);
       assert.equal(calls[0].profile,'family');
       assert.ok(!JSON.stringify(calls).includes('PRIVATE FIXTURE'));
-      assert.equal(await generated.locator('a[href="https://travel.gc.ca/travelling/advisories"]').count(),1);
+      for(const id of ['official','hospitals','culture']){
+        assert.equal(await generated.locator('[data-ss135-section="'+id+'"] a[href="https://travel.gc.ca/travelling/advisories"]').count(),1);
+      }
       await generated.locator('[data-ss135-share]').click();
       assert.match(await page.evaluate(()=>window.sharedReport),/Winterthur/);
       await generated.locator('[data-ss135-print]').click();

@@ -1,4 +1,4 @@
-(async () => {
+async function verifyTravelReport() {
   const host=location.hostname;
   const staging=host==='v138-test.alpine-eye.com';
   if(!staging&&host!=='security.alpine-eye.com') throw Error('Unexpected host');
@@ -36,5 +36,18 @@
     output.checks.report.generated=typeof report?.text==='string'&&report.text.trim().length>0;
     output.checks.report.cached=report?.cached===true;
   }
-  console.info(JSON.stringify(output));
-})();
+  return output;
+}
+const run=document.getElementById('run-travel-acceptance');
+if(run){
+  run.addEventListener('click',async()=>{
+    run.disabled=true;
+    const output=document.getElementById('travel-acceptance-result');
+    output.textContent='Prüfung läuft …';
+    try{output.textContent=JSON.stringify(await verifyTravelReport(),null,2);}
+    catch{output.textContent='Prüfung konnte nicht ausgeführt werden.';}
+    finally{run.disabled=false;}
+  });
+} else {
+  void verifyTravelReport().then(result=>console.info(JSON.stringify(result)));
+}

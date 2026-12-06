@@ -125,6 +125,13 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
         const access = await authorize(env,url,assertion);
         if (access !== 204) return blocked(access);
         const travelTest=url.origin===TRAVEL_TEST_HOST&&env.ALPINE_TRAVEL_TEST==='true';
+        if(['/travel-acceptance.html','/travel-acceptance.js'].includes(url.pathname)){
+          if(!travelTest||!['GET','HEAD'].includes(request.method))return blocked(404);
+          const asset=privateResponse(await env.ASSETS.fetch(request));
+          asset.headers.set('Content-Security-Policy',"default-src 'none'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'");
+          asset.headers.set('Referrer-Policy','no-referrer');
+          return asset;
+        }
         if(url.pathname===VISITOR_FEED_CHECK_PATH&&url.origin===PUBLIC_HOST&&env.ALPINE_PUBLIC_BROWSE==='true'){
           return visitorFeedCheck(request,url,fetcher);
         }

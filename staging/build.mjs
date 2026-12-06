@@ -171,6 +171,16 @@ document.addEventListener('click',event=>{
   staged=stamp(staged);
 }
 await writeFile(join(output,'index.html'),staged);
+if(travelTest){
+  await cp(join(root,'automation/v139-travel-acceptance.browser.js'),join(output,'travel-acceptance.js'));
+  await writeFile(join(output,'travel-acceptance.html'),`<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>ALPINE EYE · Reisebericht-Abnahme</title>
+<main><h1>Geschützte Reisebericht-Abnahme</h1><p>Prüft Access und PREMIUM. Ein berechtigtes Testkonto sendet bei Klick eine synthetische KI- und Wetteranfrage für London.</p>
+<button id="run-travel-acceptance" type="button">Prüfung starten</button>
+<pre id="travel-acceptance-result" aria-live="polite"></pre><p><a href="/app">Zur Test-App</a></p></main>
+<script src="/travel-acceptance.js" defer></script></html>`);
+}
 
 // A normal navigation fetches the latest document. On returning to an open
 // V139 tab, check the build without touching storage or drafts.
