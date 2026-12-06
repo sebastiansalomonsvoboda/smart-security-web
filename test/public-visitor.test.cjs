@@ -52,9 +52,10 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
     try{
       for(const width of [320,390]){
         // This fixture verifies the network session. The separate update test covers the service worker.
-        const page=await browser.newPage({...devices['iPhone 13'],viewport:{width,height:740},serviceWorkers:'block'});
+        const context=await browser.newContext({...devices['iPhone 13'],viewport:{width,height:740},serviceWorkers:'block'});
+        const page=await context.newPage();
         let signedIn=false;
-        await page.route('**/*',route=>{
+        await context.route('**/*',route=>{
           const {origin,pathname}=new URL(route.request().url());
           if(origin!=='https://security.alpine-eye.com') return route.abort();
           if(pathname==='/app'&&route.request().method()==='HEAD'){
@@ -94,15 +95,16 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
         await link.click();
         await page.waitForURL('**/app');
         assert.equal(await link.getAttribute('href'),'/cdn-cgi/access/logout');
-        await page.goto('https://security.alpine-eye.com/');
-        await page.waitForFunction(()=>document.querySelector('.ae-account').dataset.signedIn==='true');
-        await summary.click();
-        await link.click();
-        await page.waitForURL('https://security.alpine-eye.com/');
-        await page.waitForFunction(()=>document.querySelector('.ae-account').dataset.signedIn==='false');
-        assert.equal(await link.getAttribute('href'),'/app');
-        assert.doesNotMatch(await page.locator('header').innerText(),/Cloudflare/);
-        await page.close();
+        const guest=await context.newPage();
+        await guest.goto('https://security.alpine-eye.com/');
+        await guest.waitForFunction(()=>document.querySelector('.ae-account').dataset.signedIn==='true');
+        await guest.locator('.ae-account summary').click();
+        await guest.locator('#ae-visitor-session').click();
+        await guest.waitForURL('https://security.alpine-eye.com/');
+        await guest.waitForFunction(()=>document.querySelector('.ae-account').dataset.signedIn==='false');
+        assert.equal(await guest.locator('#ae-visitor-session').getAttribute('href'),'/app');
+        assert.doesNotMatch(await guest.locator('header').innerText(),/Cloudflare/);
+        await context.close();
       }
     }finally{await browser.close();}
   });
