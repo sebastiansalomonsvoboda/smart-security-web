@@ -12,11 +12,12 @@ const profile = process.argv[2];
 const enablePrivacy=profile==='--domain' && process.argv.includes('--enable-privacy');
 if(enablePrivacy && !privacyPublicationReady) throw new Error('Privacy copy has not been approved for publication.');
 const visitor=profile==='--domain' && process.argv.includes('--public-visitor');
+const travelTest=profile==='--domain' && process.argv.includes('--private-travel-test');
 const enableAi = profile === '--domain' && process.argv.includes('--enable-ai');
-if(visitor&&(enableAi||enablePrivacy||process.env.ALPINE_PARTNER_EMAIL)){
-  throw new Error('Visitor build requires closed AI, paused privacy and no public partner contact.');
+if((visitor||travelTest)&&(enableAi||enablePrivacy||process.env.ALPINE_PARTNER_EMAIL)||visitor&&travelTest){
+  throw new Error('Travel build requires a single profile, closed legacy AI, paused privacy and no public partner contact.');
 }
-const assetDirectory = visitor ? '.visitor-assets' : profile === '--domain' ? (enableAi ? '.domain-ai-assets' : '.domain-assets') : profile === '--brand' ? '.brand-assets' : '.assets';
+const assetDirectory = travelTest ? '.travel-test-assets' : visitor ? '.visitor-assets' : profile === '--domain' ? (enableAi ? '.domain-ai-assets' : '.domain-assets') : profile === '--brand' ? '.brand-assets' : '.assets';
 const output = join(root,'staging',assetDirectory);
 const files = [
   'v135.css','occupancy/data.mjs','occupancy/ui.mjs','v135.js','v135.webmanifest','sw.js','icons',
@@ -33,6 +34,13 @@ const html = await readFile(join(root,'index.html'),'utf8');
 const marker = "const ssLiveviewApi = 'https://liveview.smart-security.workers.dev';";
 if (html.split(marker).length !== 2) throw new Error('The staging camera API marker has changed.');
 let staged = html.replace(marker,"const ssLiveviewApi = '/v135-stage/liveview';");
+  const panel = /^function ss81Panel\(open=false\)\{[^\n]*$/m;
+  const sync = /^function ss81Sync\(/m;
+  const unavailable = "function ss81Panel(){return '<div class=\"note\" role=\"status\">'+aeCopy("+
+    "'Die ältere KI-Beta ist auf dieser Testadresse nicht verfügbar.',"+
+    "'The legacy AI beta is unavailable on this test address.',"+
+    "'L’ancienne IA bêta est indisponible sur cette adresse de test.',"+
+    "'La versione beta precedente dell’IA non è disponibile su questo indirizzo di prova.')+'</div>';}";
 if (profile === '--domain') {
   const partnerEmail=process.env.ALPINE_PARTNER_EMAIL?.trim();
   if(partnerEmail){
@@ -56,25 +64,18 @@ if (profile === '--domain') {
         </a>
       </section>`);
   }
-  const panel = /^function ss81Panel\(open=false\)\{[^\n]*$/m;
-  const sync = /^function ss81Sync\(/m;
   const previous = staged.match(panel)?.[0];
   if (!previous?.includes('type="password"') || !sync.test(staged)) throw new Error('The legacy AI panel marker has changed.');
-  const unavailable = "function ss81Panel(){return '<div class=\"note\" role=\"status\">'+aeCopy("+
-    "'Die ältere KI-Beta ist auf dieser Testadresse nicht verfügbar.',"+
-    "'The legacy AI beta is unavailable on this test address.',"+
-    "'L’ancienne IA bêta est indisponible sur cette adresse de test.',"+
-    "'La versione beta precedente dell’IA non è disponibile su questo indirizzo di prova.')+'</div>';}";
-  if(enableAi){
+  if(enableAi||visitor||travelTest){
     const legacy="const u=new URL('https://smart-security-ai.smart-security.workers.dev/');";
     const credentials=/<label>[^<]*<input type="password" name="code"[^>]*><\/label><label class="ss81-check"><input type="checkbox" name="remember"[^>]*>[^<]*<\/label>/;
     if(staged.split(legacy).length!==2 || !credentials.test(previous)) throw new Error('The legacy AI form marker has changed.');
     staged=staged.replace(panel,previous.replace(credentials,''))
-      .replace(legacy,"const u=new URL('/api/v135-beta/',location.origin);");
+      .replace(legacy,"const u=new URL('"+(visitor||travelTest?'/api/v135/assistant/':'/api/v135-beta/')+"',location.origin);");
   } else staged=staged.replace(panel,unavailable);
   await writeFile(join(output,'ai-config.json'),JSON.stringify(enableAi ? {mode:'private',endpoint:'/api/v135-beta/'} : {mode:'closed'})+'\n');
 }
-if(visitor){
+if(visitor||travelTest){
   const archiveMeta='<meta name="'+REPORT_STORAGE_META+'" content="">';
   const archiveScript='<script id="ae-report-quarantine">window.alpineReportQuarantine=('+quarantineLegacyReports.toString()+')();</script>';
   function withQuarantine(html){
@@ -142,7 +143,9 @@ document.addEventListener('click',event=>{
  location.assign('/app');
 },true);
 </script>`;
-  const guest=withAccount(staged,false).replace('</header>','</header>'+visitorScript)
+  const guestSource=staged.replace(panel,unavailable);
+  const guest=withAccount(guestSource,false).replace('</header>','</header>'+visitorScript)
+    .replace('<body>','<body data-ae-visitor>')
     .replace(/\blocalStorage\b/g,'alpineGuestStorage')
     .replace(/<script[^>]*src=["']\.\/v135\.js[^>]*><\/script>/ig,'')
     .replace("navigator.serviceWorker.register('./sw.js').catch(()=>{});","");
@@ -166,10 +169,20 @@ document.addEventListener('click',event=>{
       .replace('</head>',`<meta name="alpine-eye-build" content="${build}"><script>(${buildRefresh.toString()})();</script></head>`);
   }
   await writeFile(join(output,'v135-config.json'),JSON.stringify({api:'/api/v135',build})+'\n');
-  await writeFile(join(output,'visitor.html'),stamp(guestHtml));
+  if(visitor) await writeFile(join(output,'visitor.html'),stamp(guestHtml));
   staged=stamp(staged);
 }
 await writeFile(join(output,'index.html'),staged);
+if(travelTest){
+  await cp(join(root,'automation/v139-travel-acceptance.browser.js'),join(output,'travel-acceptance.js'));
+  await writeFile(join(output,'travel-acceptance.html'),`<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>ALPINE EYE · Reisebericht-Abnahme</title>
+<main><h1>Geschützte Reisebericht-Abnahme</h1><p>Prüft Access und PREMIUM. Ein berechtigtes Testkonto sendet bei Klick eine synthetische KI- und Wetteranfrage für London.</p>
+<button id="run-travel-acceptance" type="button">Prüfung starten</button>
+<pre id="travel-acceptance-result" aria-live="polite"></pre><p><a href="/app">Zur Test-App</a></p></main>
+<script src="/travel-acceptance.js" defer></script></html>`);
+}
 
 // A normal navigation fetches the latest document. On returning to an open
 // V139 tab, check the build without touching storage or drafts.

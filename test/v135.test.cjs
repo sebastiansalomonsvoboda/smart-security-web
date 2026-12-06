@@ -180,7 +180,10 @@ for (const [lang,heading,missing] of [
       assert.equal(calls[0].ai,true);
       assert.equal(calls[0].profile,'family');
       assert.ok(!JSON.stringify(calls).includes('PRIVATE FIXTURE'));
-      assert.equal(await generated.locator('a[href="https://travel.gc.ca/travelling/advisories"]').count(),2);
+      for(const id of ['official','hospitals']){
+        assert.equal(await generated.locator('[data-ss135-section="'+id+'"] a[href="https://travel.gc.ca/travelling/advisories"]').count(),1);
+      }
+      assert.equal(await generated.locator('[data-ss135-section="culture"] a[href="https://travel.gc.ca/destinations/switzerland"]').count(),1);
       await generated.locator('[data-ss135-share]').click();
       assert.match(await page.evaluate(()=>window.sharedReport),/Winterthur/);
       await generated.locator('[data-ss135-print]').click();
@@ -226,3 +229,17 @@ for (const [lang,heading,missing] of [
     } finally { await context.close(); }
   });
 }
+
+test('the supported country catalog has a direct laws and culture reference for every destination',()=>{
+  const html=readFileSync(path.join(root,'index.html'),'utf8');
+  const countries=JSON.parse(html.match(/^window\.SS_DATA=(.*);$/m)[1]).countries.countries;
+  const refs=JSON.parse(html.match(/^const SS69_LINKS=(.*);$/m)[1]);
+  assert.equal(countries.length,150);
+  const urls=countries.map(({code})=>{
+    assert.equal(typeof refs[code],'string',code);
+    assert.match(refs[code],code==='CA'?/^https:\/\/www\.gov\.uk\/foreign-travel-advice\/canada\/safety-and-security$/:
+      /^https:\/\/travel\.gc\.ca\/destinations\/[a-z0-9-]+$/,code);
+    return refs[code];
+  });
+  assert.equal(new Set(urls).size,countries.length);
+});

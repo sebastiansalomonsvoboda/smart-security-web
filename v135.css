@@ -22,8 +22,14 @@
 .ss135-comparison :is(th,td) { padding:6px; border-bottom:1px solid #dfd6c3; vertical-align:top; }
 .ss135-comparison th { text-align:start; }
 .ss135-comparison thead th:last-child { color:#745922; }
-.ss135-source { display:block; font-size:12px; margin-top:4px; overflow-wrap:anywhere; }
-.ss135-report article { padding:8px 0; border-bottom:1px solid #dfd6c3; break-inside:avoid; }
+.ss135-source { display:block; font-size:11px; line-height:1.3; margin-top:2px; overflow-wrap:anywhere; }
+.ss135-report article { padding:5px 0; border-bottom:1px solid #dfd6c3; break-inside:avoid; }
+.ss135-report { grid-template-columns:minmax(0,1fr); gap:6px; overflow-wrap:anywhere; scroll-margin-block-start:8px; }
+.ss135-report ul { margin:2px 0; padding-inline-start:18px; }
+.ss135-report [data-ss135-section="webcams"] ul {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); gap:6px 10px;
+  list-style:none; padding:0;
+}
 .ss135-report li { margin:5px 0; }
 .ss135-report .ss135-pre { white-space:pre-line; }
 .ss135-lock { display:inline-block; position:relative; width:10px; height:8px; margin-inline-end:5px; border:1px solid #af8d4a; border-radius:2px; }
@@ -38,7 +44,7 @@
   body.ss135-print .ss135-source a[href^="https://"]::after { content:" (" attr(href) ")"; overflow-wrap:anywhere; }
 }
 .ss135-favorite { min-width:36px; min-height:36px; border:1px solid #344257; background:#142031; color:#e7cc95; border-radius:6px; }
-.ss135-preview { display:block; max-width:100%; max-height:160px; width:auto; height:auto; border-radius:6px; margin-top:4px; }
+.ss135-preview { display:block; inline-size:100%; max-inline-size:150px; aspect-ratio:16/9; object-fit:cover; border-radius:6px; margin-top:4px; }
 @media screen and (min-width:750px) { .shell.ss135-shell { max-width:min(860px,94vw); } }
 
 /* Swiss Executive typography uses the device’s installed font. */

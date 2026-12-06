@@ -1,6 +1,8 @@
 const jsonError=(error,status,diagnostic={})=>Response.json({error,...diagnostic},{status,headers:{'Cache-Control':'private, no-store'}});
 export const VISITOR_FEED_PATHS=new Set(['/api/v139/places','/api/news-rss']);
 export const VISITOR_FEED_CHECK_PATH='/app/live-feed-check';
+const MET_OFFICE_WARNING_PATH='/public/data/PWSCache/WarningsRSS/Region/se';
+const MET_OFFICE_HOSTS=new Set(['weather.metoffice.gov.uk','www.metoffice.gov.uk']);
 
 function validFeedRequest(request,url){
   if(request.method!=='GET') return jsonError('method_not_allowed',405);
@@ -24,12 +26,27 @@ function feedTarget(url){
     };
     return null;
   }
+  if(params.size===1&&params.get('source')==='met-office-london') return {
+    target:new URL(MET_OFFICE_WARNING_PATH,'https://weather.metoffice.gov.uk'),
+    contentType:'application/rss+xml',validType:/^(?:application\/(?:rss\+|atom\+)?xml|text\/xml)\b/i,
+    maxBytes:256*1024,metOffice:true
+  };
+  if(params.get('source')==='nws'){
+    const coordinate=/^-?\d{1,3}(?:\.\d{1,3})?$/;
+    const lat=params.get('lat'),lon=params.get('lon');
+    if(params.size!==3||!coordinate.test(lat??'')||!coordinate.test(lon??'')||Math.abs(Number(lat))>90||Math.abs(Number(lon))>180) return null;
+    return {
+      target:new URL('https://api.weather.gov/alerts/active?'+new URLSearchParams({point:lat+','+lon})),
+      contentType:'application/geo+json',validType:/^application\/(?:geo\+)?json\b/i,
+      userAgent:'Alpine Eye Security (https://security.alpine-eye.com)',maxBytes:512*1024
+    };
+  }
   if(params.size===1&&params.get('source')==='published') return {
     target:new URL('https://raw.githubusercontent.com/sebastiansalomonsvoboda/smart-security-web/main/news.json'),
     contentType:'application/json',validType:/^(?:application\/json|text\/plain)\b/i,maxBytes:2*1024*1024
   };
   const q=params.get('q')?.trim(),hl=params.get('hl'),gl=params.get('gl'),ceid=params.get('ceid');
-  if(!q||q.length>650||!['de-CH','de-DE','en-US','sk-SK'].includes(hl)||
+  if(!q||q.length>650||!['de-CH','de-DE','en-US','sk-SK','fr-FR','it-IT','pt-PT'].includes(hl)||
      hl.split('-')[1]!==gl||ceid!==gl+':'+hl.split('-')[0]) return null;
   const rss=new URL('https://news.google.com/rss/search?'+new URLSearchParams({q,hl,gl,ceid}));
   if(params.get('source')==='rss2json') return {
@@ -53,10 +70,21 @@ export async function visitorFeed(request,url,fetcher){
   try{
     // Only the validated source query is sent upstream. Browser credentials
     // and other request headers stay on Alpine Eye.
-    const response=await fetcher(feed.target,{
+    const options={
       headers:{Accept:feed.contentType,...(feed.userAgent?{'User-Agent':feed.userAgent}:{})},
       redirect:'manual',signal:AbortSignal.timeout(7500)
-    });
+    };
+    let response=await fetcher(feed.target,options);
+    if(feed.metOffice&&[301,302,307,308].includes(response.status)){
+      const location=response.headers.get('Location');
+      const target=location ? new URL(location,feed.target) : null;
+      if(target?.protocol==='https:'&&MET_OFFICE_HOSTS.has(target.hostname)&&!target.port&&
+         !target.username&&!target.password&&!target.search&&!target.hash&&
+         [MET_OFFICE_WARNING_PATH,MET_OFFICE_WARNING_PATH+'/'].includes(target.pathname)&&target.href!==feed.target.href){
+        await response.body?.cancel();
+        response=await fetcher(target,options);
+      }
+    }
     upstreamStatus=response.status;
     if(!response.ok||!feed.validType.test(response.headers.get('Content-Type')??'')||!response.body){
       await response.body?.cancel();
@@ -75,7 +103,11 @@ export async function visitorFeed(request,url,fetcher){
       }
       chunks.push(value);
     }
-    return new Response(new Blob(chunks),{headers:{
+    const body=new Blob(chunks);
+    if(feed.metOffice&&!/^\s*(?:<\?xml[^<>]*\?>\s*)?<rss[\s>]/i.test(await body.text())){
+      return jsonError('source_unavailable',502,{upstreamStatus,reason:'invalid_rss'});
+    }
+    return new Response(body,{headers:{
       'Content-Type':feed.contentType+'; charset=utf-8',
       'Cache-Control':'private, no-store',
       'X-Content-Type-Options':'nosniff',

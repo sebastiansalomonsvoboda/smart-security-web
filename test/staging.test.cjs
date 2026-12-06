@@ -120,14 +120,21 @@ test('public visitor mode is opt-in, origin scoped, read-only and does not expos
   const {stagingWorker}=await import('../staging/worker.mjs');
   const host='https://security.alpine-eye.com';
   let assetCalls=0,privateCalls=0,feedCalls=0;
-  const worker=stagingWorker(async()=>{feedCalls++;return new Response('uid,name,currentfill,retrievaltime\ncity,Hallenbad City,12,'+new Date(Date.now()-1000).toISOString()+'\n');});
+  const worker=stagingWorker(async(target,options)=>{
+    if(target.hostname==='raw.githubusercontent.com'){
+      assert.deepEqual(Object.keys(options.headers),['Accept']);
+      return Response.json({version:1,fetched_at:new Date().toISOString(),countries:{CH:{}}});
+    }
+    feedCalls++;
+    return new Response('uid,name,currentfill,retrievaltime\ncity,Hallenbad City,12,'+new Date(Date.now()-1000).toISOString()+'\n');
+  });
   const env={ALPINE_PUBLIC_BROWSE:'true',V138_OCCUPANCY_FEEDS_ENABLED:'true',VISITOR_OCCUPANCY_LIMIT:{limit:async({key})=>({success:key==='192.0.2.2'})},ASSETS:{fetch:async request=>{
     assetCalls++;assert.equal(request.headers.get('Cookie'),null);return new Response('public asset');
   }},INTELLIGENCE:{fetch:async()=>{privateCalls++;return new Response(null,{status:403});}}};
   for(const path of ['/','/index.html','/news.json','/v135.css','/occupancy/ui.mjs']){
     assert.equal((await worker.fetch(new Request(host+path,{headers:{Cookie:'private=fixture'}}),env)).status,200);
   }
-  for(const path of ['/api/v135/report','/api/v135/staging/health','/api/v135-beta/health','/api/v135-beta/ask','/v135-stage/liveview/providers','/private','/automation/releases/v139.md']){
+  for(const path of ['/api/v135/report','/api/v135/assistant/health','/api/v135/assistant/ask','/api/v135/staging/health','/api/v135-beta/health','/api/v135-beta/ask','/v135-stage/liveview/providers','/private','/automation/releases/v139.md']){
     assert.equal((await worker.fetch(new Request(host+path),env)).status,401);
   }
   assert.equal((await worker.fetch(new Request(host+'/',{method:'POST'}),env)).status,401);
@@ -142,7 +149,7 @@ test('public visitor mode is opt-in, origin scoped, read-only and does not expos
   const result=await worker.fetch(new Request(host+'/api/occupancy',{headers:{'CF-Connecting-IP':'192.0.2.2'}}),env);
   assert.equal(result.status,200);
   assert.equal((await result.json()).entries['ch-zurich-city'].reading.visitors,12);
-  assert.equal(feedCalls,1);assert.equal(privateCalls,0);assert.equal(assetCalls,5);
+  assert.equal(feedCalls,1);assert.equal(privateCalls,0);assert.equal(assetCalls,4);
 });
 
 
@@ -174,14 +181,17 @@ test('V139 place and news lookups require verified Access and only contact fixed
   const host='https://security.alpine-eye.com';
   const places='/api/v139/places?provider=open-meteo&q=London&lang=de';
   const news='/api/news-rss?q=Winterthur&hl=de-CH&gl=CH&ceid=CH%3Ade';
+  const warnings='/api/news-rss?source=met-office-london';
   const sources=[];
   let fail=false;
+  let warningRedirect;
   const worker=stagingWorker(async(url,options)=>{
     sources.push(url.href);
     assert.equal(options.redirect,'manual');
     assert.deepEqual(Object.keys(options.headers),url.hostname==='news.google.com'?['Accept','User-Agent']:['Accept']);
     if(fail) return new Response('<html>',{headers:{'Content-Type':'text/html'}});
-    return url.hostname==='news.google.com'
+    if(warningRedirect&&url.hostname==='weather.metoffice.gov.uk') return Response.redirect(warningRedirect,301);
+    return ['news.google.com','weather.metoffice.gov.uk','www.metoffice.gov.uk'].includes(url.hostname)
       ?new Response('<rss><channel/></rss>',{headers:{'Content-Type':'application/rss+xml'}})
       :Response.json({results:[{name:'London'}]});
   });
@@ -190,7 +200,7 @@ test('V139 place and news lookups require verified Access and only contact fixed
     return new Response(null,{status:req.headers.get('X-V135-Access-Assertion')==='fixture-only'?204:401});
   }}};
   const headers={'Cf-Access-Jwt-Assertion':'fixture-only',Cookie:'unrelated=private'};
-  for(const path of [places,news]){
+  for(const path of [places,news,warnings]){
     assert.ok(!PUBLIC_PATHS.includes(path.split('?')[0]));
     assert.equal((await worker.fetch(new Request(host+path),env)).status,401);
     assert.equal((await worker.fetch(new Request(host+path,{headers:{'Cf-Access-Jwt-Assertion':'rejected'}}),env)).status,401);
@@ -206,11 +216,20 @@ test('V139 place and news lookups require verified Access and only contact fixed
   assert.equal((await geo.json()).results[0].name,'London');
   assert.equal((await worker.fetch(new Request(host+news,{headers}),env)).status,200);
   assert.equal((await worker.fetch(new Request(host+'/api/news-rss?source=published',{headers}),env)).status,200);
+  assert.equal((await worker.fetch(new Request(host+warnings,{headers}),env)).status,200);
+  assert.equal((await worker.fetch(new Request(host+warnings+'&url=https://example.com',{headers}),env)).status,400);
   assert.deepEqual(sources,[
     'https://geocoding-api.open-meteo.com/v1/search?name=London&count=30&language=de',
     'https://news.google.com/rss/search?q=Winterthur&hl=de-CH&gl=CH&ceid=CH%3Ade',
-    'https://raw.githubusercontent.com/sebastiansalomonsvoboda/smart-security-web/main/news.json'
+    'https://raw.githubusercontent.com/sebastiansalomonsvoboda/smart-security-web/main/news.json',
+    'https://weather.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/se'
   ]);
+  warningRedirect='https://unapproved.example/public/data/PWSCache/WarningsRSS/Region/se';
+  assert.equal((await worker.fetch(new Request(host+warnings,{headers}),env)).status,502);
+  assert.equal(sources.length,5);
+  warningRedirect='https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/se';
+  assert.equal((await worker.fetch(new Request(host+warnings,{headers}),env)).status,200);
+  assert.equal(sources.at(-1),warningRedirect);
   fail=true;
   const broken=await worker.fetch(new Request(host+news,{headers}),env);
   assert.equal(broken.status,502);
@@ -223,4 +242,42 @@ test('V139 place and news lookups require verified Access and only contact fixed
   assert.equal(diagnostics.results.length,5);
   assert.ok(diagnostics.results.every(item=>item.status===502&&item.reason==='content_type'));
   assert.doesNotMatch(JSON.stringify(diagnostics),/London|Winterthur|fixture-only|https:/);
+});
+
+test('private travel candidate and US warning adapter retain Access and scope upstream data',async()=>{
+  const {stagingWorker,PUBLIC_PATHS}=await import('../staging/worker.mjs');
+  const host='https://v138-test.alpine-eye.com';
+  let calls=0;
+  const worker=stagingWorker(async(target,options)=>{
+    calls++;
+    assert.equal(target.origin,'https://api.weather.gov');
+    assert.equal(target.pathname,'/alerts/active');
+    assert.equal(target.searchParams.get('point'),'40.713,-74.006');
+    assert.deepEqual(Object.keys(options.headers).sort(),['Accept','User-Agent']);
+    return Response.json({type:'FeatureCollection',features:[]});
+  });
+  const env={
+    ALPINE_PUBLIC_BROWSE:'true',ALPINE_TRAVEL_TEST:'true',
+    INTELLIGENCE:{fetch:async req=>new Response(null,{status:req.headers.get('X-V135-Access-Assertion')==='test-account'?204:401})},
+    ASSETS:{fetch:async req=>new Response('private '+new URL(req.url).pathname)}
+  };
+  const path='/api/news-rss?source=nws&lat=40.713&lon=-74.006';
+  const headers={'Cf-Access-Jwt-Assertion':'test-account',Cookie:'private=not-for-upstream'};
+  const send=(path,headers={},origin=host)=>worker.fetch(new Request(origin+path,{headers}),env);
+  assert.equal(PUBLIC_PATHS.length,27);
+  for(const route of ['/','/app','/travel-acceptance.html','/travel-acceptance.js',path])assert.equal((await send(route)).status,401);
+  assert.equal((await send(path,{...headers,Origin:'https://other.example'})).status,403);
+  assert.equal((await send(path+'&target=unknown',headers)).status,400);
+  assert.equal((await send(path.replace('40.713','99'),headers)).status,400);
+  assert.equal(calls,0);
+  assert.equal(await (await send('/app',headers)).text(),'private /');
+  const acceptance=await send('/travel-acceptance.html',headers);
+  assert.equal(acceptance.status,200);
+  assert.match(acceptance.headers.get('Content-Security-Policy'),/connect-src 'self'/);
+  assert.equal((await send('/travel-acceptance.html',headers,'https://security.alpine-eye.com')).status,404);
+  const response=await send(path,headers);
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('Cache-Control'),'private, no-store');
+  assert.deepEqual(await response.json(),{type:'FeatureCollection',features:[]});
+  assert.equal(calls,1);
 });

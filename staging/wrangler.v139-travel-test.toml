@@ -1,0 +1,25 @@
+name = "alpine-eye-security-v138-test"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+keep_vars = true
+
+[vars]
+ALPINE_TRAVEL_TEST = "true"
+ALPINE_ACCOUNT_REPORT_STORAGE = "true"
+V138_AI_ENABLED = "true"
+V138_OCCUPANCY_FEEDS_ENABLED = "true"
+
+[assets]
+directory = ".travel-test-assets"
+binding = "ASSETS"
+run_worker_first = true
+
+[[services]]
+binding = "INTELLIGENCE"
+service = "alpine-eye-intelligence-v138-test"
+
+[[services]]
+binding = "LEGACY_AI"
+service = "alpine-eye-legacy-beta-v135"

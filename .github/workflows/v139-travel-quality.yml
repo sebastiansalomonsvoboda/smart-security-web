@@ -1,0 +1,114 @@
+name: Validate V139 Travel Report development
+on:
+  push:
+    branches: [dev/v139-travel-report-quality]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Browser regression and protected-build validation
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright@1.58.2
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps webkit
+          export V139_WEBKIT=1
+          export V139_REAL_PROVIDER_FIXTURE=1
+          export ALPINE_SCREENSHOTS_DIR="$RUNNER_TEMP/news-screenshots"
+          node --test test/*.test.cjs
+          env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --public-visitor
+          node automation/v139-visitor-preflight.mjs check
+          cmp icons/ALPINE_EYE_Master.svg staging/.visitor-assets/icons/ALPINE_EYE_Master.svg
+          env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --private-travel-test
+          test ! -e staging/.travel-test-assets/visitor.html
+          test -s staging/.travel-test-assets/travel-acceptance.html
+          node --check staging/.travel-test-assets/travel-acceptance.js
+          if grep -Eiq 'static\.cloudflareinsights\.com|/cdn-cgi/rum|googletagmanager\.com|google-analytics\.com' staging/.travel-test-assets/*.html; then
+            exit 1
+          fi
+          cmp icons/ALPINE_EYE_Master.svg staging/.travel-test-assets/icons/ALPINE_EYE_Master.svg
+          npx --yes wrangler@4.170.0 deploy --dry-run --config staging/wrangler.v139-travel-test.toml --outdir "$RUNNER_TEMP/travel-test-bundle"
+      - name: Save mobile layouts with synthetic headlines
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v139-news-mobile-screenshots
+          path: ${{ runner.temp }}/news-screenshots
+          if-no-files-found: warn
+          retention-days: 7
+  global-sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Probe global geocoding, official US weather and existing Access challenges
+        run: node automation/v139-global-travel-check.mjs
+      - name: Check the four-hour worldwide snapshot parser and live USGS source
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 python automation/news-global-test.py
+          cp news.json "$RUNNER_TEMP/v139-news-snapshot.json"
+          python automation/news-global.py "$RUNNER_TEMP/v139-news-snapshot.json"
+          node --input-type=module - "$RUNNER_TEMP/v139-news-snapshot.json" <<'JS'
+          import {readFileSync} from 'node:fs';
+          const {global}=JSON.parse(readFileSync(process.argv[2],'utf8'));
+          if(!['ok','empty'].includes(global.status)||!Number.isFinite(Date.parse(global.source_at))){
+            throw Error('Official USGS source was not verified in this run. The collector preserves valid snapshots on failure.');
+          }
+          console.log('::notice title=Official global source::Verified '+global.items.length+' significant USGS reports. Source timestamp '+global.source_at+'.');
+          JS
+  warnings-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the official London warning feed without Cloudflare credentials
+        run: |
+          node --input-type=module <<'JS'
+          import {visitorFeed} from './staging/visitor-feeds.mjs';
+          const url=new URL('https://security.alpine-eye.com/api/news-rss?source=met-office-london');
+          const response=await visitorFeed(new Request(url),url,async (target,options)=>{
+            const upstream=await fetch(target,options);
+            const location=upstream.headers.get('Location');
+            if(location&&upstream.status>=300&&upstream.status<400){
+              const redirect=new URL(location,target);
+              if(['weather.metoffice.gov.uk','www.metoffice.gov.uk'].includes(redirect.hostname)){
+                console.log('::notice::Met Office redirect to '+redirect.origin+redirect.pathname);
+              }else{
+                console.log('::notice::Met Office redirected outside the reviewed hosts.');
+              }
+            }
+            if(upstream.ok){
+              const mime=(upstream.headers.get('Content-Type')??'unknown').split(';')[0];
+              console.log('::notice::Met Office response MIME '+mime.replace(/[^\w/+.-]/g,'').slice(0,70));
+            }
+            return upstream;
+          });
+          if(!response.ok){
+            const {upstreamStatus,reason}=await response.json();
+            console.log('::error::Met Office feed check failed: '+response.status+' / '+upstreamStatus+' / '+reason);
+            process.exit(1);
+          }
+          if(!/<rss[\s>]/i.test(await response.text())){
+            console.log('::error::Met Office did not return RSS.');
+            process.exit(1);
+          }
+          console.log('Official regional Met Office RSS responds via the app’s source adapter.');
+          JS

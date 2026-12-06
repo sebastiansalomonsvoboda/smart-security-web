@@ -82,9 +82,13 @@ test('closed domain Safety-Bot keeps compact controls and a usable composer',asy
   } finally {await browser.close();}
 });
 
-test('V138 private AI reuses the old response contract without a browser credential',async()=>{
-  execFileSync(process.execPath,['staging/build.mjs','--domain','--enable-ai'],{cwd:root});
-  const assets=path.join(root,'staging','.domain-ai-assets');
+for(const profile of [
+  {version:'V138',flag:'--enable-ai',assets:'.domain-ai-assets',route:'/api/v135-beta/',entry:'/'},
+  {version:'V139',flag:'--private-travel-test',assets:'.travel-test-assets',route:'/api/v135/assistant/',entry:'/app'}
+]){
+test(profile.version+' private AI reuses the response contract without a browser credential',async()=>{
+  execFileSync(process.execPath,['staging/build.mjs','--domain',profile.flag],{cwd:root});
+  const assets=path.join(root,'staging',profile.assets);
   const origin='https://v138-test.alpine-eye.com';
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
   try{
@@ -94,8 +98,8 @@ test('V138 private AI reuses the old response contract without a browser credent
     await page.route('**/*',async route=>{
       const url=new URL(route.request().url());
       if(url.origin!==origin) return route.abort();
-      if(url.pathname==='/api/v135-beta/health') return route.fulfill({json:{ready:true}});
-      if(url.pathname==='/api/v135-beta/ask'){
+      if(url.pathname===profile.route+'health') return route.fulfill({json:{ready:true}});
+      if(url.pathname===profile.route+'ask'){
         requests++;
         const payload=route.request().postDataJSON();
         assert.equal(payload.question,'Wie kann ich sicher reisen?');
@@ -103,12 +107,12 @@ test('V138 private AI reuses the old response contract without a browser credent
         assert.equal(Object.hasOwn(payload,'code'),false);
         return route.fulfill({json:{parts:[{text:'Testantwort',links:[]}]}});
       }
-      const name=url.pathname==='/'?'index.html':url.pathname.slice(1);
+      const name=url.pathname===profile.entry?'index.html':url.pathname.slice(1);
       const types={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json'};
       try{return route.fulfill({contentType:types[path.extname(name)]||'application/octet-stream',body:readFileSync(path.join(assets,name))});}
       catch{return route.fulfill({status:404});}
     });
-    await page.goto(origin+'/');
+    await page.goto(origin+profile.entry);
     await page.locator('.nav-tab[data-tab="bot"]').click();
     await page.locator('#ss94-off').click();
     assert.equal(await page.locator('input[type=password]').count(),0);
@@ -120,3 +124,4 @@ test('V138 private AI reuses the old response contract without a browser credent
     assert.equal(requests,1);
   } finally {await browser.close();}
 });
+}

@@ -23,6 +23,7 @@ function privateResponse(response) {
 // Explicit, opt-in public read-only routes. Never use a generic asset fallback
 // for an anonymous request. Private APIs continue to require a valid Access JWT.
 const PUBLIC_HOST='https://security.alpine-eye.com';
+const TRAVEL_TEST_HOST='https://v138-test.alpine-eye.com';
 export const PUBLIC_ASSETS=new Set([
   '/', '/index.html','/v135.css','/v135.js','/v135-config.json','/v135.webmanifest',
   '/sw.js','/ai-config.json','/advisories.json','/multi-advisories.json','/news.json',
@@ -92,6 +93,23 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
         if(env.ALPINE_PUBLIC_BROWSE==='true' && url.origin===PUBLIC_HOST &&
             ['GET','HEAD'].includes(request.method) && PUBLIC_ASSETS.has(url.pathname)){
           // Do not forward visitor credentials to the static asset binding.
+          if(url.pathname==='/news.json'&&request.method==='GET'){
+            const feedUrl=new URL('/api/news-rss?source=published',url);
+            const source=await visitorFeed(new Request(feedUrl),feedUrl,(target,options)=>fetcher(target,{
+              ...options,cf:{cacheTtlByStatus:{'200-299':60,'400-599':0}}
+            }));
+            if(source.ok){
+              const payload=await source.json().catch(()=>null);
+              const age=Date.now()-Date.parse(payload?.fetched_at);
+              if(payload?.version===1&&payload.countries&&typeof payload.countries==='object'&&
+                 !Array.isArray(payload.countries)&&age>=-3600000&&age<=7*86400000){
+                return Response.json(payload,{headers:{'Cache-Control':'private, no-store','X-Alpine-News-Snapshot':'verified'}});
+              }
+            }
+            const fallback=await publicAsset(request,env,url);
+            fallback.headers.set('X-Alpine-News-Snapshot','saved');
+            return fallback;
+          }
           return publicAsset(request,env,url);
         }
         if(env.ALPINE_PUBLIC_BROWSE==='true' && url.origin===PUBLIC_HOST &&
@@ -123,21 +141,29 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
         }
         const access = await authorize(env,url,assertion);
         if (access !== 204) return blocked(access);
+        const travelTest=url.origin===TRAVEL_TEST_HOST&&env.ALPINE_TRAVEL_TEST==='true';
+        if(['/travel-acceptance.html','/travel-acceptance.js'].includes(url.pathname)){
+          if(!travelTest||!['GET','HEAD'].includes(request.method))return blocked(404);
+          const asset=privateResponse(await env.ASSETS.fetch(request));
+          asset.headers.set('Content-Security-Policy',"default-src 'none'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'");
+          asset.headers.set('Referrer-Policy','no-referrer');
+          return asset;
+        }
         if(url.pathname===VISITOR_FEED_CHECK_PATH&&url.origin===PUBLIC_HOST&&env.ALPINE_PUBLIC_BROWSE==='true'){
           return visitorFeedCheck(request,url,fetcher);
         }
-        if(VISITOR_FEED_PATHS.has(url.pathname)&&url.origin===PUBLIC_HOST&&env.ALPINE_PUBLIC_BROWSE==='true'){
+        if(VISITOR_FEED_PATHS.has(url.pathname)&&(travelTest||url.origin===PUBLIC_HOST&&env.ALPINE_PUBLIC_BROWSE==='true')){
           return visitorFeed(request,url,fetcher);
         }
         if(url.pathname===REPORT_STORAGE_PATH){
-          if(url.origin!==PUBLIC_HOST||env.ALPINE_ACCOUNT_REPORT_STORAGE!=='true') return blocked(404);
+          if((url.origin!==PUBLIC_HOST&&!travelTest)||env.ALPINE_ACCOUNT_REPORT_STORAGE!=='true') return blocked(404);
           if(request.method!=='GET'||request.headers.get('Sec-Fetch-Site')==='cross-site'||
              (request.headers.has('Origin')&&request.headers.get('Origin')!==url.origin)) return blocked(403);
           return Response.json(await accountReportStorage(assertion,env.ALPINE_REPORT_STORAGE_KEYS),{
             headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin'}
           });
         }
-        if (url.origin===PUBLIC_HOST && url.pathname==='/app' &&
+        if ((url.origin===PUBLIC_HOST||travelTest) && (url.pathname==='/app'||travelTest&&url.pathname==='/') &&
             ['GET','HEAD'].includes(request.method)){
           const app=privateResponse(await env.ASSETS.fetch(new Request(new URL('/',url),{method:request.method})));
           return await reportArchiveHtml(app,env,request.method);

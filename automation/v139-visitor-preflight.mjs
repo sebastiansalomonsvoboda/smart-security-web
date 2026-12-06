@@ -28,6 +28,10 @@ function verifyBuild(){
      /\blocalStorage\b|serviceWorker\.register|\bmailto:[^"'\s]+@|@gmail\.com/i.test(html.replace(/<script id="ae-report-quarantine">[^]*?<\/script>/,''))){
     throw Error('Public HTML audit did not pass.');
   }
+  if(!app.includes("new URL('/api/v135/assistant/',location.origin)")||
+     /function ss81Panel[^\n]*<form/.test(html)){
+    throw Error('Online AI must be wired only in the protected app.');
+  }
   if(JSON.parse(readFileSync(directory+'/ai-config.json','utf8')).mode!=='closed'){
     throw Error('Public build must keep online AI closed.');
   }
@@ -75,7 +79,7 @@ async function main(){
     }
     const issuer=process.env.ACCESS_ISSUER;
     if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com\/?$/.test(issuer??'')) throw Error('Access issuer required.');
-    for(const path of ['/app',REPORT_STORAGE_PATH,VISITOR_FEED_CHECK_PATH,...VISITOR_FEED_PATHS,'/api/v135/staging/health','/api/v135-beta/health','/v135-stage/liveview/providers','/admin','/datenschutz','/api/occupancy/']){
+    for(const path of ['/app',REPORT_STORAGE_PATH,VISITOR_FEED_CHECK_PATH,...VISITOR_FEED_PATHS,'/api/v135/staging/health','/api/v135-beta/health','/api/v135/assistant/health','/api/v135/assistant/ask','/v135-stage/liveview/providers','/admin','/datenschutz','/api/occupancy/']){
       const response=await fetch(base+path,{redirect:'manual',signal:AbortSignal.timeout(12000)});
       const location=response.headers.get('location');
       await response.body?.cancel();
@@ -150,7 +154,7 @@ async function main(){
   const exact=accessApps?.filter(app=>app.domain===host||app.destinations?.some(destination=>destination.uri===host));
   if(exact?.length!==1||!exact[0].aud) throw Error('Exact protected Access application or audience not found.');
   async function protectedAccess(){
-  for(const path of ['/','/app',REPORT_STORAGE_PATH,VISITOR_FEED_CHECK_PATH,...VISITOR_FEED_PATHS,'/api/occupancy','/api/v135/staging/health','/api/v135-beta/health','/v135-stage/liveview/providers']){
+  for(const path of ['/','/app',REPORT_STORAGE_PATH,VISITOR_FEED_CHECK_PATH,...VISITOR_FEED_PATHS,'/api/occupancy','/api/v135/staging/health','/api/v135-beta/health','/api/v135/assistant/health','/api/v135/assistant/ask','/v135-stage/liveview/providers']){
     const response=await fetch('https://'+host+path,{redirect:'manual',signal:AbortSignal.timeout(10000)});
     const target=response.headers.get('location');
     await response.body?.cancel();
