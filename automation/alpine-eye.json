@@ -1,0 +1,9 @@
+{
+  "hostname": "security.alpine-eye.com",
+  "zone": "alpine-eye.com",
+  "worker": "alpine-eye-security-v135",
+  "backend": "alpine-eye-security-api-v135",
+  "database": "smart-security-v135-staging",
+  "backendRepository": "sebastiansalomonsvoboda/smart-security-ai",
+  "backendRef": "39b77ef5ce6228fc78cbbde1dc45b295f6f909cb"
+}

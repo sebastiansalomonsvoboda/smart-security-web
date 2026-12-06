@@ -1,0 +1,110 @@
+name: Protected V139 test web
+on:
+  push:
+    branches: [v135-deployment-automation]
+permissions:
+  contents: read
+env:
+  WEB_REF: 1594139c5df331df4b644689c31af6b4b6929ad0
+jobs:
+  test_web:
+    name: Review and deploy the protected Travel Report test only
+    if: github.event.head_commit.message == 'Prepare protected V139 test web'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: alpine-eye-protected
+    concurrency:
+      group: alpine-eye-v139-test-web
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: release
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ env.WEB_REF }}
+          path: web
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Build the pinned V139 test Web
+        working-directory: web
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$WEB_REF"
+          env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --private-travel-test
+          cmp icons/ALPINE_EYE_Master.svg staging/.travel-test-assets/icons/ALPINE_EYE_Master.svg
+          test ! -e staging/.travel-test-assets/visitor.html
+          test -s staging/.travel-test-assets/travel-acceptance.html
+          node --test test/travel-acceptance.test.cjs
+          npx --yes wrangler@4.170.0 deploy --dry-run --config staging/wrangler.v139-travel-test.toml --outdir "$RUNNER_TEMP/travel-test-bundle"
+      - name: Update the protected test Worker only
+        working-directory: web
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+          ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+        run: node ../release/automation/v139-test-web.mjs
+  test_entitlement:
+    name: Review and configure the designated test account only
+    if: github.event.head_commit.message == 'Repair protected V139 test entitlement'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: alpine-eye-protected
+    concurrency:
+      group: alpine-eye-v139-test-web
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Confirm private provider bindings and repair the test entitlement
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+          V138_D1_TOKEN: ${{ secrets.ALPINE_EYE_V138_D1_TOKEN }}
+          ACCESS_EMAIL: ${{ secrets.ALPINE_EYE_ACCESS_EMAIL }}
+        run: node automation/v139-test-entitlement.mjs
+  test_backend:
+    name: Review and verify real OpenAI on the protected test backend
+    if: github.event.head_commit.message == 'Verify OpenAI generation on protected test backend'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: alpine-eye-protected
+    concurrency:
+      group: alpine-eye-v139-test-web
+      cancel-in-progress: false
+    env:
+      BACKEND_REF: 3b25aff1b337fad082581f969d6d6d7f704ae952
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: sebastiansalomonsvoboda/smart-security-ai
+          ref: ${{ env.BACKEND_REF }}
+          token: ${{ secrets.ALPINE_EYE_BACKEND_READ_TOKEN }}
+          path: backend
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify pinned backend and run regressions
+        run: |
+          set -euo pipefail
+          test "$(git -C backend rev-parse HEAD)" = "$BACKEND_REF"
+          npm ci --prefix backend/v135 --no-audit --no-fund
+          npm test --prefix backend/v135
+      - name: Update only the protected test backend
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+          ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+          V138_D1_TOKEN: ${{ secrets.ALPINE_EYE_V138_D1_TOKEN }}
+        run: node automation/v139-test-backend.mjs
