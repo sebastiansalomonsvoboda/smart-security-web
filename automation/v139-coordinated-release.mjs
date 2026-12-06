@@ -1,13 +1,14 @@
 import {execFileSync} from 'node:child_process';
 import {writeFileSync,rmSync} from 'node:fs';
+import {prepareHotfix} from './v139-live-hotfix.mjs';
 
 const web='alpine-eye-security-v135';
 const backend='alpine-eye-security-api-v135';
 const host='security.alpine-eye.com';
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const baseline={
-  [web]:'249a28cb-e4b5-48b6-8b68-9d17f5cff2a6',
-  [backend]:'2ea5db18-9e97-414c-aa36-258b9c9efcdf'
+  [web]:'5f0bae9f-a38c-4b3e-b8b1-8da155a74423',
+  [backend]:'faeaad70-ad4f-49d1-a80d-2bf8cbcdb679'
 };
 const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token,ACCESS_ISSUER:issuer,
   ALPINE_EYE_OPENAI_API_KEY:bootstrapKey, ALPINE_EYE_OPENAI_MODEL:bootstrapModel,
@@ -17,9 +18,9 @@ if(ref!=='refs/heads/v135-deployment-automation'||!/^\d+$/.test(run??'')||!/^\d+
   throw Error('Protected release environment is incomplete.');
 }
 const script=name=>'/workers/scripts/'+name;
-async function api(path,{method='GET',body}={}){
+async function api(path,{method='GET',body,credential=token}={}){
   const response=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+path,{
-    method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    method,headers:{Authorization:'Bearer '+credential,'Content-Type':'application/json'},
     redirect:'error',signal:AbortSignal.timeout(15000),...(body&&{body:JSON.stringify(body)})
   });
   const data=await response.json().catch(()=>null);
@@ -210,6 +211,18 @@ const {config,additions,model,key}=backendConfig(previousBackend,access.audience
 console.log('::notice title=Access login branding::'+(access.legacyName?'The existing Access application name contains V135.':'The existing Access application name has no V135 label.'));
 await accessChallenges();
 if(key)await verifyProvider(key,model);
+let confirmPremium=async()=>{};
+if(process.env.V139_LIVE_HOTFIX==='true'){
+  console.log('::notice title=LIVE weather configuration::'+JSON.stringify({enabled:bindingsOf(previousBackend).some(binding=>binding.name==='WEATHER_ENABLED'&&binding.text==='true'),
+    providerKey:bindingsOf(previousBackend).some(binding=>binding.name==='OPEN_METEO_API_KEY'&&binding.type==='secret_text')}));
+  if(additions.length)throw Error('The new LIVE baseline must already contain the approved OpenAI configuration.');
+  const {assistantProvider,reportProvider}=await import('../backend/v135/worker.mjs');
+  const {buildPayload:previousPayload}=await import('../backend/worker.mjs');
+  confirmPremium=await prepareHotfix({account,token,d1Token:process.env.V139_D1_TOKEN,
+    email:process.env.ACCESS_EMAIL,key:bootstrapKey,model,audience:access.audience,
+    database:bindingsOf(previousBackend).find(binding=>binding.name==='DB'&&binding.type==='d1')?.id,
+    api,assistantProvider,reportProvider,previousPayload});
+}
 const originalSchedules=await api(script(backend)+'/schedules');
 const generated='backend/v135/wrangler.paired-release.generated.toml';
 const secretFile='wrangler.paired-release.generated.secrets.json';
@@ -236,6 +249,7 @@ try{
      await active(web)!==candidates[web].id||await active(backend)!==candidates[backend].id){
     throw Error('Post-activation baseline checks failed.');
   }
+  await confirmPremium();
 } catch(error){
   const rollbackErrors=[];
   for(const name of [web,backend]){

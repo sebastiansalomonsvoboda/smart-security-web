@@ -5,7 +5,7 @@ import {test} from 'node:test';
 
 const driver=readFileSync(new URL('./v139-coordinated-release.mjs',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
 const web='alpine-eye-security-v135',backend='alpine-eye-security-api-v135';
-const previous={[web]:'249a28cb-e4b5-48b6-8b68-9d17f5cff2a6',[backend]:'2ea5db18-9e97-414c-aa36-258b9c9efcdf'};
+const previous={[web]:'5f0bae9f-a38c-4b3e-b8b1-8da155a74423',[backend]:'faeaad70-ad4f-49d1-a80d-2bf8cbcdb679'};
 const next={[web]:'11111111-1111-4111-8111-111111111111',[backend]:'22222222-2222-4222-8222-222222222222'};
 const issuer='https://fixture.cloudflareaccess.com';
 function fixture({failWeb=false,noAI=false,missingProtection=false,analyticsDenied=false,bootstrap=false,providerStatus=200,unexpectedBinding=false}={}){

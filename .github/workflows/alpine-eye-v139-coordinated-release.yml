@@ -5,8 +5,8 @@ on:
 permissions:
   contents: read
 env:
-  WEB_REF: d52eefe19067f53bfb4ce2829ae46fd58b3a2218
-  BACKEND_REF: aebcb9c7f0e335898b1ceccf73aa29b9e07ba268
+  WEB_REF: 016618df1daea797ed02ff47216e405e4c76f5de
+  BACKEND_REF: 7e5c0a3446db91ad71e2b24f51d09a1032109325
 jobs:
   validate:
     if: github.event.head_commit.message == 'Review coordinated V139 Travel Report release behind Access'
@@ -28,7 +28,8 @@ jobs:
         run: |
           set -euo pipefail
           node --check automation/v139-coordinated-release.mjs
-          node --test automation/v139-coordinated-release.test.mjs
+          node --check automation/v139-live-hotfix.mjs
+          node --test automation/v139-coordinated-release.test.mjs automation/v139-live-hotfix.test.mjs
           test "$(git -C web rev-parse HEAD)" = "$WEB_REF"
           cd web
           PYTHONDONTWRITEBYTECODE=1 python automation/news-global-test.py
@@ -91,4 +92,7 @@ jobs:
           ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
           ALPINE_EYE_OPENAI_API_KEY: ${{ secrets.ALPINE_EYE_OPENAI_API_KEY }}
           ALPINE_EYE_OPENAI_MODEL: ${{ vars.ALPINE_EYE_OPENAI_MODEL }}
+          V139_LIVE_HOTFIX: 'true'
+          V139_D1_TOKEN: ${{ secrets.ALPINE_EYE_V138_D1_TOKEN }}
+          ACCESS_EMAIL: ${{ secrets.ALPINE_EYE_ACCESS_EMAIL }}
         run: node automation/v139-coordinated-release.mjs
