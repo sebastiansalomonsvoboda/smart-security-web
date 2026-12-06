@@ -51,7 +51,8 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
     const browser=await browserType.launch(engine==='Chromium'?{executablePath:process.env.CHROMIUM_PATH||undefined}:{});
     try{
       for(const width of [320,390]){
-        const page=await browser.newPage({...devices['iPhone 13'],viewport:{width,height:740}});
+        // This fixture verifies the network session. The separate update test covers the service worker.
+        const page=await browser.newPage({...devices['iPhone 13'],viewport:{width,height:740},serviceWorkers:'block'});
         let signedIn=false;
         await page.route('**/*',route=>{
           const {origin,pathname}=new URL(route.request().url());
