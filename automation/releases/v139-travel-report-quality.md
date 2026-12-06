@@ -5,7 +5,7 @@
 - [x] Ausgangsstand und Produktionspfad erfassen.
 - [x] Entwicklungszweig vom ausgelieferten Web-Commit abzweigen und Git-Ausgangsstände sichern.
 - [x] Bericht, Datenqualität und Quellen verbessern.
-- [ ] Fehlerfälle und mobile Berichte automatisiert prüfen.
+- [x] Fehlerfälle und mobile Berichte automatisiert prüfen.
 - [x] Änderungen als [Draft-PR #30](https://github.com/sebastiansalomonsvoboda/smart-security-web/pull/30) vorlegen.
 - [ ] Authentifizierte Abnahme und Produktionsfreigabe durch den Betreiber.
 
@@ -48,3 +48,9 @@ Die Web-, Backend- und Automations-Git-Bundles sind lokal geprüft. Die Backend-
 - Geschützter Build, Build-Fingerabdrücke, exakt 27 bestehende öffentliche Pfade, unveränderte Kopie des SVG-Masters und Wrangler 4.170.0 Dry-Run bestanden.
 - Lesende HTTP-Prüfung: Die alte SMART SECURITY-App antwortete mit HTTP 200 und sichtbarem V134.3. Die separate LIVE VIEW API antwortete mit HTTP 200 und Anbieterliste. Bei 10 km lieferte sie 8 Einträge in Winterthur einschliesslich Roter Turm, 50 in London und 9 in New York. Das prüft die separate API direkt, ohne Zugriff auf den geschützten Web-Worker.
 - Der Netzwerkproxy blockierte den direkten Abruf der geschützten ALPINE EYE-Domain. Authentifizierte LIVE-Anmeldung, reale Kontoberechtigung, tatsächliche KI-Anfrage, LIVE-Open-Meteo-Prognose, physische Mobilgeräte und Web Analytics sind damit noch nicht abgenommen. Die automatisierte Prüfung des Kandidaten geschieht im [Entwicklungsworkflow](https://github.com/sebastiansalomonsvoboda/smart-security-web/actions/runs/47592482118).
+
+
+## Externe Abnahme des Entwicklungszweigs
+
+- Der [erste GitHub-Lauf](https://github.com/sebastiansalomonsvoboda/smart-security-web/actions/runs/47592482118) bestand die Browser- und Build-Prüfung. Der amtliche Warnfeed antwortete mit HTTP 301. Der [zweite Quellenbefund](https://github.com/sebastiansalomonsvoboda/smart-security-web/actions/runs/47592773819) bestätigte, dass der Redirect zum exakt gleichen Feed-Pfad auf `www.metoffice.gov.uk` führt und die Folgeantwort HTTP 200 liefert. Diese Antwort meldet den MIME-Typ `application/atom+xml`, enthält aber nachweislich einen RSS-Container.
+- Der Adapter akzeptiert ausschliesslich den geprüften HTTPS-Hostwechsel, den amtlichen Pfad und ein XML-Format mit RSS-Container. Die [echte Quellenprüfung](https://github.com/sebastiansalomonsvoboda/smart-security-web/actions/runs/47592840573) war erfolgreich. Die in der UI sichtbaren Warnmeldungen selbst wurden mit einer Testwarnung geprüft. Die Quellenprüfung vermeidet personenbezogene Informationen und verwendet keine Cloudflare-Zugangsdaten.

@@ -28,7 +28,7 @@ function feedTarget(url){
   }
   if(params.size===1&&params.get('source')==='met-office-london') return {
     target:new URL(MET_OFFICE_WARNING_PATH,'https://weather.metoffice.gov.uk'),
-    contentType:'application/rss+xml',validType:/^(?:application\/(?:(?:rss\+|atom\+)?xml|octet-stream)|text\/(?:xml|plain))\b/i,
+    contentType:'application/rss+xml',validType:/^(?:application\/(?:rss\+|atom\+)?xml|text\/xml)\b/i,
     maxBytes:256*1024,metOffice:true
   };
   if(params.size===1&&params.get('source')==='published') return {

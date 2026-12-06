@@ -438,7 +438,7 @@ test('iPhone Zürich–London report uses independent lookups, official sources 
         <link>https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings#fixture</link>
         <pubDate>${new Date().toUTCString()}</pubDate></item>`:'';
       return new Response('<rss version="2.0"><channel><title>London &amp; South East England</title>'+alert+'</channel></rss>',
-        {headers:{'Content-Type':'application/rss+xml'}});
+        {headers:{'Content-Type':'application/atom+xml'}});
     }
     if(process.env.V139_REAL_PROVIDER_FIXTURE) return fetch(url,options);
     const london=url.searchParams.get('name')==='London';

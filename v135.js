@@ -260,10 +260,13 @@
   let memory = [];
   const fromBase64=value=>Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')),char=>char.charCodeAt(0));
   const toBase64=buffer=>btoa(Array.from(new Uint8Array(buffer),byte=>String.fromCharCode(byte)).join(''));
-  async function fetchWithTimeout(url,options,ms){
+  async function fetchWithTimeout(url,options,ms,consume){
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),ms);
-    try{return await fetch(url,{signal:controller.signal,...options});}
+    try{
+      const response=await fetch(url,{signal:controller.signal,...options});
+      return consume ? await consume(response) : response;
+    }
     finally{clearTimeout(timer);}
   }
   async function storageSession(){
@@ -431,9 +434,10 @@
       </form><p role="status" data-ss135-status></p>${alert ? '<div class="ss135-actions" data-ss135-settings></div><div data-ss135-history></div>' : '<p role="status" data-ss135-storage-status></p><div data-ss135-saved></div>'}</section>`;
   }
   async function json(target, options = {}) {
-    const response = await fetchWithTimeout(target,options,12000);
-    if (!response.ok) throw Error(String(response.status));
-    return response.json();
+    return fetchWithTimeout(target,options,12000,response=>{
+      if (!response.ok) throw Error(String(response.status));
+      return response.json();
+    });
   }
   function configuration() {
     config ??= json('./v135-config.json').catch(() => null);
@@ -666,10 +670,12 @@
       place.latitude>=51.25 && place.latitude<=51.75 && place.longitude>=-0.55 && place.longitude<=0.35;
   }
   async function londonWarnings(lang){
-    const response=await fetchWithTimeout('/api/news-rss?source=met-office-london',
-      {credentials:'same-origin',redirect:'error',cache:'no-store'},8000);
-    if(!response.ok) throw Error('warning_feed');
-    const document=new DOMParser().parseFromString(await response.text(),'application/xml');
+    const xml=await fetchWithTimeout('/api/news-rss?source=met-office-london',
+      {credentials:'same-origin',redirect:'error',cache:'no-store'},8000,response=>{
+        if(!response.ok) throw Error('warning_feed');
+        return response.text();
+      });
+    const document=new DOMParser().parseFromString(xml,'application/xml');
     const channel=document.querySelector('rss > channel');
     if(document.querySelector('parsererror') || !channel?.querySelector('title')?.textContent.trim()){
       throw Error('warning_format');
@@ -739,7 +745,9 @@
     const params = new URLSearchParams({ lat:place.latitude, lon:place.longitude, radius:10 });
     const configured = (await configuration())?.api === '/api/v135';
     const london=londonDestination(place);
-    const requestWeather=configured && values.start<=new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+    const requestWeather=configured && values.end>=day() &&
+      values.start<=new Date(Date.now()+7*86400000).toISOString().slice(0,10) &&
+      Date.parse(values.end)-Date.parse(values.start)<=366*86400000;
     const [official, news, cameras, weather, warnings] = await Promise.allSettled([
       feed('multi-advisories.json'), reportNews(configured), json(root.ss135Bridge.cameraApi + '/cameras?' + params),
       requestWeather ? api('/weather','POST',{lat:place.latitude,lon:place.longitude,start:values.start,end:values.end}) : null,
