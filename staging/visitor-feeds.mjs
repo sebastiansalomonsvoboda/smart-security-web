@@ -1,6 +1,8 @@
 const jsonError=(error,status,diagnostic={})=>Response.json({error,...diagnostic},{status,headers:{'Cache-Control':'private, no-store'}});
 export const VISITOR_FEED_PATHS=new Set(['/api/v139/places','/api/news-rss']);
 export const VISITOR_FEED_CHECK_PATH='/app/live-feed-check';
+const MET_OFFICE_WARNING_PATH='/public/data/PWSCache/WarningsRSS/Region/se';
+const MET_OFFICE_HOSTS=new Set(['weather.metoffice.gov.uk','www.metoffice.gov.uk']);
 
 function validFeedRequest(request,url){
   if(request.method!=='GET') return jsonError('method_not_allowed',405);
@@ -25,9 +27,9 @@ function feedTarget(url){
     return null;
   }
   if(params.size===1&&params.get('source')==='met-office-london') return {
-    target:new URL('https://weather.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/se'),
+    target:new URL(MET_OFFICE_WARNING_PATH,'https://weather.metoffice.gov.uk'),
     contentType:'application/rss+xml',validType:/^(?:application\/(?:rss\+)?xml|text\/xml)\b/i,
-    maxBytes:256*1024
+    maxBytes:256*1024,metOffice:true
   };
   if(params.size===1&&params.get('source')==='published') return {
     target:new URL('https://raw.githubusercontent.com/sebastiansalomonsvoboda/smart-security-web/main/news.json'),
@@ -58,10 +60,21 @@ export async function visitorFeed(request,url,fetcher){
   try{
     // Only the validated source query is sent upstream. Browser credentials
     // and other request headers stay on Alpine Eye.
-    const response=await fetcher(feed.target,{
+    const options={
       headers:{Accept:feed.contentType,...(feed.userAgent?{'User-Agent':feed.userAgent}:{})},
       redirect:'manual',signal:AbortSignal.timeout(7500)
-    });
+    };
+    let response=await fetcher(feed.target,options);
+    if(feed.metOffice&&[301,302,307,308].includes(response.status)){
+      const location=response.headers.get('Location');
+      const target=location ? new URL(location,feed.target) : null;
+      if(target?.protocol==='https:'&&MET_OFFICE_HOSTS.has(target.hostname)&&!target.port&&
+         !target.username&&!target.password&&!target.search&&!target.hash&&
+         [MET_OFFICE_WARNING_PATH,MET_OFFICE_WARNING_PATH+'/'].includes(target.pathname)&&target.href!==feed.target.href){
+        await response.body?.cancel();
+        response=await fetcher(target,options);
+      }
+    }
     upstreamStatus=response.status;
     if(!response.ok||!feed.validType.test(response.headers.get('Content-Type')??'')||!response.body){
       await response.body?.cancel();

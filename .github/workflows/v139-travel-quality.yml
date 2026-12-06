@@ -40,7 +40,19 @@ jobs:
           node --input-type=module <<'JS'
           import {visitorFeed} from './staging/visitor-feeds.mjs';
           const url=new URL('https://security.alpine-eye.com/api/news-rss?source=met-office-london');
-          const response=await visitorFeed(new Request(url),url,fetch);
+          const response=await visitorFeed(new Request(url),url,async (target,options)=>{
+            const upstream=await fetch(target,options);
+            const location=upstream.headers.get('Location');
+            if(location&&upstream.status>=300&&upstream.status<400){
+              const redirect=new URL(location,target);
+              if(['weather.metoffice.gov.uk','www.metoffice.gov.uk'].includes(redirect.hostname)){
+                console.log('::notice::Met Office redirect to '+redirect.origin+redirect.pathname);
+              }else{
+                console.log('::notice::Met Office redirected outside the reviewed hosts.');
+              }
+            }
+            return upstream;
+          });
           if(!response.ok){
             const {upstreamStatus,reason}=await response.json();
             console.log('::error::Met Office feed check failed: '+response.status+' / '+upstreamStatus+' / '+reason);

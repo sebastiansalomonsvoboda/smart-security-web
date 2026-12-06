@@ -177,12 +177,14 @@ test('V139 place and news lookups require verified Access and only contact fixed
   const warnings='/api/news-rss?source=met-office-london';
   const sources=[];
   let fail=false;
+  let warningRedirect;
   const worker=stagingWorker(async(url,options)=>{
     sources.push(url.href);
     assert.equal(options.redirect,'manual');
     assert.deepEqual(Object.keys(options.headers),url.hostname==='news.google.com'?['Accept','User-Agent']:['Accept']);
     if(fail) return new Response('<html>',{headers:{'Content-Type':'text/html'}});
-    return ['news.google.com','weather.metoffice.gov.uk'].includes(url.hostname)
+    if(warningRedirect&&url.hostname==='weather.metoffice.gov.uk') return Response.redirect(warningRedirect,301);
+    return ['news.google.com','weather.metoffice.gov.uk','www.metoffice.gov.uk'].includes(url.hostname)
       ?new Response('<rss><channel/></rss>',{headers:{'Content-Type':'application/rss+xml'}})
       :Response.json({results:[{name:'London'}]});
   });
@@ -215,6 +217,12 @@ test('V139 place and news lookups require verified Access and only contact fixed
     'https://raw.githubusercontent.com/sebastiansalomonsvoboda/smart-security-web/main/news.json',
     'https://weather.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/se'
   ]);
+  warningRedirect='https://unapproved.example/public/data/PWSCache/WarningsRSS/Region/se';
+  assert.equal((await worker.fetch(new Request(host+warnings,{headers}),env)).status,502);
+  assert.equal(sources.length,5);
+  warningRedirect='https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/se';
+  assert.equal((await worker.fetch(new Request(host+warnings,{headers}),env)).status,200);
+  assert.equal(sources.at(-1),warningRedirect);
   fail=true;
   const broken=await worker.fetch(new Request(host+news,{headers}),env);
   assert.equal(broken.status,502);
