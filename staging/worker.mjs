@@ -93,6 +93,23 @@ export function stagingWorker(fetcher=(...args)=>fetch(...args)) {
         if(env.ALPINE_PUBLIC_BROWSE==='true' && url.origin===PUBLIC_HOST &&
             ['GET','HEAD'].includes(request.method) && PUBLIC_ASSETS.has(url.pathname)){
           // Do not forward visitor credentials to the static asset binding.
+          if(url.pathname==='/news.json'&&request.method==='GET'){
+            const feedUrl=new URL('/api/news-rss?source=published',url);
+            const source=await visitorFeed(new Request(feedUrl),feedUrl,(target,options)=>fetcher(target,{
+              ...options,cf:{cacheTtlByStatus:{'200-299':60,'400-599':0}}
+            }));
+            if(source.ok){
+              const payload=await source.json().catch(()=>null);
+              const age=Date.now()-Date.parse(payload?.fetched_at);
+              if(payload?.version===1&&payload.countries&&typeof payload.countries==='object'&&
+                 !Array.isArray(payload.countries)&&age>=-3600000&&age<=7*86400000){
+                return Response.json(payload,{headers:{'Cache-Control':'private, no-store','X-Alpine-News-Snapshot':'verified'}});
+              }
+            }
+            const fallback=await publicAsset(request,env,url);
+            fallback.headers.set('X-Alpine-News-Snapshot','saved');
+            return fallback;
+          }
           return publicAsset(request,env,url);
         }
         if(env.ALPINE_PUBLIC_BROWSE==='true' && url.origin===PUBLIC_HOST &&

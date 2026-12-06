@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
-const {readFileSync}=require('node:fs');
+const {readFileSync,mkdirSync}=require('node:fs');
 const {test}=require('node:test');
 const {extname,join}=require('node:path');
 const {chromium,webkit,devices}=require('playwright');
@@ -441,9 +441,10 @@ test('iPhone Zürich–London report uses independent lookups, official sources 
         {headers:{'Content-Type':'application/atom+xml'}});
     }
     if(process.env.V139_REAL_PROVIDER_FIXTURE) return fetch(url,options);
-    const london=url.searchParams.get('name')==='London';
-    const result=london?{name:'London',country:'United Kingdom',country_code:'GB',latitude:51.5072,longitude:-0.1276}:
-      {name:'Zürich',country:'Switzerland',country_code:'CH',latitude:47.38,longitude:8.54};
+    const fixtures={London:{name:'London',country:'United Kingdom',country_code:'GB',latitude:51.5072,longitude:-0.1276},
+      Paris:{name:'Paris',country:'France',country_code:'FR',latitude:48.857,longitude:2.352},
+      Zürich:{name:'Zürich',country:'Switzerland',country_code:'CH',latitude:47.38,longitude:8.54}};
+    const result=fixtures[url.searchParams.get('name')];
     return Response.json({results:[result]});
   });
   const env={ALPINE_PUBLIC_BROWSE:'true',INTELLIGENCE:{async fetch(req){
@@ -574,5 +575,90 @@ test('iPhone Zürich–London report uses independent lookups, official sources 
     const failure=diagnostic.trim().split('\n').map(line=>JSON.parse(line)).find(row=>row.stage==='place_lookup_destination'&&row.stack);
     assert.match(failure.stack,/Synthetic result-render exception/);
     assert.match(failure.stack,/v135\.js/);
+
+    await page.reload();
+    await page.locator('[data-ss135-origin-places]').getByRole('button',{name:/Zürich|Zurich/i}).first().click();
+    await form.locator('[name="destination"]').fill('Paris');
+    await form.locator('[data-ss135-lookup="destination"] [data-ss135-find]').click();
+    await form.locator('[data-ss135-places]').getByRole('button',{name:/Paris.*France|Paris.*Frankreich/i}).first().click();
+    await form.locator('[name=start]').fill(today(30));
+    await form.locator('[name=end]').fill(today(35));
+    await form.locator('[type=submit]').click();
+    await section('culture').getByText(/Service in der Restaurantrechnung inbegriffen/).waitFor();
+    assert.equal(await section('culture').locator('a[href="https://travel.gc.ca/destinations/france"]').count(),1);
+    assert.equal(reportCalls,2);
   }finally{await browser.close();}
 });
+
+for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
+test(engine+' visitor news shows worldwide and compact country coverage, with honest refresh and saved fallback',{
+  skip:engine==='WebKit'&&!process.env.V139_WEBKIT
+},async()=>{
+  const host='https://security.alpine-eye.com';
+  const browser=await browserType.launch(engine==='Chromium'?{executablePath:process.env.CHROMIUM_PATH||undefined}:{});
+  try{
+    const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:390,height:740}});
+    const fetched=new Date(Date.now()-60000).toISOString();
+    const rows=['Polizeiwarnung in der Schweiz nach Brand','Hochwasserwarnung in der Schweiz','Schweiz: Sperrung nach Unfall']
+      .map((title,i)=>({title,published:fetched,source:'Fixture',url:'https://public.example/news-'+i,
+        ...(i===0&&{source_url:'https://public.example/'}),lang:'de'}));
+    const payload={version:1,fetched_at:fetched,countries:{CH:{languages:{de:{fetched_at:fetched,status:'ok',items:rows}}}},
+      global:{status:'ok',fetched_at:fetched,items:[{title:'M 6.2 – Fixture earthquake',source:'USGS',lang:'en',
+        published:fetched,url:'https://earthquake.usgs.gov/earthquakes/eventpage/test/executive'}]}};
+    let requests=0,failure=false;
+    await page.route('**/*',route=>{
+      const url=new URL(route.request().url());
+      if(url.origin!==host)return route.abort();
+      if(url.pathname==='/news.json'){
+        requests++;
+        return route.fulfill({json:payload,headers:{'X-Alpine-News-Snapshot':failure?'saved':'verified'}});
+      }
+      assert.notEqual(url.pathname,'/api/news-rss');
+      const name=url.pathname==='/'?'visitor.html':url.pathname.slice(1);
+      const types={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'};
+      try{return route.fulfill({contentType:types[extname(name)]||'application/octet-stream',body:readFileSync(join('staging/.visitor-assets',name))});}
+      catch{return route.fulfill({status:404});}
+    });
+    await page.goto(host+'/');
+    const home=page.locator('#ss53-home-news');
+    await home.getByRole('link',{name:/Fixture earthquake/}).waitFor();
+    assert.equal(await home.locator('.ss75-alert').count(),2);
+    await home.getByText(/Feed geprüft/).waitFor();
+    const sizes=[[390,660],[320,636]];
+    const assertFirstScreen=async(selectors,view)=>{
+      for(const [width,height] of sizes){
+        await page.setViewportSize({width,height});
+        const directory=process.env.ALPINE_SCREENSHOTS_DIR;
+        if(directory){
+          mkdirSync(directory,{recursive:true});
+          await page.screenshot({path:join(directory,engine.toLowerCase()+'-'+view+'-'+width+'x'+height+'.png')});
+        }
+        const bottom=(await page.locator('.bottom-nav').boundingBox()).y;
+        for(const selector of selectors){
+          const box=await page.locator(selector).boundingBox();
+          assert.ok(box&&box.y+box.height<=bottom+1,view+' '+selector+' overflows at '+width+'×'+height+': '+JSON.stringify({box,bottom}));
+        }
+        assert.equal(await page.locator('#screen').evaluate(el=>el.scrollTop),0);
+
+      }
+    };
+    await assertFirstScreen(['.quickgrid','.ss53-daily','#ss88-tip'],'home');
+    assert.equal(await home.locator('.ss75-alert b').first().evaluate(node=>getComputedStyle(node).webkitLineClamp),'2');
+    failure=true;
+    const before=requests;
+    await home.locator('#load-news').click();
+    await home.getByText(/Aktualisierung fehlgeschlagen/).waitFor();
+    assert.ok(requests>before);
+    assert.match(await home.innerText(),/Datenstand/);
+    await page.locator('[data-tab="travel"]').click();
+    const news=page.locator('#newsMount');
+    await news.locator('.ss75-alert').last().waitFor();
+    assert.equal(await news.locator('.ss75-alert').count(),3);
+    assert.equal(await news.locator('.ss75-alert b').first().evaluate(node=>getComputedStyle(node).webkitLineClamp),'2');
+    await assertFirstScreen(['.ss-travel-dashboard','#riskMount','.travel-mini-sos','[data-ss81-briefing]',
+      '#newsMount','.ae-travel-source','.ss-travel-footer'],'travel');
+    assert.ok(await page.locator('.travel-mini-cell strong').first().evaluate(node=>parseFloat(getComputedStyle(node).fontSize))>=17);
+    assert.equal(await news.getByRole('link',{name:/Originalquelle/}).getAttribute('href'),'https://public.example/');
+  }finally{await browser.close();}
+});
+}

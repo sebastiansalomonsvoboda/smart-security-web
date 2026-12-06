@@ -2,12 +2,13 @@ name: Update security news
 on:
   workflow_dispatch:
   schedule:
-    - cron: '43 */6 * * *'
+    - cron: '43 */4 * * *'
   push:
     branches: [main]
     paths:
       - 'index.html'
       - '.github/workflows/update-security-news.yml'
+      - 'automation/news-global.py'
 permissions:
   contents: write
 concurrency:
@@ -99,6 +100,8 @@ jobs:
                       for item in root.findall('./channel/item'):
                           title=(item.findtext('title') or '').strip()
                           source=(item.findtext('source') or '').strip()
+                          source_node=item.find('source')
+                          source_url=(source_node.get('url') if source_node is not None else '') or ''
                           link=(item.findtext('link') or '').strip()
                           try:
                               date=email.utils.parsedate_to_datetime(item.findtext('pubDate') or '')
@@ -110,9 +113,9 @@ jobs:
                           key=title.casefold()
                           if not title or key in seen: continue
                           seen.add(key)
-                          items.append({'title':title[:300],'source':source[:100],'url':link,'published':date.isoformat()})
+                          items.append({'title':title[:300],'source':source[:100],'url':link,'published':date.isoformat(), **({'source_url':source_url} if source_url.startswith('https://') else {})})
                       items=recent_items(items,lang)
-                      return code,lang,{'status':'ok' if items else 'empty','items':items,'fetched_at':now.isoformat()}
+                      return code,lang,{'status':'ok' if items else 'empty','items':items,'fetched_at':dt.datetime.now(UTC).isoformat()}
                   except Exception as exc:
                       print(code,lang,attempt+1,type(exc).__name__,str(exc)[:120],flush=True)
                       if attempt==0: time.sleep(2)
@@ -137,8 +140,10 @@ jobs:
           for code,v in result.items():
               # Compatibility with previous app versions: top-level fields remain English.
               v.update(v['languages']['en'])
-          Path('news.json').write_text(json.dumps({'version':1,'fetched_at':now.isoformat(),'source':'Google News RSS (German and English, language filtered)','countries':result},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          Path('news.json').write_text(json.dumps({'version':1,'fetched_at':now.isoformat(),'source':'Google News RSS (German and English, language filtered)','countries':result,'global':previous.get('global')},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
           PY
+      - name: Add verified worldwide reports
+        run: python automation/news-global.py news.json
       - name: Publish news feed
         run: |
           git config user.name 'github-actions[bot]'

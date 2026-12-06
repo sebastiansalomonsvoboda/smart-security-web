@@ -24,6 +24,7 @@ jobs:
           "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps webkit
           export V139_WEBKIT=1
           export V139_REAL_PROVIDER_FIXTURE=1
+          export ALPINE_SCREENSHOTS_DIR="$RUNNER_TEMP/news-screenshots"
           node --test test/*.test.cjs
           env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --public-visitor
           node automation/v139-visitor-preflight.mjs check
@@ -37,6 +38,14 @@ jobs:
           fi
           cmp icons/ALPINE_EYE_Master.svg staging/.travel-test-assets/icons/ALPINE_EYE_Master.svg
           npx --yes wrangler@4.170.0 deploy --dry-run --config staging/wrangler.v139-travel-test.toml --outdir "$RUNNER_TEMP/travel-test-bundle"
+      - name: Save mobile layouts with synthetic headlines
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v139-news-mobile-screenshots
+          path: ${{ runner.temp }}/news-screenshots
+          if-no-files-found: warn
+          retention-days: 7
   global-sources:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -49,6 +58,20 @@ jobs:
           node-version: 24
       - name: Probe global geocoding, official US weather and existing Access challenges
         run: node automation/v139-global-travel-check.mjs
+      - name: Check the four-hour worldwide snapshot parser and live USGS source
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 python automation/news-global-test.py
+          cp news.json "$RUNNER_TEMP/v139-news-snapshot.json"
+          python automation/news-global.py "$RUNNER_TEMP/v139-news-snapshot.json"
+          node --input-type=module - "$RUNNER_TEMP/v139-news-snapshot.json" <<'JS'
+          import {readFileSync} from 'node:fs';
+          const {global}=JSON.parse(readFileSync(process.argv[2],'utf8'));
+          if(!['ok','empty'].includes(global.status)||!Number.isFinite(Date.parse(global.source_at))){
+            throw Error('Official USGS source was not verified in this run. The collector preserves valid snapshots on failure.');
+          }
+          console.log('::notice title=Official global source::Verified '+global.items.length+' significant USGS reports. Source timestamp '+global.source_at+'.');
+          JS
   warnings-source:
     runs-on: ubuntu-24.04
     timeout-minutes: 3

@@ -144,6 +144,7 @@ document.addEventListener('click',event=>{
 },true);
 </script>`;
   const guest=withAccount(staged,false).replace('</header>','</header>'+visitorScript)
+    .replace('<body>','<body data-ae-visitor>')
     .replace(/\blocalStorage\b/g,'alpineGuestStorage')
     .replace(/<script[^>]*src=["']\.\/v135\.js[^>]*><\/script>/ig,'')
     .replace("navigator.serviceWorker.register('./sw.js').catch(()=>{});","");

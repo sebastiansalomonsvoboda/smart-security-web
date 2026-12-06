@@ -354,6 +354,7 @@
       taxi:'Richtwert für ein Londoner Black Cab zwischen Heathrow und der Innenstadt: £70–£120. Der Taxameterpreis kann abweichen.',
       uber:'Individuelle Uber-Schätzung beim Anbieter abrufen. Der Preis hängt von der konkreten Fahrt ab.',
       culture:'In der Londoner U-Bahn rechts auf der Rolltreppe stehen und Fahrgäste zuerst aussteigen lassen.',
+      parisDining:'In Paris ist der Service in der Restaurantrechnung inbegriffen. Ein zusätzliches Trinkgeld ist freiwillig.',
       tipping:'In Restaurants zuerst prüfen, ob die Rechnung bereits eine Servicegebühr enthält. Trinkgeld ist freiwillig.'
     },
     en:{
@@ -371,6 +372,7 @@
       taxi:'Indicative London black cab fare between Heathrow and central London: £70–£120. The metered fare may vary.',
       uber:'Check Uber for an individual estimate. Prices depend on the specific journey.',
       culture:'On the London Underground, stand on the right of escalators and let passengers off before boarding.',
+      parisDining:'In Paris, restaurant bills include service. Any extra tip is optional.',
       tipping:'At restaurants, check whether the bill already includes a service charge. Tipping is optional.'
     },
     fr:{
@@ -388,6 +390,7 @@
       taxi:'Prix indicatif d’un taxi noir entre Heathrow et le centre de Londres : 70 à 120 £. Le montant au compteur peut varier.',
       uber:'Consultez Uber pour une estimation personnalisée. Le prix dépend du trajet.',
       culture:'Dans le métro londonien, tenez votre droite dans les escalators et laissez descendre les voyageurs avant de monter.',
+      parisDining:'À Paris, le service est compris dans l’addition au restaurant. Un pourboire supplémentaire est facultatif.',
       tipping:'Au restaurant, vérifiez si le service figure déjà sur l’addition. Le pourboire est facultatif.'
     },
     it:{
@@ -405,6 +408,7 @@
       taxi:'Stima per un taxi nero tra Heathrow e il centro di Londra: 70–120 £. La tariffa a tassametro può variare.',
       uber:'Consulta Uber per una stima personalizzata. Il prezzo varia in base al tragitto.',
       culture:'Nella metropolitana di Londra, resta sulla destra delle scale mobili e lascia scendere i passeggeri prima di salire.',
+      parisDining:'A Parigi il servizio è incluso nel conto del ristorante. Una mancia aggiuntiva è facoltativa.',
       tipping:'Al ristorante controlla se il conto include già il servizio. La mancia è facoltativa.'
     }
   };
@@ -677,6 +681,27 @@
     return place.country_code==='GB' && /^london$/i.test(place.name) &&
       place.latitude>=51.25 && place.latitude<=51.75 && place.longitude>=-0.55 && place.longitude<=0.35;
   }
+  function culturalReferences(place,lang,catalog){
+    const entries=[];
+    if(londonDestination(place))entries.push(
+      reference(copy(lang,'culture'),'Visit London','https://www.visitlondon.com/traveller-information/getting-around-london/london-tube'),
+      reference(copy(lang,'tipping'),'Visit London','https://www.visitlondon.com/traveller-information/essential-information/money/tipping')
+    );
+    if(place.country_code==='FR'&&/^paris$/i.test(place.name)&&Math.abs(place.latitude-48.857)<0.13&&Math.abs(place.longitude-2.352)<0.17){
+      entries.push(reference(copy(lang,'parisDining'),'Paris je t’aime','https://parisjetaime.com/eng/article/prices-spending-tipping-a524'));
+    }
+    const direct=url(catalog?.[place.country_code]);
+    if(direct){
+      const target=new URL(direct);
+      if(target.origin==='https://travel.gc.ca'&&/^\/destinations\/[a-z0-9-]+$/.test(target.pathname)){
+        entries.push(reference(copy(lang,'customsAdvice'),'Travel.gc.ca',direct));
+      }else if(target.origin==='https://www.gov.uk'&&target.pathname==='/foreign-travel-advice/canada/safety-and-security'){
+        entries.push(reference(copy(lang,'customsAdvice'),'GOV.UK',direct));
+      }
+    }
+    if(!entries.length)entries.push(reference(copy(lang,'customsAdvice'),'Travel.gc.ca','https://travel.gc.ca/destinations'));
+    return entries;
+  }
   async function londonWarnings(lang){
     const xml=await fetchWithTimeout('/api/news-rss?source=met-office-london',
       {credentials:'same-origin',redirect:'error',cache:'no-store'},8000,response=>{
@@ -829,10 +854,7 @@
       reference('St Thomas’ Hospital · A&E · Westminster Bridge Road, London SE1 7EH',
         'Guy’s and St Thomas’ NHS Foundation Trust','https://www.guysandstthomas.nhs.uk/our-services/emergency-department')
     ]:nationalReferences('medicalAdvice');
-    const culture=london?[
-      reference(copy(lang,'culture'),'Visit London','https://www.visitlondon.com/traveller-information/getting-around-london/london-tube'),
-      reference(copy(lang,'tipping'),'Visit London','https://www.visitlondon.com/traveller-information/essential-information/money/tipping')
-    ]:nationalReferences('customsAdvice');
+    const culture=culturalReferences(place,lang,root.ss135Bridge.culturalDestinations);
     const sections = [
       ['official',officialItems],['news',localNews],
       ['weather',weatherItems,weatherNote],['warnings',warningItems,warnings.value?.note || (!warningItems.some(entry=>entry.asOf==='published')?'warningsUnavailable':undefined)],
