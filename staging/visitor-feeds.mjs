@@ -28,7 +28,7 @@ function feedTarget(url){
   }
   if(params.size===1&&params.get('source')==='met-office-london') return {
     target:new URL(MET_OFFICE_WARNING_PATH,'https://weather.metoffice.gov.uk'),
-    contentType:'application/rss+xml',validType:/^(?:application\/(?:rss\+)?xml|text\/xml)\b/i,
+    contentType:'application/rss+xml',validType:/^(?:application\/(?:(?:rss\+|atom\+)?xml|octet-stream)|text\/(?:xml|plain))\b/i,
     maxBytes:256*1024,metOffice:true
   };
   if(params.size===1&&params.get('source')==='published') return {
@@ -93,7 +93,11 @@ export async function visitorFeed(request,url,fetcher){
       }
       chunks.push(value);
     }
-    return new Response(new Blob(chunks),{headers:{
+    const body=new Blob(chunks);
+    if(feed.metOffice&&!/^\s*(?:<\?xml[^<>]*\?>\s*)?<rss[\s>]/i.test(await body.text())){
+      return jsonError('source_unavailable',502,{upstreamStatus,reason:'invalid_rss'});
+    }
+    return new Response(body,{headers:{
       'Content-Type':feed.contentType+'; charset=utf-8',
       'Cache-Control':'private, no-store',
       'X-Content-Type-Options':'nosniff',

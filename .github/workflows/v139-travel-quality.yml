@@ -51,6 +51,10 @@ jobs:
                 console.log('::notice::Met Office redirected outside the reviewed hosts.');
               }
             }
+            if(upstream.ok){
+              const mime=(upstream.headers.get('Content-Type')??'unknown').split(';')[0];
+              console.log('::notice::Met Office response MIME '+mime.replace(/[^\w/+.-]/g,'').slice(0,70));
+            }
             return upstream;
           });
           if(!response.ok){
