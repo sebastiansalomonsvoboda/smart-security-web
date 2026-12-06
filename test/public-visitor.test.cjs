@@ -599,7 +599,7 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
   try{
     const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:390,height:740}});
     const fetched=new Date(Date.now()-60000).toISOString();
-    const rows=['Polizeiwarnung in der Schweiz nach Brand','Hochwasserwarnung in der Schweiz','Schweiz: Sperrung nach Unfall']
+    const rows=['Polizeiwarnung in der Schweiz nach Brand','Hochwasserwarnung in der Schweiz','Schweiz: Sperrung nach Unfall','Leichtes Erdbeben Magnitude 1,8 in der Schweiz']
       .map((title,i)=>({title,published:fetched,source:'Fixture',url:'https://public.example/news-'+i,
         ...(i===0&&{source_url:'https://public.example/'}),lang:'de'}));
     const payload={version:1,fetched_at:fetched,countries:{CH:{languages:{de:{fetched_at:fetched,status:'ok',items:rows}}}},
@@ -654,6 +654,7 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
     const news=page.locator('#newsMount');
     await news.locator('.ss75-alert').last().waitFor();
     assert.equal(await news.locator('.ss75-alert').count(),3);
+    assert.equal(await news.getByText(/Leichtes Erdbeben/).count(),0);
     assert.equal(await news.locator('.ss75-alert b').first().evaluate(node=>getComputedStyle(node).webkitLineClamp),'2');
     await assertFirstScreen(['.ss-travel-dashboard','#riskMount','.travel-mini-sos','[data-ss81-briefing]',
       '#newsMount','.ae-travel-source','.ss-travel-footer'],'travel');
