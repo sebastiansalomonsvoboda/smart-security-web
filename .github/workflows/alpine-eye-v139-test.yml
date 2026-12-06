@@ -70,3 +70,40 @@ jobs:
           V138_D1_TOKEN: ${{ secrets.ALPINE_EYE_V138_D1_TOKEN }}
           ACCESS_EMAIL: ${{ secrets.ALPINE_EYE_ACCESS_EMAIL }}
         run: node automation/v139-test-entitlement.mjs
+  test_backend:
+    name: Review and deploy the protected backend quota fix only
+    if: github.event.head_commit.message == 'Repair D1 report accounting on protected test backend'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: alpine-eye-protected
+    concurrency:
+      group: alpine-eye-v139-test-web
+      cancel-in-progress: false
+    env:
+      BACKEND_REF: 2e6c33c9a889beb53b7f01c06fec54f6f4f7b93f
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: sebastiansalomonsvoboda/smart-security-ai
+          ref: ${{ env.BACKEND_REF }}
+          token: ${{ secrets.ALPINE_EYE_BACKEND_READ_TOKEN }}
+          path: backend
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify pinned backend and run regressions
+        run: |
+          set -euo pipefail
+          test "$(git -C backend rev-parse HEAD)" = "$BACKEND_REF"
+          npm ci --prefix backend/v135 --no-audit --no-fund
+          npm test --prefix backend/v135
+      - name: Update only the protected test backend
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+          ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+        run: node automation/v139-test-backend.mjs
