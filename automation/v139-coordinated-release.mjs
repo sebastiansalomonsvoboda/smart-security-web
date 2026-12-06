@@ -10,6 +10,7 @@ const baseline={
   [backend]:'2ea5db18-9e97-414c-aa36-258b9c9efcdf'
 };
 const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token,ACCESS_ISSUER:issuer,
+  ALPINE_EYE_OPENAI_API_KEY:bootstrapKey, ALPINE_EYE_OPENAI_MODEL:bootstrapModel,
   GITHUB_RUN_ID:run,GITHUB_RUN_ATTEMPT:attempt,GITHUB_REF:ref}=process.env;
 if(ref!=='refs/heads/v135-deployment-automation'||!/^\d+$/.test(run??'')||!/^\d+$/.test(attempt??'')||
    !/^[a-f0-9]{32}$/i.test(account??'')||!token||!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com\/?$/.test(issuer??'')){
@@ -65,12 +66,12 @@ async function accessApplication(){
   return {audience:exact[0].aud,legacyName:/\bV135\b/i.test(exact[0].name??'')};
 }
 const bindingsOf=data=>data.resources.bindings;
-function assertBindings(previous,candidate,worker){
+function assertBindings(previous,candidate,worker,additions=[]){
   const sorted=bindings=>bindings.filter(binding=>binding.type!=='assets')
     .map(binding=>[binding.name,binding.type,binding.text??null,binding.id??null,binding.service??null,
       binding.environment??null,binding.namespace_id??null,binding.simple??null])
     .sort((a,b)=>a[0].localeCompare(b[0]));
-  if(JSON.stringify(sorted(bindingsOf(previous)))!==JSON.stringify(sorted(bindingsOf(candidate)))){
+  if(JSON.stringify(sorted([...bindingsOf(previous),...additions]))!==JSON.stringify(sorted(bindingsOf(candidate)))){
     throw Error('Version bindings differ from the reviewed baseline for '+worker+'.');
   }
 }
@@ -89,8 +90,26 @@ function backendConfig(previous,audience){
     aiSecret:one('OPENAI_API_KEY','secret_text'),model:!!variable('OPENAI_MODEL'),
     accessConfigured:variable('ACCESS_ISSUER')?.replace(/\/$/,'')===issuer.replace(/\/$/,'')&&variable('ACCESS_AUDIENCE')===audience
   }));
-  if(!one('OPENAI_API_KEY','secret_text')||!variable('OPENAI_MODEL')){
-    throw Error('The active private backend is missing OPENAI_API_KEY (Secret) or OPENAI_MODEL (Text). The preceding configuration check distinguishes the two. No upload started.');
+  const hasKey=one('OPENAI_API_KEY','secret_text');
+  const hasModel=typeof variable('OPENAI_MODEL')==='string'&&!!variable('OPENAI_MODEL').trim();
+  if(bindings.filter(binding=>binding.name==='OPENAI_API_KEY').length!==Number(hasKey)||
+     bindings.filter(binding=>binding.name==='OPENAI_MODEL').length!==Number(hasModel)){
+    throw Error('An existing OpenAI binding has the wrong type or value. No replacement attempted.');
+  }
+  const model=hasModel?variable('OPENAI_MODEL'):bootstrapModel||'gpt-5-mini';
+  const additions=[];
+  if(!hasKey){
+    if(!bootstrapKey||!/^sk-[A-Za-z0-9_-]+$/.test(bootstrapKey)){
+      throw Error('Add the approved OpenAI key as ALPINE_EYE_OPENAI_API_KEY in the alpine-eye-protected GitHub environment. No upload started.');
+    }
+    additions.push({name:'OPENAI_API_KEY',type:'secret_text'});
+  }
+  if(!hasModel){
+    if(!/^[a-z0-9][a-z0-9._-]{0,79}$/.test(model))throw Error('Invalid approved OpenAI model name. No upload started.');
+    additions.push({name:'OPENAI_MODEL',type:'plain_text',text:model});
+  }
+  if(hasKey&&!hasModel){
+    console.log('::notice title=AI verification scope::The existing Cloudflare secret is retained. Provider verification requires an authenticated application request.');
   }
   if(database.length!==1||database[0].name!=='DB'||!uuid.test(database[0].id??'')||
      bindings.some(binding=>!['plain_text','secret_text','d1'].includes(binding.type))||
@@ -98,16 +117,32 @@ function backendConfig(previous,audience){
      variable('V135_STAGING')!=='true'||variable('ALPINE_PHASE3_PROVIDER_PROBE')==='true'){
     throw Error('Existing LIVE AI, Access or backend bindings could not be confirmed. No credential or entitlement changes attempted.');
   }
-  const vars=bindings.filter(binding=>binding.type==='plain_text');
+  const vars=[...bindings,...additions].filter(binding=>binding.type==='plain_text');
   if(vars.some(binding=>!/^[A-Z][A-Z0-9_]*$/.test(binding.name)||typeof binding.text!=='string'||/[\x00-\x1F]/.test(binding.text))){
     throw Error('Unexpected backend variable schema.');
   }
-  return [
+  const config=[
     'name = "'+backend+'"','main = "worker.mjs"','compatibility_date = '+JSON.stringify(runtime.compatibility_date),
     'compatibility_flags = '+JSON.stringify(flags),'workers_dev = false','preview_urls = false','keep_vars = true',
     '[vars]',...vars.map(binding=>binding.name+' = '+JSON.stringify(binding.text)),
     '[[d1_databases]]','binding = "DB"','database_id = "'+database[0].id+'"'
   ].join('\n')+'\n';
+  return {config,additions,model,key:hasKey?null:bootstrapKey};
+}
+async function verifyProvider(key,model){
+  const response=await fetch('https://api.openai.com/v1/responses',{
+    method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+    redirect:'error',signal:AbortSignal.timeout(30000),body:JSON.stringify({
+      model,input:'Reply with exactly OK.',max_output_tokens:128,reasoning:{effort:'low'},store:false
+    })
+  });
+  if(!response.ok)throw Error('OpenAI credential or model probe failed with HTTP '+response.status+'. No upload started.');
+  const result=await response.json().catch(()=>null);
+  if(result?.status!=='completed'||!Array.isArray(result.output)||!result.output.some(item=>
+    item.type==='message'&&item.content?.some(part=>part.type==='output_text'&&/^OK[.!]?$/i.test(part.text?.trim()??'')))){
+    throw Error('OpenAI did not complete the synthetic response check. No upload started.');
+  }
+  console.log('::notice title=OpenAI preflight passed::The protected credential and selected model generated the synthetic response.');
 }
 function webBindings(bindings){
   const records=bindings.filter(record=>record.name==='INTELLIGENCE');
@@ -119,23 +154,25 @@ function webBindings(bindings){
     throw Error('Unexpected Web release bindings.');
   }
 }
-function upload(cwd,config,label){
+function upload(cwd,config,label,secretsFile){
   const tag='alpine-v139-paired-'+label+'-'+run+'-'+attempt;
   let output;
   try{
-    output=execFileSync('npx',['--yes','wrangler@4.170.0','versions','upload','--tag',tag,'--config',config],
-      {cwd,encoding:'utf8',stdio:['ignore','pipe','ignore'],env:{...process.env,NO_COLOR:'1',WRANGLER_SEND_METRICS:'false'}});
+    const {ALPINE_EYE_OPENAI_API_KEY:unused,...uploadEnv}=process.env;
+    output=execFileSync('npx',['--yes','wrangler@4.170.0','versions','upload','--tag',tag,'--config',config,
+      ...(secretsFile?['--secrets-file',secretsFile]:[])],
+      {cwd,encoding:'utf8',stdio:['ignore','pipe','ignore'],env:{...uploadEnv,NO_COLOR:'1',WRANGLER_SEND_METRICS:'false'}});
   }catch{throw Error('Worker upload failed for '+label+'.');}
   const id=output.match(/^Worker Version ID: ([a-f0-9-]{36})\s*$/im)?.[1];
   if(!uuid.test(id??''))throw Error('Upload did not return a version ID for '+label+'.');
   return {id,tag};
 }
-async function verifyUpload(name,previous,{id,tag}){
+async function verifyUpload(name,previous,{id,tag},additions=[]){
   const data=await version(name,id);
   if((data.annotations?.['workers/tag']??data.metadata?.annotations?.['workers/tag'])!==tag||id===baseline[name]){
     throw Error('Uploaded tag or identity mismatch for '+name+'.');
   }
-  assertBindings(previous,data,name);
+  assertBindings(previous,data,name,additions);
   const runtime=value=>[value.resources.script_runtime?.compatibility_date,
     [...(value.resources.script_runtime?.compatibility_flags??[])].sort()];
   if(JSON.stringify(runtime(previous))!==JSON.stringify(runtime(data)))throw Error('Worker runtime changed for '+name+'.');
@@ -169,16 +206,23 @@ await confirmBaseline();
 console.log('::notice title=Production traffic confirmed::Web '+baseline[web]+' and backend '+baseline[backend]+' each at 100%.');
 const [previousWeb,previousBackend,access]=await Promise.all([version(web,baseline[web]),version(backend,baseline[backend]),accessApplication()]);
 webBindings(bindingsOf(previousWeb));
-const config=backendConfig(previousBackend,access.audience);
+const {config,additions,model,key}=backendConfig(previousBackend,access.audience);
 console.log('::notice title=Access login branding::'+(access.legacyName?'The existing Access application name contains V135.':'The existing Access application name has no V135 label.'));
 await accessChallenges();
+if(key)await verifyProvider(key,model);
 const originalSchedules=await api(script(backend)+'/schedules');
 const generated='backend/v135/wrangler.paired-release.generated.toml';
+const secretFile='wrangler.paired-release.generated.secrets.json';
 const candidates={};
+let wroteSecret=false;
 try{
   writeFileSync(generated,config,{flag:'wx',mode:0o600});
-  candidates[backend]=upload('backend/v135','wrangler.paired-release.generated.toml','backend');
-  await verifyUpload(backend,previousBackend,candidates[backend]);
+  if(key){
+    writeFileSync('backend/v135/'+secretFile,JSON.stringify({OPENAI_API_KEY:key}),{flag:'wx',mode:0o600});
+    wroteSecret=true;
+  }
+  candidates[backend]=upload('backend/v135','wrangler.paired-release.generated.toml','backend',wroteSecret?secretFile:null);
+  await verifyUpload(backend,previousBackend,candidates[backend],additions);
   candidates[web]=upload('web','staging/wrangler.v139-visitor.toml','web');
   await verifyUpload(web,previousWeb,candidates[web]);
   await confirmBaseline();
@@ -208,6 +252,7 @@ try{
   console.log('::notice title=Rollback confirmed::Both baseline versions serve traffic behind Access.');
   throw error;
 } finally {
+  if(wroteSecret)rmSync('backend/v135/'+secretFile,{force:true});
   rmSync(generated,{force:true});
 }
 for(const name of [backend,web]) console.log('::notice title=Protected Worker active::'+name+' '+candidates[name].id+' at 100%; rollback '+baseline[name]+'.');

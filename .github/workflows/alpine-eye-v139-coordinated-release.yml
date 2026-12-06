@@ -89,4 +89,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
           ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+          ALPINE_EYE_OPENAI_API_KEY: ${{ secrets.ALPINE_EYE_OPENAI_API_KEY }}
+          ALPINE_EYE_OPENAI_MODEL: ${{ vars.ALPINE_EYE_OPENAI_MODEL }}
         run: node automation/v139-coordinated-release.mjs
