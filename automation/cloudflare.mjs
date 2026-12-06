@@ -190,7 +190,7 @@ async function main() {
       await verifySchema();
     }
     const application=matching.length ? only(matching,'exact hostname Access application') :
-      (await api(access,'POST',{name:test?'ALPINE EYE V138 protected test':'ALPINE EYE Security V135',type:'self_hosted',domain:app.hostname,
+      (await api(access,'POST',{name:test?'ALPINE EYE V138 protected test':'ALPINE EYE SECURITY',type:'self_hosted',domain:app.hostname,
         app_launcher_visible:false,session_duration:'24h',policies:[{name:'ALPINE EYE authorized tester',decision:'allow',include:[{email:{email}}]}]})).result;
     await verifyPolicy(application);
     writeFileSync(resolve(backend,'wrangler.domain.toml'),backendConfig+
