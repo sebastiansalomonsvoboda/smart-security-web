@@ -76,3 +76,17 @@ await query("INSERT INTO entitlements(owner,tier) VALUES (?, 'premium') ON CONFL
 const rows=await query('SELECT tier FROM entitlements WHERE owner=?',[subject]);
 if(rows?.length!==1||rows[0].tier!=='premium') throw Error('The test PREMIUM entitlement was not confirmed.');
 console.log('::notice title=Protected test entitlement::PREMIUM verified for the configured Access test account.');
+
+const period=new Date().toISOString().slice(0,7);
+for(const feature of ['report','report_ai_attempt']){
+  const result=await query(`SELECT
+    COALESCE((SELECT n FROM usage WHERE owner=? AND period=? AND feature=?),0) AS accountUsed,
+    COALESCE((SELECT n FROM global_usage WHERE period=? AND feature=?),0) AS globalUsed`,
+    [subject,period,feature,period,feature]);
+  console.log('::notice title=Test AI quota::'+JSON.stringify({feature,...result[0]}));
+}
+const inFlight=await query(`SELECT COUNT(*) AS globalActive,
+  COUNT(CASE WHEN owner=? THEN 1 END) AS accountActive
+  FROM report_jobs WHERE period=? AND generated IS NULL AND expires>?`,
+  [subject,period,Date.now()]);
+console.log('::notice title=Test report reservations::'+JSON.stringify(inFlight[0]));
