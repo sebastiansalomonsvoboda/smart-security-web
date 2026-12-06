@@ -1,5 +1,8 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
+import {generateKeyPairSync,randomBytes} from 'node:crypto';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
 
 const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token,ACCESS_ISSUER:issuer}=process.env;
 const worker='alpine-eye-security-v138-test';
@@ -39,19 +42,28 @@ async function access(){
     }
   }
 }
-async function runtime(requireTracker=false){
+async function runtime(requireCandidate=false){
   const {bindings}=await api('/settings');
   const ingress=await api('/subdomain');
-  if(ingress?.enabled!==false||ingress.previews_enabled!==false||
-     !bindings?.some(b=>b.name==='LEGACY_AI_BETA_CODE'&&b.type==='secret_text')||
-     !bindings.some(b=>b.name==='V138_AI_ENABLED'&&b.text==='true')||
-     !bindings.some(b=>b.name==='LEGACY_AI'&&b.service==='alpine-eye-legacy-beta-v135')||
-     !bindings.some(b=>b.name==='INTELLIGENCE'&&b.type==='service'&&b.service==='alpine-eye-intelligence-v138-test')||
-     !bindings.some(b=>b.name==='ALPINE_REPORT_STORAGE_KEYS'&&b.type==='secret_text')||
-     (requireTracker&&['V138_OCCUPANCY_FEEDS_ENABLED','ALPINE_TRAVEL_TEST','ALPINE_ACCOUNT_REPORT_STORAGE']
-       .some(name=>!bindings.some(b=>b.name===name&&b.text==='true')))){
-    throw Error('Existing private test bindings or flags could not be confirmed.');
+  const checks={
+    privateIngress:ingress?.enabled===false&&ingress?.previews_enabled===false,
+    legacySecret:bindings?.some(b=>b.name==='LEGACY_AI_BETA_CODE'&&b.type==='secret_text')===true,
+    legacyEnabled:bindings?.some(b=>b.name==='V138_AI_ENABLED'&&b.text==='true')===true,
+    legacyBinding:bindings?.some(b=>b.name==='LEGACY_AI'&&b.service==='alpine-eye-legacy-beta-v135')===true,
+    testBackend:bindings?.some(b=>b.name==='INTELLIGENCE'&&b.type==='service'&&b.service==='alpine-eye-intelligence-v138-test')===true
+  };
+  const storageBinding=bindings?.find(b=>b.name==='ALPINE_REPORT_STORAGE_KEYS');
+  const storageReady=storageBinding?.type==='secret_text';
+  checks.storageBindingType=storageBinding===undefined||storageReady;
+  if(requireCandidate){
+    checks.storageSecret=storageReady;
+    for(const name of ['V138_OCCUPANCY_FEEDS_ENABLED','ALPINE_TRAVEL_TEST','ALPINE_ACCOUNT_REPORT_STORAGE']){
+      checks[name]=bindings?.some(b=>b.name===name&&b.text==='true')===true;
+    }
   }
+  console.log('::notice title=Private test bindings::'+JSON.stringify({...checks,storageReady}));
+  if(!Object.values(checks).every(Boolean)) throw Error('Required private test bindings failed validation.');
+  return storageReady;
 }
 async function inventory(path) {
   const response=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+path,{
@@ -121,7 +133,7 @@ async function analytics() {
 const liveBefore=await production();
 console.log('::notice title=Production baseline::'+JSON.stringify(liveBefore));
 await access();
-await runtime();
+const storageReady=await runtime();
 await checkTestRoute();
 await checkDataIsolation();
 await analytics();
@@ -130,9 +142,20 @@ if((await api('/versions/'+previous))?.id!==previous) throw Error('Test rollback
 let deploymentAttempted=false;
 try{
   deploymentAttempted=true;
+  if(!storageReady&&!(await runtime())){
+    const {privateKey}=generateKeyPairSync('rsa',{modulusLength:3072});
+    const secret=JSON.stringify({accounts:randomBytes(32).toString('base64url'),archive:privateKey.export({format:'jwk'})});
+    const {reportStorageMaterial}=await import(pathToFileURL(resolve('staging/report-storage.mjs')));
+    await reportStorageMaterial(secret);
+    execFileSync('npx',['--yes','wrangler@4.170.0','secret','put','ALPINE_REPORT_STORAGE_KEYS',
+      '--config',config,'--name',worker],{input:secret,stdio:['pipe','inherit','inherit']});
+    if(!(await runtime())) throw Error('The new test storage secret could not be confirmed.');
+    console.log('::notice title=Test report storage::Created an independent encryption key on the test Worker.');
+  }
+  const beforeCodeDeploy=await active();
   execFileSync('npx',['--yes','wrangler@4.170.0','deploy','--config',config],{stdio:'inherit'});
   const deployed=await active();
-  if(deployed===previous) throw Error('A new test version could not be confirmed.');
+  if(deployed===beforeCodeDeploy) throw Error('A new test version could not be confirmed.');
   await access();
   await runtime(true);
   await checkTestRoute();
