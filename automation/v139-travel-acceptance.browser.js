@@ -51,15 +51,20 @@ async function verifyTravelReport() {
       });
       if (!cached) break;
     }
-    try {
-      const app=await fetch('/app',{credentials:'same-origin',cache:'no-store',redirect:'manual',
-        signal:AbortSignal.timeout(15000)});
-      const body=await app.text();
-      output.checks.analytics={status:app.status,beaconMarker:app.ok?
-        /static\.cloudflareinsights\.com|\/cdn-cgi\/rum|googletagmanager\.com|google-analytics\.com/i.test(body):null};
-    } catch {
-      output.checks.analytics={reason:'transport'};
-    }
+  }
+  try {
+    const marker=/static\.cloudflareinsights\.com|\/cdn-cgi\/rum|googletagmanager\.com|google-analytics\.com/i;
+    const app=await fetch('/app',{credentials:'same-origin',cache:'no-store',redirect:'manual',
+      signal:AbortSignal.timeout(15000)});
+    const body=await app.text();
+    const resourceTiming=globalThis.performance?.getEntriesByType?.('resource');
+    output.checks.analytics={status:app.status,beaconMarker:app.ok?marker.test(body):null,
+      runtimeBeacon:Array.isArray(resourceTiming)?resourceTiming.some(({name})=>{
+        try{const address=new URL(name);return marker.test(address.hostname+address.pathname);}
+        catch{return false;}
+      }):null};
+  } catch {
+    output.checks.analytics={reason:'transport'};
   }
   return output;
 }

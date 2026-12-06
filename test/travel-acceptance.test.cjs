@@ -12,6 +12,8 @@ async function run(host, tier, reportResponses) {
   const result = await vm.runInNewContext(script + '\nverifyTravelReport()', {
     location: {hostname: host},
     document: {getElementById: () => ({addEventListener() {}})},
+    URL,
+    performance: {getEntriesByType: () => [{name:'https://security.alpine-eye.com/cdn-cgi/rum?fixture=private'}]},
     AbortSignal,
     setTimeout: callback => callback(),
     fetch: async (path, options) => {
@@ -59,9 +61,11 @@ test('signed-in premium distinguishes a fresh result from a cache hit', async ()
   assert.doesNotMatch(JSON.stringify(result), /private text/);
 });
 
-test('LIVE diagnostics only read Access and entitlement status', async () => {
-  const {calls} = await run('security.alpine-eye.com', 'premium', []);
-  assert.deepEqual(calls.map(([path]) => path), ['/api/v135/staging/access', '/api/v135/entitlements']);
+test('LIVE diagnostics read access, entitlement and analytics without submitting a report', async () => {
+  const {result,calls} = await run('security.alpine-eye.com', 'premium', []);
+  assert.deepEqual(calls, [['/api/v135/staging/access',undefined],['/api/v135/entitlements',undefined],['/app',undefined]]);
+  assert.equal(result.checks.analytics.runtimeBeacon,true);
+  assert.doesNotMatch(JSON.stringify(result),/fixture|private/);
 });
 
 test('one failed report transport is retried with the same payload', async () => {

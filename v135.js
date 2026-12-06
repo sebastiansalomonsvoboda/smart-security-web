@@ -353,7 +353,8 @@
       nhs:'Notaufnahmen im NHS-Verzeichnis suchen. NHS 111 hilft in England bei dringenden medizinischen Fragen.',
       taxi:'Richtwert für ein Londoner Black Cab zwischen Heathrow und der Innenstadt: £70–£120. Der Taxameterpreis kann abweichen.',
       uber:'Individuelle Uber-Schätzung beim Anbieter abrufen. Der Preis hängt von der konkreten Fahrt ab.',
-      culture:'In der Londoner U-Bahn rechts auf der Rolltreppe stehen und Fahrgäste zuerst aussteigen lassen.'
+      culture:'In der Londoner U-Bahn rechts auf der Rolltreppe stehen und Fahrgäste zuerst aussteigen lassen.',
+      tipping:'In Restaurants zuerst prüfen, ob die Rechnung bereits eine Servicegebühr enthält. Trinkgeld ist freiwillig.'
     },
     en:{
       login:'Sign in again to request AI recommendations.', premium:'AI recommendations require a server-verified PREMIUM entitlement.',
@@ -369,7 +370,8 @@
       nhs:'Find emergency departments in the NHS directory. NHS 111 provides urgent medical advice in England.',
       taxi:'Indicative London black cab fare between Heathrow and central London: £70–£120. The metered fare may vary.',
       uber:'Check Uber for an individual estimate. Prices depend on the specific journey.',
-      culture:'On the London Underground, stand on the right of escalators and let passengers off before boarding.'
+      culture:'On the London Underground, stand on the right of escalators and let passengers off before boarding.',
+      tipping:'At restaurants, check whether the bill already includes a service charge. Tipping is optional.'
     },
     fr:{
       login:'Reconnectez-vous pour demander des recommandations IA.', premium:'Les recommandations IA nécessitent un droit PREMIUM vérifié par le serveur.',
@@ -385,7 +387,8 @@
       nhs:'Trouvez les services d’urgence dans l’annuaire NHS. En Angleterre, le NHS 111 fournit des conseils médicaux urgents.',
       taxi:'Prix indicatif d’un taxi noir entre Heathrow et le centre de Londres : 70 à 120 £. Le montant au compteur peut varier.',
       uber:'Consultez Uber pour une estimation personnalisée. Le prix dépend du trajet.',
-      culture:'Dans le métro londonien, tenez votre droite dans les escalators et laissez descendre les voyageurs avant de monter.'
+      culture:'Dans le métro londonien, tenez votre droite dans les escalators et laissez descendre les voyageurs avant de monter.',
+      tipping:'Au restaurant, vérifiez si le service figure déjà sur l’addition. Le pourboire est facultatif.'
     },
     it:{
       login:'Accedi di nuovo per richiedere i consigli IA.', premium:'I consigli IA richiedono un diritto PREMIUM verificato dal server.',
@@ -401,7 +404,8 @@
       nhs:'Cerca i pronto soccorso nell’elenco NHS. In Inghilterra NHS 111 fornisce indicazioni mediche urgenti.',
       taxi:'Stima per un taxi nero tra Heathrow e il centro di Londra: 70–120 £. La tariffa a tassametro può variare.',
       uber:'Consulta Uber per una stima personalizzata. Il prezzo varia in base al tragitto.',
-      culture:'Nella metropolitana di Londra, resta sulla destra delle scale mobili e lascia scendere i passeggeri prima di salire.'
+      culture:'Nella metropolitana di Londra, resta sulla destra delle scale mobili e lascia scendere i passeggeri prima di salire.',
+      tipping:'Al ristorante controlla se il conto include già il servizio. La mancia è facoltativa.'
     }
   };
   const copy = (lang,key) => reportCopy[lng(lang)][key];
@@ -825,8 +829,10 @@
       reference('St Thomas’ Hospital · A&E · Westminster Bridge Road, London SE1 7EH',
         'Guy’s and St Thomas’ NHS Foundation Trust','https://www.guysandstthomas.nhs.uk/our-services/emergency-department')
     ]:nationalReferences('medicalAdvice');
-    const culture=london?[reference(copy(lang,'culture'),'Visit London',
-      'https://www.visitlondon.com/traveller-information/getting-around-london/london-tube')]:nationalReferences('customsAdvice');
+    const culture=london?[
+      reference(copy(lang,'culture'),'Visit London','https://www.visitlondon.com/traveller-information/getting-around-london/london-tube'),
+      reference(copy(lang,'tipping'),'Visit London','https://www.visitlondon.com/traveller-information/essential-information/money/tipping')
+    ]:nationalReferences('customsAdvice');
     const sections = [
       ['official',officialItems],['news',localNews],
       ['weather',weatherItems,weatherNote],['warnings',warningItems,warnings.value?.note || (!warningItems.some(entry=>entry.asOf==='published')?'warningsUnavailable':undefined)],

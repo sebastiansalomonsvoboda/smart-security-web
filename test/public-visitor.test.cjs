@@ -520,6 +520,9 @@ test('iPhone Zürich–London report uses independent lookups, official sources 
     assert.match(await section('warnings').innerText(),/Fixture weather warning/);
     assert.match(await section('fares').innerText(),/£70–£120/);
     assert.match(await section('hospitals').innerText(),/St Thomas/);
+    assert.match(await section('culture').innerText(),/Rolltreppe/);
+    assert.match(await section('culture').innerText(),/Trinkgeld ist freiwillig/);
+    assert.equal(await section('culture').locator('a[href^="https://www.visitlondon.com/"]').count(),2);
     assert.equal((await section('emergency').innerText()).match(/999/g)?.length,1);
     assert.match(await section('emergency').innerText(),/Polizei.*Feuerwehr.*Rettungsdienst/);
     assert.equal(await generated.evaluate(node=>node.scrollWidth===node.clientWidth),true);
@@ -559,6 +562,7 @@ test('iPhone Zürich–London report uses independent lookups, official sources 
     await page.locator('.ss135-report').getByText('Fixture London advice').waitFor();
     await saved.last().click();
     assert.equal(await page.locator('.ss135-report').getByText('Fixture London advice').count(),0);
+    assert.match(await section('culture').innerText(),/Trinkgeld ist freiwillig/);
     await page.locator('[data-ss135-places] button').first().waitFor();
 
     await page.evaluate(()=>{
