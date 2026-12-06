@@ -12,11 +12,12 @@ const profile = process.argv[2];
 const enablePrivacy=profile==='--domain' && process.argv.includes('--enable-privacy');
 if(enablePrivacy && !privacyPublicationReady) throw new Error('Privacy copy has not been approved for publication.');
 const visitor=profile==='--domain' && process.argv.includes('--public-visitor');
+const travelTest=profile==='--domain' && process.argv.includes('--private-travel-test');
 const enableAi = profile === '--domain' && process.argv.includes('--enable-ai');
-if(visitor&&(enableAi||enablePrivacy||process.env.ALPINE_PARTNER_EMAIL)){
-  throw new Error('Visitor build requires closed AI, paused privacy and no public partner contact.');
+if((visitor||travelTest)&&(enableAi||enablePrivacy||process.env.ALPINE_PARTNER_EMAIL)||visitor&&travelTest){
+  throw new Error('Travel build requires a single profile, closed legacy AI, paused privacy and no public partner contact.');
 }
-const assetDirectory = visitor ? '.visitor-assets' : profile === '--domain' ? (enableAi ? '.domain-ai-assets' : '.domain-assets') : profile === '--brand' ? '.brand-assets' : '.assets';
+const assetDirectory = travelTest ? '.travel-test-assets' : visitor ? '.visitor-assets' : profile === '--domain' ? (enableAi ? '.domain-ai-assets' : '.domain-assets') : profile === '--brand' ? '.brand-assets' : '.assets';
 const output = join(root,'staging',assetDirectory);
 const files = [
   'v135.css','occupancy/data.mjs','occupancy/ui.mjs','v135.js','v135.webmanifest','sw.js','icons',
@@ -74,7 +75,7 @@ if (profile === '--domain') {
   } else staged=staged.replace(panel,unavailable);
   await writeFile(join(output,'ai-config.json'),JSON.stringify(enableAi ? {mode:'private',endpoint:'/api/v135-beta/'} : {mode:'closed'})+'\n');
 }
-if(visitor){
+if(visitor||travelTest){
   const archiveMeta='<meta name="'+REPORT_STORAGE_META+'" content="">';
   const archiveScript='<script id="ae-report-quarantine">window.alpineReportQuarantine=('+quarantineLegacyReports.toString()+')();</script>';
   function withQuarantine(html){
@@ -166,7 +167,7 @@ document.addEventListener('click',event=>{
       .replace('</head>',`<meta name="alpine-eye-build" content="${build}"><script>(${buildRefresh.toString()})();</script></head>`);
   }
   await writeFile(join(output,'v135-config.json'),JSON.stringify({api:'/api/v135',build})+'\n');
-  await writeFile(join(output,'visitor.html'),stamp(guestHtml));
+  if(visitor) await writeFile(join(output,'visitor.html'),stamp(guestHtml));
   staged=stamp(staged);
 }
 await writeFile(join(output,'index.html'),staged);

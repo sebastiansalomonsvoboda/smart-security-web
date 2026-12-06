@@ -236,3 +236,37 @@ test('V139 place and news lookups require verified Access and only contact fixed
   assert.ok(diagnostics.results.every(item=>item.status===502&&item.reason==='content_type'));
   assert.doesNotMatch(JSON.stringify(diagnostics),/London|Winterthur|fixture-only|https:/);
 });
+
+test('private travel candidate and US warning adapter retain Access and scope upstream data',async()=>{
+  const {stagingWorker,PUBLIC_PATHS}=await import('../staging/worker.mjs');
+  const host='https://v138-test.alpine-eye.com';
+  let calls=0;
+  const worker=stagingWorker(async(target,options)=>{
+    calls++;
+    assert.equal(target.origin,'https://api.weather.gov');
+    assert.equal(target.pathname,'/alerts/active');
+    assert.equal(target.searchParams.get('point'),'40.713,-74.006');
+    assert.deepEqual(Object.keys(options.headers).sort(),['Accept','User-Agent']);
+    return Response.json({type:'FeatureCollection',features:[]});
+  });
+  const env={
+    ALPINE_PUBLIC_BROWSE:'true',ALPINE_TRAVEL_TEST:'true',
+    INTELLIGENCE:{fetch:async req=>new Response(null,{status:req.headers.get('X-V135-Access-Assertion')==='test-account'?204:401})},
+    ASSETS:{fetch:async req=>new Response('private '+new URL(req.url).pathname)}
+  };
+  const path='/api/news-rss?source=nws&lat=40.713&lon=-74.006';
+  const headers={'Cf-Access-Jwt-Assertion':'test-account',Cookie:'private=not-for-upstream'};
+  const send=(path,headers={},origin=host)=>worker.fetch(new Request(origin+path,{headers}),env);
+  assert.equal(PUBLIC_PATHS.length,27);
+  for(const route of ['/','/app',path])assert.equal((await send(route)).status,401);
+  assert.equal((await send(path,{...headers,Origin:'https://other.example'})).status,403);
+  assert.equal((await send(path+'&target=unknown',headers)).status,400);
+  assert.equal((await send(path.replace('40.713','99'),headers)).status,400);
+  assert.equal(calls,0);
+  assert.equal(await (await send('/app',headers)).text(),'private /');
+  const response=await send(path,headers);
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('Cache-Control'),'private, no-store');
+  assert.deepEqual(await response.json(),{type:'FeatureCollection',features:[]});
+  assert.equal(calls,1);
+});

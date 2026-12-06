@@ -31,6 +31,16 @@ function feedTarget(url){
     contentType:'application/rss+xml',validType:/^(?:application\/(?:rss\+|atom\+)?xml|text\/xml)\b/i,
     maxBytes:256*1024,metOffice:true
   };
+  if(params.get('source')==='nws'){
+    const coordinate=/^-?\d{1,3}(?:\.\d{1,3})?$/;
+    const lat=params.get('lat'),lon=params.get('lon');
+    if(params.size!==3||!coordinate.test(lat??'')||!coordinate.test(lon??'')||Math.abs(Number(lat))>90||Math.abs(Number(lon))>180) return null;
+    return {
+      target:new URL('https://api.weather.gov/alerts/active?'+new URLSearchParams({point:lat+','+lon})),
+      contentType:'application/geo+json',validType:/^application\/(?:geo\+)?json\b/i,
+      userAgent:'Alpine Eye Security (https://security.alpine-eye.com)',maxBytes:512*1024
+    };
+  }
   if(params.size===1&&params.get('source')==='published') return {
     target:new URL('https://raw.githubusercontent.com/sebastiansalomonsvoboda/smart-security-web/main/news.json'),
     contentType:'application/json',validType:/^(?:application\/json|text\/plain)\b/i,maxBytes:2*1024*1024

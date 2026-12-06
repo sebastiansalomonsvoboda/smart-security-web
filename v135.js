@@ -346,6 +346,7 @@
       warningsEmpty:'Der regionale Feed enthielt zum Abrufzeitpunkt keine Warnungen. Vor der Reise erneut prüfen.',
       partial:'Prognose nur für die aufgeführten Tage.', outside:'Für den Reisezeitraum sind keine Prognosetage bestätigt.',
       forecast:'Offizielle Wettervorhersage direkt öffnen.', checked:'Geprüft', published:'Veröffentlicht', effective:'Gültig ab',
+      warningDirectory:'Amtliche Warnübersicht öffnen.', medicalAdvice:'Nationale Reisehinweise zu Gesundheit und Versorgung prüfen.', customsAdvice:'Nationale Reisehinweise zu Gesetzen und Gepflogenheiten prüfen.',
       weatherUnavailable:'Wetterdaten konnten nicht bestätigt werden.', warningsUnavailable:'Warnungen konnten über den Feed nicht bestätigt werden.',
       documented:'Offizielle Referenz', provider:'Anbieterprognose', press:'Medienbericht · Ortsbezug über Titel',
       emergency:['Allgemeiner Notruf','Polizei','Feuerwehr','Rettungsdienst'],
@@ -361,6 +362,7 @@
       warningsEmpty:'The regional feed contained no warnings when checked. Check again before travelling.',
       partial:'The forecast covers the listed dates only.', outside:'No forecast dates are confirmed for this trip.',
       forecast:'Open the official weather forecast.', checked:'Checked', published:'Published', effective:'Effective from',
+      warningDirectory:'Open the official warning directory.', medicalAdvice:'Check national travel advice for health and medical care.', customsAdvice:'Check national travel advice for laws and customs.',
       weatherUnavailable:'Weather data could not be verified.', warningsUnavailable:'Warnings could not be verified through the feed.',
       documented:'Official reference', provider:'Provider forecast', press:'Media report · location matched by headline',
       emergency:['General emergency','Police','Fire','Ambulance'],
@@ -376,6 +378,7 @@
       warningsEmpty:'Aucune alerte ne figurait dans le flux régional lors de sa consultation. Vérifiez à nouveau avant le départ.',
       partial:'Prévisions limitées aux dates indiquées.', outside:'Aucune date de prévision confirmée pour ce séjour.',
       forecast:'Ouvrir les prévisions météo officielles.', checked:'Consulté', published:'Publié', effective:'Applicable dès le',
+      warningDirectory:'Consulter le répertoire officiel des alertes.', medicalAdvice:'Consulter les conseils sanitaires du pays et les informations sur les soins.', customsAdvice:'Consulter les conseils sur les lois et les usages locaux.',
       weatherUnavailable:'Les données météo n’ont pas pu être confirmées.', warningsUnavailable:'Le flux n’a pas permis de confirmer les alertes.',
       documented:'Source officielle', provider:'Prévision du fournisseur', press:'Article de presse · lieu repéré dans le titre',
       emergency:['Urgences générales','Police','Pompiers','Ambulance'],
@@ -391,6 +394,7 @@
       warningsEmpty:'Il feed regionale non conteneva allerte al momento della verifica. Controlla di nuovo prima del viaggio.',
       partial:'Previsioni limitate alle date elencate.', outside:'Nessuna data di previsione confermata per questo viaggio.',
       forecast:'Apri le previsioni meteo ufficiali.', checked:'Consultato', published:'Pubblicato', effective:'In vigore dal',
+      warningDirectory:'Apri l’elenco ufficiale delle allerte.', medicalAdvice:'Consulta le indicazioni sanitarie e sull’assistenza medica del paese.', customsAdvice:'Consulta le indicazioni sulle leggi e sulle consuetudini locali.',
       weatherUnavailable:'Non è stato possibile verificare i dati meteo.', warningsUnavailable:'Non è stato possibile verificare le allerte tramite il feed.',
       documented:'Fonte ufficiale', provider:'Previsione del fornitore', press:'Articolo di stampa · luogo individuato nel titolo',
       emergency:['Emergenze generali','Polizia','Vigili del fuoco','Ambulanza'],
@@ -693,6 +697,21 @@
     }).slice(0,8);
     return {items,note:entries.length===0?'warningsEmpty':undefined,checked:new Date().toISOString()};
   }
+  async function usWarnings(place){
+    const params=new URLSearchParams({source:'nws',lat:place.latitude.toFixed(3),lon:place.longitude.toFixed(3)});
+    const data=await json('/api/news-rss?'+params,{redirect:'error',cache:'no-store'});
+    if(data?.type!=='FeatureCollection'||!Array.isArray(data.features)) throw Error('warning_format');
+    const checked=new Date().toISOString();
+    const items=data.features.flatMap(feature=>{
+      const {headline,event,sent,expires,status}=feature?.properties??{};
+      const href=url(feature?.id);
+      if(!href||new URL(href).origin!=='https://api.weather.gov'||!new URL(href).pathname.startsWith('/alerts/')||
+         status!=='Actual'||!Number.isFinite(Date.parse(sent))||!(Date.parse(expires)>Date.now())||
+         typeof (headline||event)!=='string') return [];
+      return [{...item((headline||event).slice(0,300),'US National Weather Service',href,sent),quality:'documented',asOf:'published'}];
+    }).slice(0,8);
+    return {items,note:data.features.length===0?'warningsEmpty':undefined,checked};
+  }
   const fold = value => String(value??'').normalize('NFD').replace(/[̀-ͯ]/g,'')
     .toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   async function reportNews(configured){
@@ -745,13 +764,15 @@
     const params = new URLSearchParams({ lat:place.latitude, lon:place.longitude, radius:10 });
     const configured = (await configuration())?.api === '/api/v135';
     const london=londonDestination(place);
+    const us=place.country_code==='US';
+    const usesWarnings=london||us;
     const requestWeather=configured && values.end>=day() &&
       values.start<=new Date(Date.now()+7*86400000).toISOString().slice(0,10) &&
       Date.parse(values.end)-Date.parse(values.start)<=366*86400000;
     const [official, news, cameras, weather, warnings] = await Promise.allSettled([
       feed('multi-advisories.json'), reportNews(configured), json(root.ss135Bridge.cameraApi + '/cameras?' + params),
       requestWeather ? api('/weather','POST',{lat:place.latitude,lon:place.longitude,start:values.start,end:values.end}) : null,
-      london && location.pathname==='/app' ? londonWarnings(lang) : null
+      document.body.hasAttribute('data-ae-protected-feeds') ? (london ? londonWarnings(lang) : us ? usWarnings(place) : null) : null
     ]);
     const now = new Date().toISOString();
     const code = place.country_code;
@@ -791,21 +812,24 @@
     const warningItems=warnings.value?.items || [];
     if(london) warningItems.push(reference(copy(lang,'warningPage'),'Met Office',metOfficeWarnings,
       warnings.value?.checked || verifiedReferences));
+    if(us) warningItems.push(reference(copy(lang,'warningDirectory'),'US National Weather Service','https://www.weather.gov/alerts',warnings.value?.checked||verifiedReferences));
+    if(!usesWarnings) warningItems.push(reference(copy(lang,'warningDirectory'),'WMO','https://severeweather.wmo.int/'));
     const fares=london?[
       {...reference(copy(lang,'taxi'),'Transport for London','https://content.tfl.gov.uk/taxi-fare-card-2026.pdf','2026-04-25'),asOf:'effective'},
       reference(copy(lang,'uber'),'Uber','https://www.uber.com/global/en/price-estimate/')
     ]:[];
+    const nationalReferences=key=>officialItems.map(entry=>({...entry,text:copy(lang,key),quality:'documented'}));
     const hospitals=london?[
       reference(copy(lang,'nhs'),'NHS',
         'https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/find-urgent-and-emergency-care-services/'),
       reference('St Thomas’ Hospital · A&E · Westminster Bridge Road, London SE1 7EH',
         'Guy’s and St Thomas’ NHS Foundation Trust','https://www.guysandstthomas.nhs.uk/our-services/emergency-department')
-    ]:[];
+    ]:nationalReferences('medicalAdvice');
     const culture=london?[reference(copy(lang,'culture'),'Visit London',
-      'https://www.visitlondon.com/traveller-information/getting-around-london/london-tube')]:[];
+      'https://www.visitlondon.com/traveller-information/getting-around-london/london-tube')]:nationalReferences('customsAdvice');
     const sections = [
       ['official',officialItems],['news',localNews],
-      ['weather',weatherItems,weatherNote],['warnings',warningItems,warnings.value?.note || (london&&!warningItems.some(entry=>entry.asOf==='published')?'warningsUnavailable':undefined)],
+      ['weather',weatherItems,weatherNote],['warnings',warningItems,warnings.value?.note || (!warningItems.some(entry=>entry.asOf==='published')?'warningsUnavailable':undefined)],
       ['fares',fares],['webcams',cameraItems],['hospitals',hospitals],['emergency',emergency],
       ['culture',culture],['ai',[]],['checklist',check]
     ];

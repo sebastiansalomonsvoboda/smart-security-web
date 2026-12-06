@@ -54,3 +54,29 @@ Die Web-, Backend- und Automations-Git-Bundles sind lokal geprüft. Die Backend-
 
 - Der [erste GitHub-Lauf](https://github.com/sebastiansalomonsvoboda/smart-security-web/actions/runs/47592482118) bestand die Browser- und Build-Prüfung. Der amtliche Warnfeed antwortete mit HTTP 301. Der [zweite Quellenbefund](https://github.com/sebastiansalomonsvoboda/smart-security-web/actions/runs/47592773819) bestätigte, dass der Redirect zum exakt gleichen Feed-Pfad auf `www.metoffice.gov.uk` führt und die Folgeantwort HTTP 200 liefert. Diese Antwort meldet den MIME-Typ `application/atom+xml`, enthält aber nachweislich einen RSS-Container.
 - Der Adapter akzeptiert ausschliesslich den geprüften HTTPS-Hostwechsel, den amtlichen Pfad und ein XML-Format mit RSS-Container. Die [echte Quellenprüfung](https://github.com/sebastiansalomonsvoboda/smart-security-web/actions/runs/47592840573) war erfolgreich. Die in der UI sichtbaren Warnmeldungen selbst wurden mit einer Testwarnung geprüft. Die Quellenprüfung vermeidet personenbezogene Informationen und verwendet keine Cloudflare-Zugangsdaten.
+
+## Phase 2 · Authentifizierte und internationale Abnahme
+
+### LIVE-403
+
+Die bisherige lesende Telemetrieabfrage erhielt selbst HTTP 403. Ein aktueller eigener Zugriff auf beide ALPINE-EYE-Hosts scheiterte im Workspace bereits am Netzwerkproxy. Beides liefert keinen Nachweis zum 403 des betroffenen Nutzers. Die Backend-Implementierung unterscheidet `origin`, `human_identity_required` und `premium_required` mit HTTP 403. Fehler bei JWT-Signatur, Issuer, Audience oder Laufzeit werden als `unauthenticated` mit HTTP 401 beantwortet, sofern die Anfrage das Backend erreicht. Ein Access-Redirect entsteht hingegen vor dem Worker. PREMIUM hängt an der verifizierten Identität im vorhandenen Berechtigungsspeicher.
+
+Auf dem LIVE-Host liest der [Abnahmetest](../v139-travel-acceptance.browser.js) nur den Access- und Entitlement-Status. Auf dem isolierten Testhost sendet er nach bestätigtem PREMIUM zwei synthetische Requests an das bestehende Report- und Wetter-Backend. Er gibt weder Benutzer-ID noch Text, Authentifizierungsheader oder Reisedaten aus. Ein Cache-Treffer gilt bei der ersten Abnahme allein nicht als neuer KI-Aufruf. Bei nachgewiesenem Berechtigungsfehler prüft der Betreiber die bestehende Zuordnung für das betroffene Konto im richtigen Environment. Es gibt keine automatische Hochstufung.
+
+### Datenquellen
+
+Der Entwicklungsworkflow prüft alle zehn vorgegebenen Städte über die bestehenden Open-Meteo- und Photon-Geocoder mit Land und Koordinaten. Er prüft auch, ob der mitgelieferte Datenstand einen verifizierten Notruf, nationale Reisehinweise und einen Nachrichteneintrag je Land enthält. Ein vorhandener Nachrichteneintrag ist kein Nachweis einer lokalen Meldung. Ausgabe und Wetter-Nachweis stehen in der Zusammenfassung des Entwicklungsworkflows.
+
+US-Zielorte verwenden zusätzlich die amtlichen NWS-Warnungen nach Ortskoordinate über den vorhandenen geschützten Feed-Pfad. Die Behörde erhält nur die auf drei Nachkommastellen gerundete Zielkoordinate und keine Sitzungsdaten. Für andere bisher nicht direkt angebundene Regionen verweist der Bericht auf die amtliche Warnübersicht der WMO. Die bestehenden nationalen Reisehinweise werden auch unter medizinischer Versorgung und lokalen Gepflogenheiten verlinkt. Das ergänzt London um länderübergreifende, nachvollziehbare Quellen. Lokale Klinikregister und zuschlagsabhängige Fahrpreise sind ausserhalb der bereits geprüften Londoner Referenzdaten noch nicht systematisch angebunden.
+
+### Geschützte Geräteabnahme
+
+1. Die zuständige Person pinnt den geprüften Kandidaten für den bestehenden geschützten Test-Release. Verwende `node staging/build.mjs --domain --private-travel-test` und `staging/wrangler.v139-travel-test.toml` nur für `alpine-eye-security-v138-test`. Der Build enthält keine Besucherdatei. Verwende einen eigenen Test-Verschlüsselungsschlüssel und ein bereits korrekt berechtigtes Testkonto. Produktionsschlüssel und produktive Datenbanken sind dafür nicht erforderlich.
+2. Vor Aktivierung gehashte Version, ausschliessliche Test-Route und Test-Service-Binding im geschützten Prozess verifizieren. `workers.dev` und Previews müssen deaktiviert sein. Eine anonyme Anfrage auf den Testhost muss nach der Aktivierung wieder die Access-Anmeldung fordern.
+3. Auf dem Testhost einmal den Browser-Abnahmetest im angemeldeten Desktop-Browser ausführen. Erwartet werden Access 204, PREMIUM, ein neuer KI-Text sowie ein numerischer Wettertag. Auf iPhone Safari und Android Chrome jeweils den synthetischen Bericht Zürich–London erstellen und einmal speichern, abmelden, wieder anmelden und erneut öffnen. Wenn ein zweites autorisiertes Testkonto bereitsteht, muss der Bericht dort fehlen. Den Test mit Return nach Offline und einem Standort ausserhalb Londons abschliessen. Keine personenbezogenen Reisedaten für die Abnahme nutzen.
+
+### Web Analytics und Rollback
+
+Der Build bindet keinen Analytics-Beacon ein. Accountseitig injizierte Cloudflare Web Analytics, deren Hostregeln sowie Einwilligungs- und Datenschutzhinweise sind separat am tatsächlichen Netzverkehr und im Dashboard zu prüfen. Im privaten Browser die Netzwerkliste für Gast und angemeldete Ansicht auf `static.cloudflareinsights.com` und `/cdn-cgi/rum` kontrollieren. Falls ein Beacon erscheint, nur Host, Pfad, Zeitpunkt und den wirksamen Schalter dokumentieren, ohne Cookies, Inhalte oder IDs zu übernehmen.
+
+Vor der Testaktivierung die eine aktive Test-Worker-Version, ihr Routing und das Test-Backend festhalten. Bei unerwarteter anonymer Erreichbarkeit, Binding-Abweichung oder Fehler in der Testabnahme sofort auf genau diese Version zurückrollen und alle Access-Challenges erneut prüfen. Ein späterer Produktionsrelease hat eine separate Freigabe, frische Produktionsbaseline und eigenen Rollback. Der vorliegende Entwicklungsworkflow besitzt weder Cloudflare-Schreibrechte noch eine Deployment-Aktion.
