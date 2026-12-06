@@ -6,7 +6,7 @@ permissions:
   contents: read
 env:
   WEB_REF: 016618df1daea797ed02ff47216e405e4c76f5de
-  BACKEND_REF: 7e5c0a3446db91ad71e2b24f51d09a1032109325
+  BACKEND_REF: 96f4aaef0c0ec37852e4f8646d2a78d2e169c4b3
 jobs:
   validate:
     if: github.event.head_commit.message == 'Review coordinated V139 Travel Report release behind Access'
