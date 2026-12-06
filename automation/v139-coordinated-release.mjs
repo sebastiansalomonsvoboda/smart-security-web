@@ -45,6 +45,7 @@ const assets=JSON.parse(execFileSync(process.execPath,['automation/v139-visitor-
 if(assets.length!==27)throw Error('Unexpected public exception inventory.');
 const paths=[...new Set([...assets.map(x=>x.path_pattern),'/app','/app/report-storage','/app/live-feed-check',
   '/api/v135/entitlements','/api/v135/report','/api/v135/weather','/api/v135-beta/health',
+  '/api/v135/assistant/health','/api/v135/assistant/ask',
   '/api/v139/places','/api/news-rss','/v135-stage/liveview/providers','/datenschutz','/admin'])];
 async function accessChallenges(){
   await Promise.all(paths.map(async path=>{
@@ -88,9 +89,11 @@ function backendConfig(previous,audience){
     aiSecret:one('OPENAI_API_KEY','secret_text'),model:!!variable('OPENAI_MODEL'),
     accessConfigured:variable('ACCESS_ISSUER')?.replace(/\/$/,'')===issuer.replace(/\/$/,'')&&variable('ACCESS_AUDIENCE')===audience
   }));
+  if(!one('OPENAI_API_KEY','secret_text')||!variable('OPENAI_MODEL')){
+    throw Error('The active private backend is missing OPENAI_API_KEY (Secret) or OPENAI_MODEL (Text). The preceding configuration check distinguishes the two. No upload started.');
+  }
   if(database.length!==1||database[0].name!=='DB'||!uuid.test(database[0].id??'')||
      bindings.some(binding=>!['plain_text','secret_text','d1'].includes(binding.type))||
-     !one('OPENAI_API_KEY','secret_text')||!variable('OPENAI_MODEL')||
      variable('ACCESS_ISSUER')?.replace(/\/$/,'')!==issuer.replace(/\/$/,'')||variable('ACCESS_AUDIENCE')!==audience||
      variable('V135_STAGING')!=='true'||variable('ALPINE_PHASE3_PROVIDER_PROBE')==='true'){
     throw Error('Existing LIVE AI, Access or backend bindings could not be confirmed. No credential or entitlement changes attempted.');
