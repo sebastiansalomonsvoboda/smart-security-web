@@ -134,7 +134,7 @@ test('public visitor mode is opt-in, origin scoped, read-only and does not expos
   for(const path of ['/','/index.html','/news.json','/v135.css','/occupancy/ui.mjs']){
     assert.equal((await worker.fetch(new Request(host+path,{headers:{Cookie:'private=fixture'}}),env)).status,200);
   }
-  for(const path of ['/api/v135/report','/api/v135/staging/health','/api/v135-beta/health','/api/v135-beta/ask','/v135-stage/liveview/providers','/private','/automation/releases/v139.md']){
+  for(const path of ['/api/v135/report','/api/v135/assistant/health','/api/v135/assistant/ask','/api/v135/staging/health','/api/v135-beta/health','/api/v135-beta/ask','/v135-stage/liveview/providers','/private','/automation/releases/v139.md']){
     assert.equal((await worker.fetch(new Request(host+path),env)).status,401);
   }
   assert.equal((await worker.fetch(new Request(host+'/',{method:'POST'}),env)).status,401);

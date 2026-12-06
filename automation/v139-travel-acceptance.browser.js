@@ -27,6 +27,14 @@ async function verifyTravelReport() {
     const dates={start:tomorrow,end:tomorrow};
     const {data:health}=await check('backend','/api/v135/staging/health');
     output.checks.backend.aiConfigured=health?.ai===true;
+    const {data:assistant}=await check('assistant','/api/v135/assistant/ask',{
+      mode:'safety',lang:'en',question:'How can I prepare for unfamiliar public transit after dark?',live:false,consent:true
+    });
+    const assistantTime=Date.parse(assistant?.checked_at);
+    output.checks.assistant.generated=Array.isArray(assistant?.parts)&&assistant.parts.some(part=>
+      typeof part?.text==='string'&&part.text.trim().length>0)&&
+      Number.isFinite(assistantTime)&&Date.now()-assistantTime<120000&&assistantTime<=Date.now()+10000;
+
     const {data:weather}=await check('weather','/api/v135/weather',{...dates,lat:51.507,lon:-0.128});
     output.checks.weather.numeric=weather?.days?.some(day=>day.date===tomorrow&&
       [day.min,day.max,day.rain].every(Number.isFinite)&&day.min<=day.max&&day.rain>=0)===true;

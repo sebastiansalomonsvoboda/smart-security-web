@@ -34,6 +34,13 @@ const html = await readFile(join(root,'index.html'),'utf8');
 const marker = "const ssLiveviewApi = 'https://liveview.smart-security.workers.dev';";
 if (html.split(marker).length !== 2) throw new Error('The staging camera API marker has changed.');
 let staged = html.replace(marker,"const ssLiveviewApi = '/v135-stage/liveview';");
+  const panel = /^function ss81Panel\(open=false\)\{[^\n]*$/m;
+  const sync = /^function ss81Sync\(/m;
+  const unavailable = "function ss81Panel(){return '<div class=\"note\" role=\"status\">'+aeCopy("+
+    "'Die ältere KI-Beta ist auf dieser Testadresse nicht verfügbar.',"+
+    "'The legacy AI beta is unavailable on this test address.',"+
+    "'L’ancienne IA bêta est indisponible sur cette adresse de test.',"+
+    "'La versione beta precedente dell’IA non è disponibile su questo indirizzo di prova.')+'</div>';}";
 if (profile === '--domain') {
   const partnerEmail=process.env.ALPINE_PARTNER_EMAIL?.trim();
   if(partnerEmail){
@@ -57,21 +64,14 @@ if (profile === '--domain') {
         </a>
       </section>`);
   }
-  const panel = /^function ss81Panel\(open=false\)\{[^\n]*$/m;
-  const sync = /^function ss81Sync\(/m;
   const previous = staged.match(panel)?.[0];
   if (!previous?.includes('type="password"') || !sync.test(staged)) throw new Error('The legacy AI panel marker has changed.');
-  const unavailable = "function ss81Panel(){return '<div class=\"note\" role=\"status\">'+aeCopy("+
-    "'Die ältere KI-Beta ist auf dieser Testadresse nicht verfügbar.',"+
-    "'The legacy AI beta is unavailable on this test address.',"+
-    "'L’ancienne IA bêta est indisponible sur cette adresse de test.',"+
-    "'La versione beta precedente dell’IA non è disponibile su questo indirizzo di prova.')+'</div>';}";
-  if(enableAi){
+  if(enableAi||visitor||travelTest){
     const legacy="const u=new URL('https://smart-security-ai.smart-security.workers.dev/');";
     const credentials=/<label>[^<]*<input type="password" name="code"[^>]*><\/label><label class="ss81-check"><input type="checkbox" name="remember"[^>]*>[^<]*<\/label>/;
     if(staged.split(legacy).length!==2 || !credentials.test(previous)) throw new Error('The legacy AI form marker has changed.');
     staged=staged.replace(panel,previous.replace(credentials,''))
-      .replace(legacy,"const u=new URL('/api/v135-beta/',location.origin);");
+      .replace(legacy,"const u=new URL('"+(visitor||travelTest?'/api/v135/assistant/':'/api/v135-beta/')+"',location.origin);");
   } else staged=staged.replace(panel,unavailable);
   await writeFile(join(output,'ai-config.json'),JSON.stringify(enableAi ? {mode:'private',endpoint:'/api/v135-beta/'} : {mode:'closed'})+'\n');
 }
@@ -143,7 +143,8 @@ document.addEventListener('click',event=>{
  location.assign('/app');
 },true);
 </script>`;
-  const guest=withAccount(staged,false).replace('</header>','</header>'+visitorScript)
+  const guestSource=staged.replace(panel,unavailable);
+  const guest=withAccount(guestSource,false).replace('</header>','</header>'+visitorScript)
     .replace('<body>','<body data-ae-visitor>')
     .replace(/\blocalStorage\b/g,'alpineGuestStorage')
     .replace(/<script[^>]*src=["']\.\/v135\.js[^>]*><\/script>/ig,'')

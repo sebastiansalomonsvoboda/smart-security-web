@@ -2121,9 +2121,9 @@ function ss139SourceCountry(c,record){
   return link.protocol==='https:'&&link.hostname.endsWith(suffix)&&!/(^|\.)google\./i.test(link.hostname);
  }catch{return false;}
 }
-function ss139NewsScope(c,record,city=state.city){
+function ss139NewsScope(c,record,city=state.city,admin=null){
  const title=record.title.replace(/\([^)]*(?:time|zeit)[^)]*\)/gi,'');
- const regions=ss139Areas(c,city);
+ const regions=[...ss139Areas(c,city),...(admin&&ss75Norm(admin)!==ss75Norm(city)?[admin]:[])];
  const region=regions.some(name=>ss75Contains(title,name));
  const country=ss124National(c,title);
  const local=ss114Names(c,city).some(name=>ss75Contains(title,name));
@@ -2976,7 +2976,7 @@ function ss100Links(q){if(!ss100Online()||botDanger(q))return [];let a=[];const 
 
 function bot(){if(!state.messages.length)state.messages=[{by:'bot',txt:T('Beschreibe deine Situation. Ich gebe dir erste Sicherheitstipps.','Describe your situation. I can suggest initial safety steps.')}];
  const transportMini=ssTransportButton(true).replace('class="ss-transport-entry"','class="ss-transport-entry ss-bot-mini"');
- return intro('SMART SECURITY Safety-Bot',T('Fragen stellen · Hilfe verstehen · Kommunizieren','Ask · Understand · Communicate'))+ss81Panel(false)+
+ return intro('ALPINE EYE SECURITY Safety-Bot',T('Fragen stellen · Hilfe verstehen · Kommunizieren','Ask · Understand · Communicate'))+ss81Panel(false)+
  `<div class="ss-bot-mainpanel"><div class="ss-bot-top"><span class="ss-bot-dot"></span><strong id="ss94-mode">${T('Offline-Assistent','Offline assistant')}</strong><button type="button" id="ss94-off" hidden>${T('KI ausschalten','Turn AI off')}</button></div><div class="chatbox" id="chatbox" role="log" aria-label="${T('Chatverlauf','Conversation')}">${state.messages.map((m,i)=>`<div class="bubble ${m.by==='bot'?'bot':'me'}"><span class="bot-label">${m.by==='bot'?'ALPINE EYE SECURITY':T('DU','YOU')}</span><div>${escape(m.txt)}</div>${m.location?`<div class="ss-bot-location-note"><small>${T('GPS-Position prüfen. Adressvorschlag kann abweichen.','Verify GPS position. Suggested address may differ.')}</small><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.location.lat+','+m.location.lng)}" target="_blank" rel="noopener noreferrer">${T('Position auf Karte öffnen','Open position on map')} ↗</a></div>`:''}${m.consent?`<div class="ss102-consent"><button type="button" data-ss102-consent="yes" data-index="${i}">${T('Ortssuche erlauben','Allow search')}</button><button type="button" data-ss102-consent="no" data-index="${i}">${T('Nein','No')}</button></div>`:''}${m.loading?`<div class="ss104-progress" role="progressbar" aria-label="${T('Suche läuft','Searching')}"><span></span></div>`:''}${m.places?.length?`<div class="ss101-places">${m.places.map(p=>`<div><b>${escape(p.name)}</b><small>${escape(p.address)} · ${escape(p.distance)}</small><a href="${escape(p.url)}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a></div>`).join('')}</div>`:''}${m.urgent?`<div class="ss-bot-urgent"><strong>${T('Möglicher akuter Notfall','Possible emergency')}</strong><p>${T('Bei unmittelbarer Gefahr nicht auf den Bot warten. Wenn sicher möglich, örtlichen Notruf kontaktieren.','If danger is immediate, do not wait for the bot. Contact local emergency services if safe to do so.')}</p><button type="button" data-go="emergency">${T('Notruf vorbereiten','Prepare emergency call')} →</button></div>`:''}${m.transport?ssTransportButton(true):''}${ss100Online()&&m.links?.length?`<div class="ss100-links"><small>${T('Online-Quellen öffnen (Suchtext wird übermittelt; keine geprüften Live-Ergebnisse).','Open online sources (search text is shared; not verified live results).')}</small>${m.links.map(l=>`<a href="${escape(l.url)}" target="_blank" rel="noopener noreferrer">${escape(l.label)} ↗</a>`).join('')}</div>`:''}${m.by==='bot'?`<button type="button" class="ss-bot-read" data-bot-read="${i}">${botIcon('speaker')} ${T('Vorlesen','Read aloud')}</button>`:''}</div>`).join('')}${(!state.messages.some(m=>m.by==='me'))?ss59QuickQuestions():''}</div><div class="ss-bot-compose"><form class="chat-submit" id="chat-form"><label for="chat-input">${T('Deine Frage oder Nachricht','Your question or message')}</label><textarea id="chat-input" rows="2" maxlength="320" autocomplete="off" placeholder="${T('Hier schreiben …','Type here …')}">${escape(botDraft)}</textarea><div class="ss-bot-input-actions"><button type="submit" class="btn gold" aria-label="${T('Frage senden','Send question')}"><span aria-hidden="true">↑</span></button></div></form><div class="ss-bot-communication"><strong>${T('Wenn du nicht sprechen kannst','If you cannot speak')}</strong><div class="ss-bot-communication-actions"><button type="button" data-bot-action="speak">${botIcon('speaker')}${T('Text vorlesen','Speak text')}</button><button type="button" data-bot-action="show">${botIcon('show')}${T('Text zeigen','Show text')}</button><button type="button" class="ss-bot-stop" data-bot-action="stop">${botIcon('stop')}${T('Ton stoppen','Stop audio')}</button></div></div><p id="ss-bot-status" role="status" aria-live="polite"></p></div><div class="ss-bot-support"><div class="ss-bot-supportgrid"><button type="button" class="ss-bot-mini emergency" data-go="emergency"><span>${botIcon('phone')}</span><span><b>${T('Notruf','SOS')}</b><small>${T('Bestätigen','Confirm')}</small></span></button>${transportMini}${ssLocationCard(true)}</div></div></div>`+
  `<div class="ss59-bot-footer">${state.messages.some(m=>m.by==='me')?`<button type="button" class="ss59-quick-toggle" data-ss59-quick aria-expanded="${ss59QuickOpen}">${T('Schnelle Fragen','Quick questions')} ${ss59QuickOpen?'▾':'▸'}</button>`:''}<details class="ss-bot-info"><summary>${T('Sicherheit & Datenschutz','Safety & privacy')}</summary><div class="chat-info">${T('Kein Notrufdienst. Gefahrenerkennung ist regelbasiert und kann Notfälle übersehen. Antworten können unvollständig sein. Texte werden lokal verarbeitet. Sprachausgabe nutzt Systemstimmen des Geräts.','Not emergency dispatch. Rule-based detection can miss emergencies. Guidance may be incomplete. Text is processed locally. Speech output uses the device system voices.')}</div><p class="ss-bot-privacy">${T('Standort freiwillig. Nach Zustimmung: Ortsnamen über BigDataCloud; in der Schweiz Adressvorschlag über geo.admin.ch. Keine Hintergrundortung.','Location is optional. With consent: BigDataCloud for place names; in Switzerland geo.admin.ch for suggested addresses. No background tracking.')}</p></details></div>`;}
 
@@ -3095,6 +3095,8 @@ function render(keepScroll=false){ss95ReleaseViewport();botStopSpeaking();const 
    lang:appLang, places:(query,signal)=>ss128Places(query,document.body.hasAttribute('data-ae-protected-feeds'),ss139TracePlaces,signal),
    diagnose:ss139PlaceCheck?ss139ReportDiagnostic:undefined,
    countries:DATA.countries.countries, culturalDestinations:SS69_LINKS, cameraApi:ssLiveviewApi,
+   securityScope:(country,place,entry)=>ss109Relevant(entry.title)?ss139NewsScope(country,entry,place.name,place.admin1):'',
+
    checklist:values=>{
      const days=(Date.parse(values.end)-Date.parse(values.start))/86400000;
      const l=['de','en','fr','it'].includes(appLang)?appLang:'en';
@@ -3845,6 +3847,7 @@ html.ss95-keyboard .shell{height:var(--ss95-vh)!important;min-height:0!important
 #screen.ss-home-screen .ae-home-partner{display:flex;align-items:center;justify-content:space-between;gap:8px;
  margin:2px 0;padding:3px 8px;border:1px solid #d9c492;border-radius:8px;background:#f6edd8;color:#5e4b29;font-size:10px;min-height:19px}
 #screen.ss-home-screen .ae-home-partner small{font-weight:700;font-size:inherit}
+#screen.ss-home-screen .ae-home-partner :is(span,a){color:#5e4b29;font-size:inherit}
 :is(#ss53-home-news,#newsMount) .ss75-alert{text-decoration:none}
 :is(#ss53-home-news,#newsMount) .ss75-alert b{text-decoration:none}
 @media(max-width:500px) and (max-height:800px){
@@ -3859,6 +3862,13 @@ html.ss95-keyboard .shell{height:var(--ss95-vh)!important;min-height:0!important
  #screen.ss-home-screen .ss53-tip{padding-block:3px}
 }
 @media(max-width:360px) and (max-height:700px){
+ #screen.ss-home-screen .hero{padding-block:3px}
+ #screen.ss-home-screen .hero h1{font-size:16px;line-height:1.12}
+ #screen.ss-home-screen .hero .hero-actions{margin-block:2px 0;gap:3px}
+ #screen.ss-home-screen .ss53-daily #ss53-home-news{padding-block:1px 2px}
+ #screen.ss-home-screen .ss53-daily #ss53-home-news .ss75-alert{min-height:31px;padding-block:1px;line-height:1.1;gap:1px}
+ #screen.ss-home-screen .ss53-daily #ss53-home-news .ae-news-source{line-height:1.05}
+ #screen.ss-home-screen .ss50-home-details{margin-block:1px}
  #screen.ss-home-screen .quick-card[data-go="ai"] strong{font-size:9px;overflow-wrap:normal}
  #screen.ss-home-screen .quick-card{padding-block:2px}
  #screen.ss-home-screen .ss53-daily .ss53-meta{font-size:9px;line-height:1.12}

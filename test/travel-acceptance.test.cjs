@@ -22,6 +22,10 @@ async function run(host, tier, reportResponses) {
       if (path.endsWith('/access')) return new Response(null, {status: 204});
       if (path.endsWith('/entitlements')) return Response.json({tier});
       if (path.endsWith('/health')) return Response.json({ai: true, subject: 'private'});
+      if (path.endsWith('/assistant/ask')) {
+        assert.equal(body.consent,true);
+        return Response.json({parts:[{text:'private assistant text'}],checked_at:new Date().toISOString()});
+      }
       if (path.endsWith('/weather')) return tier === 'premium'
         ? Response.json({days: [{date: body.start, min: 0, max: 5, rain: 0}]})
         : Response.json({error: 'premium_required'}, {status: 403});
@@ -54,6 +58,7 @@ test('signed-in premium distinguishes a fresh result from a cache hit', async ()
     {status: 200, body: {text: 'private text', created, cached: false}}
   ]);
   assert.equal(result.checks.report.generated, true);
+  assert.equal(result.checks.assistant.generated, true);
   assert.equal(result.checks.weather.numeric, true);
   assert.equal(result.checks.analytics.beaconMarker, true);
   assert.deepEqual(calls.filter(([path]) => path.endsWith('/report')).map(([, body]) => body.profile),

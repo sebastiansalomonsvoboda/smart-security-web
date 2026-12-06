@@ -752,25 +752,32 @@
     }
     return feed('news.json');
   }
-  function localityNews(data,place,lang){
-    const country=data?.countries?.[place.country_code];
-    const locality=fold(place.name);
-    if(!locality) return [];
-    const locales=lang==='de'?['de','en']:['en','de'];
-    const now=Date.now();
-    const seen=new Set();
-    return locales.flatMap(locale=>country?.languages?.[locale]?.items || [])
-      .filter(entry=>url(entry.url)&&entry.title&&entry.source&&Number.isFinite(Date.parse(entry.published))&&
-        now-Date.parse(entry.published)<=7*86400000&&Date.parse(entry.published)<=now+300000&&
-        (' '+fold(entry.title)+' ').includes(' '+locality+' '))
-      .sort((left,right)=>Date.parse(right.published)-Date.parse(left.published))
-      .filter(entry=>{
+  function localityNews(data,place,lang,country,scopeFor){
+    if(!country||!scopeFor)return [];
+    const block=data?.countries?.[place.country_code]?.languages;
+    const locales=[...new Set([lng(lang),'en','de'])];
+    const now=Date.now(),seen=new Set();
+    const labels={
+      national:['National','National','National','Nazionale'],
+      regional:['Regional','Regional','Régional','Regionale'],
+      local:['Lokal','Local','Local','Locale']
+    };
+    const languageIndex=['de','en','fr','it'].indexOf(lng(lang));
+    const matches=locales.flatMap(locale=>block?.[locale]?.items||[])
+      .filter(entry=>url(entry.url)&&typeof entry.title==='string'&&entry.source&&Number.isFinite(Date.parse(entry.published))&&
+        now-Date.parse(entry.published)<=7*86400000&&Date.parse(entry.published)<=now+300000)
+      .map(entry=>({entry,scope:scopeFor(country,place,entry)})).filter(row=>labels[row.scope])
+      .sort((a,b)=>Date.parse(b.entry.published)-Date.parse(a.entry.published))
+      .filter(({entry})=>{
         const identity=fold(entry.title);
-        if(seen.has(identity)||seen.has(entry.url)) return false;
-        seen.add(identity);
-        seen.add(entry.url);
-        return true;
-      }).slice(0,5).map(entry=>({...item(entry.title,entry.source,entry.url,entry.published),quality:'press',asOf:'published'}));
+        if(seen.has(identity)||seen.has(entry.url))return false;
+        seen.add(identity);seen.add(entry.url);return true;
+      });
+    return Object.keys(labels).flatMap(scope=>{
+      const entry=matches.find(row=>row.scope===scope)?.entry;
+      return entry?[{...item(labels[scope][languageIndex]+' · '+entry.title,entry.source,entry.url,entry.published),
+        quality:'press',asOf:'published'}]:[];
+    });
   }
   function emergencyEntries(country,lang){
     if(!country?.emergency_verified||!url(country.source)) return [];
@@ -785,7 +792,7 @@
     const isUK=country.code==='GB';
     const href=isUK?'https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers':country.source;
     const entries=[...grouped].map(([phone,roles])=>reference(phone+' · '+roles.join(' / '),
-      isUK?'GOV.UK':'SMART SECURITY',href,isUK?verifiedReferences:country.checked_on,isUK?'documented':null));
+      isUK?'GOV.UK':'ALPINE EYE SECURITY',href,isUK?verifiedReferences:country.checked_on,isUK?'documented':null));
     if(isUK&&!grouped.has('112')) entries.push(reference('112 · '+labels[0],'GOV.UK',href));
     return entries;
   }
@@ -816,16 +823,16 @@
       const level = levels[lng(lang)][row?.level];
       return row && level && url(row.url) ? [item(level, name === 'CA' ? 'Travel.gc.ca' : 'Smartraveller',row.url,row.updated)] : [];
     });
-    const localNews = localityNews(news.value,place,lang);
+    const country = root.ss135Bridge.countries.find(c => c.code === code);
+    const localNews = localityNews(news.value,place,lang,country,root.ss135Bridge.securityScope);
     const cameraItems = (cameras.value?.webcams || []).slice(0,6).map(camera => {
       const entry = item(camera.title,camera.providerName || 'Windy',camera.urls?.detail,camera.lastUpdatedOn);
       const preview = url(camera.images?.current?.preview || camera.images?.current?.icon);
       if (preview && new URL(preview).hostname === 'imgproxy.windy.com') entry.preview = preview;
       return entry;
     });
-    const country = root.ss135Bridge.countries.find(c => c.code === code);
     const emergency = emergencyEntries(country,lang);
-    const check = root.ss135Bridge.checklist(values).map(text => item(text,'SMART SECURITY','',now));
+    const check = root.ss135Bridge.checklist(values).map(text => item(text,'ALPINE EYE SECURITY','',now));
     const weatherDays = (Array.isArray(weather.value?.days) ? weather.value.days : []).filter(day=>
       /^\d{4}-\d{2}-\d{2}$/.test(day?.date) && day.date>=values.start && day.date<=values.end &&
       [day.min,day.max,day.rain].every(Number.isFinite) && day.min<=day.max && day.rain>=0);
@@ -846,7 +853,7 @@
     const fares=london?[
       {...reference(copy(lang,'taxi'),'Transport for London','https://content.tfl.gov.uk/taxi-fare-card-2026.pdf','2026-04-25'),asOf:'effective'},
       reference(copy(lang,'uber'),'Uber','https://www.uber.com/global/en/price-estimate/')
-    ]:[];
+    ]:[reference(copy(lang,'uber'),'Uber','https://www.uber.com/global/en/price-estimate/')];
     const nationalReferences=key=>officialItems.map(entry=>({...entry,text:copy(lang,key),quality:'documented'}));
     const hospitals=london?[
       reference(copy(lang,'nhs'),'NHS',
