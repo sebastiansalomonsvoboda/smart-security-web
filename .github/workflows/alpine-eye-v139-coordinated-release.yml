@@ -1,0 +1,90 @@
+name: Protected V139 coordinated backend and web
+on:
+  push:
+    branches: [v135-deployment-automation]
+permissions:
+  contents: read
+env:
+  WEB_REF: ab6e5f83fbbc21d435d90add39d27506e0c933a5
+  BACKEND_REF: a3b9600ceaf7038dd160053c1331d62671debee9
+jobs:
+  validate:
+    if: github.event.head_commit.message == 'Review coordinated V139 Travel Report release behind Access'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.WEB_REF }}
+          path: web
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Validate the deployment driver and pinned web candidate
+        run: |
+          set -euo pipefail
+          node --check automation/v139-coordinated-release.mjs
+          node --test automation/v139-coordinated-release.test.mjs
+          test "$(git -C web rev-parse HEAD)" = "$WEB_REF"
+          cd web
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright@1.58.2
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps webkit
+          V139_WEBKIT=1 V139_REAL_PROVIDER_FIXTURE=1 node --test test/*.test.cjs
+          env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --public-visitor
+          node automation/v139-visitor-preflight.mjs check
+          cmp icons/ALPINE_EYE_Master.svg staging/.visitor-assets/icons/ALPINE_EYE_Master.svg
+          npx --yes wrangler@4.170.0 deploy --dry-run --outdir "$RUNNER_TEMP/web-dry-run" --config staging/wrangler.v139-visitor.toml
+          cd ..
+          node --test automation/v139-public-candidate.test.mjs
+          node automation/v139-login-branding-check.mjs
+
+  release:
+    name: Review the paired backend and web release behind Access
+    needs: validate
+    environment: alpine-eye-protected
+    concurrency:
+      group: alpine-eye-security-domain-push
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.WEB_REF }}
+          path: web
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: sebastiansalomonsvoboda/smart-security-ai
+          ref: ${{ env.BACKEND_REF }}
+          token: ${{ secrets.ALPINE_EYE_BACKEND_READ_TOKEN }}
+          path: backend
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Confirm immutable candidates, test backend and rebuild web
+        run: |
+          set -euo pipefail
+          test "$(git -C web rev-parse HEAD)" = "$WEB_REF"
+          test "$(git -C backend rev-parse HEAD)" = "$BACKEND_REF"
+          npm ci --prefix backend/v135 --no-audit --no-fund
+          npm test --prefix backend/v135
+          cd web
+          env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --public-visitor
+          node automation/v139-visitor-preflight.mjs check
+      - name: Verify rollback and protections, then activate backend followed by web
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
+          ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+        run: node automation/v139-coordinated-release.mjs
