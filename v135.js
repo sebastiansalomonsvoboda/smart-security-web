@@ -335,6 +335,69 @@
     fr:['Créer le rapport','Sélectionnez les deux lieux parmi les résultats.','Sélectionné','Chargement des recommandations IA…','Les recommandations IA sont momentanément indisponibles.'],
     it:['Crea rapporto','Seleziona entrambi i luoghi tra i risultati.','Selezionato','Caricamento dei consigli IA…','I consigli IA non sono al momento disponibili.']
   };
+  const reportCopy = {
+    de:{
+      login:'Für KI-Empfehlungen erneut anmelden.', premium:'KI-Empfehlungen setzen eine serverseitige PREMIUM-Berechtigung voraus.',
+      limit:'Das KI-Kontingent ist derzeit ausgeschöpft.', denied:'KI-Anfrage abgelehnt. Der Basisbericht ist verfügbar.',
+      warnings:'Amtliche Unwetterwarnungen', warningPage:'Aktuelle Warnungen direkt prüfen (London und Südostengland).',
+      warningsEmpty:'Der regionale Feed enthielt zum Abrufzeitpunkt keine Warnungen. Vor der Reise erneut prüfen.',
+      partial:'Prognose nur für die aufgeführten Tage.', outside:'Für den Reisezeitraum sind keine Prognosetage bestätigt.',
+      forecast:'Offizielle Wettervorhersage direkt öffnen.', checked:'Geprüft', published:'Veröffentlicht', effective:'Gültig ab',
+      weatherUnavailable:'Wetterdaten konnten nicht bestätigt werden.', warningsUnavailable:'Warnungen konnten über den Feed nicht bestätigt werden.',
+      documented:'Offizielle Referenz', provider:'Anbieterprognose', press:'Medienbericht · Ortsbezug über Titel',
+      emergency:['Allgemeiner Notruf','Polizei','Feuerwehr','Rettungsdienst'],
+      nhs:'Notaufnahmen im NHS-Verzeichnis suchen. NHS 111 hilft in England bei dringenden medizinischen Fragen.',
+      taxi:'Richtwert für ein Londoner Black Cab zwischen Heathrow und der Innenstadt: £70–£120. Der Taxameterpreis kann abweichen.',
+      uber:'Individuelle Uber-Schätzung beim Anbieter abrufen. Der Preis hängt von der konkreten Fahrt ab.',
+      culture:'In der Londoner U-Bahn rechts auf der Rolltreppe stehen und Fahrgäste zuerst aussteigen lassen.'
+    },
+    en:{
+      login:'Sign in again to request AI recommendations.', premium:'AI recommendations require a server-verified PREMIUM entitlement.',
+      limit:'The AI allowance is currently exhausted.', denied:'The AI request was declined. The base report is available.',
+      warnings:'Official severe weather warnings', warningPage:'Check current warnings directly for London and South East England.',
+      warningsEmpty:'The regional feed contained no warnings when checked. Check again before travelling.',
+      partial:'The forecast covers the listed dates only.', outside:'No forecast dates are confirmed for this trip.',
+      forecast:'Open the official weather forecast.', checked:'Checked', published:'Published', effective:'Effective from',
+      weatherUnavailable:'Weather data could not be verified.', warningsUnavailable:'Warnings could not be verified through the feed.',
+      documented:'Official reference', provider:'Provider forecast', press:'Media report · location matched by headline',
+      emergency:['General emergency','Police','Fire','Ambulance'],
+      nhs:'Find emergency departments in the NHS directory. NHS 111 provides urgent medical advice in England.',
+      taxi:'Indicative London black cab fare between Heathrow and central London: £70–£120. The metered fare may vary.',
+      uber:'Check Uber for an individual estimate. Prices depend on the specific journey.',
+      culture:'On the London Underground, stand on the right of escalators and let passengers off before boarding.'
+    },
+    fr:{
+      login:'Reconnectez-vous pour demander des recommandations IA.', premium:'Les recommandations IA nécessitent un droit PREMIUM vérifié par le serveur.',
+      limit:'Le quota IA est actuellement épuisé.', denied:'La demande IA a été refusée. Le rapport de base reste disponible.',
+      warnings:'Alertes météo officielles', warningPage:'Consulter les alertes actuelles pour Londres et le sud-est de l’Angleterre.',
+      warningsEmpty:'Aucune alerte ne figurait dans le flux régional lors de sa consultation. Vérifiez à nouveau avant le départ.',
+      partial:'Prévisions limitées aux dates indiquées.', outside:'Aucune date de prévision confirmée pour ce séjour.',
+      forecast:'Ouvrir les prévisions météo officielles.', checked:'Consulté', published:'Publié', effective:'Applicable dès le',
+      weatherUnavailable:'Les données météo n’ont pas pu être confirmées.', warningsUnavailable:'Le flux n’a pas permis de confirmer les alertes.',
+      documented:'Source officielle', provider:'Prévision du fournisseur', press:'Article de presse · lieu repéré dans le titre',
+      emergency:['Urgences générales','Police','Pompiers','Ambulance'],
+      nhs:'Trouvez les services d’urgence dans l’annuaire NHS. En Angleterre, le NHS 111 fournit des conseils médicaux urgents.',
+      taxi:'Prix indicatif d’un taxi noir entre Heathrow et le centre de Londres : 70 à 120 £. Le montant au compteur peut varier.',
+      uber:'Consultez Uber pour une estimation personnalisée. Le prix dépend du trajet.',
+      culture:'Dans le métro londonien, tenez votre droite dans les escalators et laissez descendre les voyageurs avant de monter.'
+    },
+    it:{
+      login:'Accedi di nuovo per richiedere i consigli IA.', premium:'I consigli IA richiedono un diritto PREMIUM verificato dal server.',
+      limit:'La quota IA è al momento esaurita.', denied:'La richiesta IA è stata rifiutata. Il rapporto di base è disponibile.',
+      warnings:'Allerte meteo ufficiali', warningPage:'Consulta le allerte aggiornate per Londra e il sud-est dell’Inghilterra.',
+      warningsEmpty:'Il feed regionale non conteneva allerte al momento della verifica. Controlla di nuovo prima del viaggio.',
+      partial:'Previsioni limitate alle date elencate.', outside:'Nessuna data di previsione confermata per questo viaggio.',
+      forecast:'Apri le previsioni meteo ufficiali.', checked:'Consultato', published:'Pubblicato', effective:'In vigore dal',
+      weatherUnavailable:'Non è stato possibile verificare i dati meteo.', warningsUnavailable:'Non è stato possibile verificare le allerte tramite il feed.',
+      documented:'Fonte ufficiale', provider:'Previsione del fornitore', press:'Articolo di stampa · luogo individuato nel titolo',
+      emergency:['Emergenze generali','Polizia','Vigili del fuoco','Ambulanza'],
+      nhs:'Cerca i pronto soccorso nell’elenco NHS. In Inghilterra NHS 111 fornisce indicazioni mediche urgenti.',
+      taxi:'Stima per un taxi nero tra Heathrow e il centro di Londra: 70–120 £. La tariffa a tassametro può variare.',
+      uber:'Consulta Uber per una stima personalizzata. Il prezzo varia in base al tragitto.',
+      culture:'Nella metropolitana di Londra, resta sulla destra delle scale mobili e lascia scendere i passeggeri prima di salire.'
+    }
+  };
+  const copy = (lang,key) => reportCopy[lng(lang)][key];
   const lock = '<span class="ss135-lock" aria-hidden="true"></span>';
   const field = (label, name, type, attributes = '') => `<label>${label}<input class="city-input" name="${name}" type="${type}" ${attributes}></label>`;
   const button = (label, attrs = '') => `<button class="btn soft" type="button" ${attrs}>${label}</button>`;
@@ -381,7 +444,7 @@
     const cached = recentFeeds.get(name);
     if (cached && Date.now() < cached.expires) return cached.result;
     const entry = { expires:Date.now()+300000, result:null };
-    entry.result = json('./'+name).catch(error => {
+    entry.result = json(name.startsWith('/') ? name : './'+name).catch(error => {
       if (recentFeeds.get(name) === entry) recentFeeds.delete(name);
       throw error;
     });
@@ -404,7 +467,7 @@
       let response;
       try {
         response = await fetchWithTimeout('/api/v135/report', {
-          method:'POST', credentials:'same-origin',
+          method:'POST', credentials:'same-origin', redirect:'manual',
           headers:{'Content-Type':'application/json'}, body:payload
         },Math.max(1,Math.ceil(deadline-performance.now())));
       } catch (error) {
@@ -412,7 +475,16 @@
       }
       if (response?.ok && response.status !== 202) return response.json();
       if (response && response.status !== 202 &&
-          (![502,503,504].includes(response.status) || ++transientRetries > 1)) throw Error(String(response.status));
+          (![502,503,504].includes(response.status) || ++transientRetries > 1)) {
+        if (response.type==='opaqueredirect' || response.status===401 ||
+            (response.status>=300 && response.status<400)) throw Error('report_login');
+        if (response.status===429) throw Error('report_limit');
+        if (response.status===403) {
+          const detail=await response.json().catch(()=>null);
+          throw Error(detail?.error==='premium_required'?'report_premium':'report_denied');
+        }
+        throw Error('report_unavailable');
+      }
       const seconds = Number(response?.headers.get('Retry-After')) || 1;
       await new Promise(resolve => setTimeout(resolve,
         Math.max(0,Math.min(3000,Math.max(1000,seconds*1000),deadline-performance.now()))));
@@ -424,13 +496,17 @@
       ${item.preview && url(item.href) ? `<a href="${escape(url(item.href))}" target="_blank" rel="noopener noreferrer"><img class="ss135-preview" src="${escape(item.preview)}" alt="${escape(item.text)}" loading="lazy"></a>` : ''}
       <small class="ss135-source">${t(lang,'source')}:
       ${url(item.href) ? `<a href="${escape(url(item.href))}" target="_blank" rel="noopener noreferrer">${escape(item.source)}</a>` : escape(item.source)}
-      · ${escape(dt(item.update, lang))}</small></li>`).join('');
+      ${item.asOf ? ' · '+escape(copy(lang,item.asOf))+ ' ' : ' · '}
+      ${escape(/^\d{4}-\d{2}-\d{2}$/.test(item.update) ? item.update : dt(item.update,lang))}${item.quality ? ' · '+escape(copy(lang,item.quality)) : ''}</small></li>`).join('');
   }
   function sectionBody(section,report,lang){
-    if(section.items.length)return `<ul class="ss135-pre">${sources(section.items,lang)}</ul>`;
-    const text=section.id==='ai'&&report.aiState==='pending'?reportLabels[lng(lang)][3]:
-      section.id==='ai'&&report.aiState==='unavailable'?reportLabels[lng(lang)][4]:t(lang,'missing');
-    return `<p>${text}</p>`;
+    const aiStates={report_login:'login',report_premium:'premium',report_limit:'limit',report_denied:'denied'};
+    const aiText=section.id==='ai' && (aiStates[report.aiState] ? copy(lang,aiStates[report.aiState]) :
+      report.aiState==='pending'?reportLabels[lng(lang)][3]:
+      report.aiState==='unavailable'?reportLabels[lng(lang)][4]:null);
+    const content=section.items.length ? `<ul class="ss135-pre">${sources(section.items,lang)}</ul>` :
+      `<p>${escape(aiText || (section.note ? copy(lang,section.note) : t(lang,'missing')))}</p>`;
+    return content+(section.items.length&&section.note ? `<p>${escape(copy(lang,section.note))}</p>` : '');
   }
   function draw(root, report, lang) {
     root.parentElement.querySelector('.ss135-report')?.remove();
@@ -441,8 +517,8 @@
       <small>${t(lang,'created')} · ${escape(dt(report.created,lang))}</small>
       ${report.preview ? `<p>${t(lang,'preview')}</p>` : ''}
       ${report.stay ? `<p>${t(lang,'accommodation')} · ${escape(report.stay)}</p>` : ''}${report.preferences ? `<p>${t(lang,'preferences')} · ${escape(report.preferences)}</p>` : ''}
-      ${report.sections.map(section => `<article data-ss135-section="${escape(section.id)}"><h3>${t(lang,section.id)}</h3>${sectionBody(section,report,lang)}
-      ${section.id === 'safety' && section.items.length ? '<p>' + t(lang,'nationalOnly') + '</p>' : section.id === 'webcams' ? button('LIVE VIEW','data-ss135-camera') : section.id === 'weather' && section.items.length ? '<p>' + t(lang,'noWeatherWarning') + '</p>' : ''}</article>`).join('')}
+      ${report.sections.map(section => `<article data-ss135-section="${escape(section.id)}"><h3>${t(lang,section.id) || copy(lang,section.id)}</h3>${sectionBody(section,report,lang)}
+      ${['safety','official'].includes(section.id) && section.items.length ? '<p>' + t(lang,'nationalOnly') + '</p>' : section.id === 'webcams' ? button('LIVE VIEW','data-ss135-camera') : ''}</article>`).join('')}
       <p><small>${t(lang,'reportNotice')}</small></p>
       <div class="ss135-actions">${button(t(lang,'save'),'data-ss135-save')}${button(t(lang,'share'),'data-ss135-share')}${button(t(lang,'print'),'data-ss135-print')}</div>`;
     root.after(node);
@@ -477,17 +553,20 @@
   }
   async function enrichReport(root,report,values,lang){
     const section=report.sections.find(value=>value.id==='ai');
-    let response;
+    let response,failure='unavailable';
     try{
       if(!report.preview)response=await reportGrant({
         country:report.place.country_code,city:report.place.name,start:report.start,end:report.end,
         lang:lng(lang),ai:true,profile:values.profile
       });
-    }catch(error){root.ss135Bridge.diagnose?.('report_ai',error);}
+    }catch(error){
+      if(['report_login','report_premium','report_limit','report_denied'].includes(error.message)) failure=error.message;
+      root.ss135Bridge.diagnose?.('report_ai',error);
+    }
     if(typeof response?.text==='string'&&response.text.trim()){
       section.items=[item(response.text,'AE INTELLIGENCE','',response.created)];
       report.aiState='ready';
-    }else report.aiState='unavailable';
+    }else report.aiState=failure;
     if(root.isConnected&&root.ss135ReportId===report.id){
       root.nextElementSibling?.querySelector('[data-ss135-section="ai"]')?.lastElementChild
         ?.replaceWith(document.createRange().createContextualFragment(sectionBody(section,report,lang)));
@@ -578,12 +657,93 @@
     window.addEventListener('pageshow',event=>{if(event.persisted) void recheckReportSession();});
   }
   const item = (text, source, href, update) => ({ text, source, href, update });
+  const metOfficeWarnings='https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings';
+  const verifiedReferences='2026-12-06';
+  const reference=(text,source,href,update=verifiedReferences,quality='documented') =>
+    ({...item(text,source,href,update),quality,asOf:'checked'});
+  function londonDestination(place){
+    return place.country_code==='GB' && /^london$/i.test(place.name) &&
+      place.latitude>=51.25 && place.latitude<=51.75 && place.longitude>=-0.55 && place.longitude<=0.35;
+  }
+  async function londonWarnings(lang){
+    const response=await fetchWithTimeout('/api/news-rss?source=met-office-london',
+      {credentials:'same-origin',redirect:'error',cache:'no-store'},8000);
+    if(!response.ok) throw Error('warning_feed');
+    const document=new DOMParser().parseFromString(await response.text(),'application/xml');
+    const channel=document.querySelector('rss > channel');
+    if(document.querySelector('parsererror') || !channel?.querySelector('title')?.textContent.trim()){
+      throw Error('warning_format');
+    }
+    const entries=[...channel.querySelectorAll('item')];
+    const items=entries.flatMap(entry=>{
+      const headline=entry.querySelector('title')?.textContent.trim();
+      const href=url(entry.querySelector('link')?.textContent.trim());
+      const published=entry.querySelector('pubDate')?.textContent.trim();
+      if(!headline||!href||!Number.isFinite(Date.parse(published))) return [];
+      const target=new URL(href);
+      if(target.protocol!=='https:'||target.hostname!=='weather.metoffice.gov.uk'||
+         !target.pathname.startsWith('/warnings-and-advice/uk-warnings')) return [];
+      return [{...item(headline,'Met Office',href,published),quality:'documented',asOf:'published'}];
+    }).slice(0,8);
+    return {items,note:entries.length===0?'warningsEmpty':undefined,checked:new Date().toISOString()};
+  }
+  const fold = value => String(value??'').normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  async function reportNews(configured){
+    if(configured && location.pathname==='/app') {
+      try{
+        const published=await feed('/api/news-rss?source=published');
+        if(published?.version===1&&published.countries&&Number.isFinite(Date.parse(published.fetched_at))) return published;
+      }catch{ /* The packaged snapshot is independently available. */ }
+    }
+    return feed('news.json');
+  }
+  function localityNews(data,place,lang){
+    const country=data?.countries?.[place.country_code];
+    const locality=fold(place.name);
+    if(!locality) return [];
+    const locales=lang==='de'?['de','en']:['en','de'];
+    const now=Date.now();
+    const seen=new Set();
+    return locales.flatMap(locale=>country?.languages?.[locale]?.items || [])
+      .filter(entry=>url(entry.url)&&entry.title&&entry.source&&Number.isFinite(Date.parse(entry.published))&&
+        now-Date.parse(entry.published)<=7*86400000&&Date.parse(entry.published)<=now+300000&&
+        (' '+fold(entry.title)+' ').includes(' '+locality+' '))
+      .sort((left,right)=>Date.parse(right.published)-Date.parse(left.published))
+      .filter(entry=>{
+        const identity=fold(entry.title);
+        if(seen.has(identity)||seen.has(entry.url)) return false;
+        seen.add(identity);
+        seen.add(entry.url);
+        return true;
+      }).slice(0,5).map(entry=>({...item(entry.title,entry.source,entry.url,entry.published),quality:'press',asOf:'published'}));
+  }
+  function emergencyEntries(country,lang){
+    if(!country?.emergency_verified||!url(country.source)) return [];
+    const grouped=new Map();
+    const labels=copy(lang,'emergency');
+    for(const [i,key] of ['general','police','fire','ambulance'].entries()){
+      const phone=String(country[key]??'').trim();
+      if(!phone) continue;
+      if(!grouped.has(phone)) grouped.set(phone,[]);
+      grouped.get(phone).push(labels[i]);
+    }
+    const isUK=country.code==='GB';
+    const href=isUK?'https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers':country.source;
+    const entries=[...grouped].map(([phone,roles])=>reference(phone+' · '+roles.join(' / '),
+      isUK?'GOV.UK':'SMART SECURITY',href,isUK?verifiedReferences:country.checked_on,isUK?'documented':null));
+    if(isUK&&!grouped.has('112')) entries.push(reference('112 · '+labels[0],'GOV.UK',href));
+    return entries;
+  }
   async function report(root, values, place, lang) {
     const params = new URLSearchParams({ lat:place.latitude, lon:place.longitude, radius:10 });
     const configured = (await configuration())?.api === '/api/v135';
-    const [official, news, cameras, weather] = await Promise.allSettled([
-      feed('multi-advisories.json'), feed('news.json'), json(root.ss135Bridge.cameraApi + '/cameras?' + params),
-      configured ? api('/weather','POST',{lat:place.latitude,lon:place.longitude,start:values.start,end:values.end}) : Promise.resolve(null)
+    const london=londonDestination(place);
+    const requestWeather=configured && values.start<=new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+    const [official, news, cameras, weather, warnings] = await Promise.allSettled([
+      feed('multi-advisories.json'), reportNews(configured), json(root.ss135Bridge.cameraApi + '/cameras?' + params),
+      requestWeather ? api('/weather','POST',{lat:place.latitude,lon:place.longitude,start:values.start,end:values.end}) : null,
+      london && location.pathname==='/app' ? londonWarnings(lang) : null
     ]);
     const now = new Date().toISOString();
     const code = place.country_code;
@@ -598,10 +758,7 @@
       const level = levels[lng(lang)][row?.level];
       return row && level && url(row.url) ? [item(level, name === 'CA' ? 'Travel.gc.ca' : 'Smartraveller',row.url,row.updated)] : [];
     });
-    const localNews = (news.value?.countries?.[code]?.languages?.[lang === 'de' ? 'de' : 'en']?.items || [])
-      .filter(x => url(x.url) && Number.isFinite(Date.parse(x.published)) && Date.now() - Date.parse(x.published) <= 7*86400000 &&
-        Date.parse(x.published) <= Date.now() + 300000 && String(x.title).toLocaleLowerCase().includes(place.name.toLocaleLowerCase()))
-      .slice(0,5).map(x => item(x.title,x.source,x.url,x.published));
+    const localNews = localityNews(news.value,place,lang);
     const cameraItems = (cameras.value?.webcams || []).slice(0,6).map(camera => {
       const entry = item(camera.title,camera.providerName || 'Windy',camera.urls?.detail,camera.lastUpdatedOn);
       const preview = url(camera.images?.current?.preview || camera.images?.current?.icon);
@@ -609,16 +766,43 @@
       return entry;
     });
     const country = root.ss135Bridge.countries.find(c => c.code === code);
-    const emergency = country?.emergency_verified && url(country.source)
-      ? [item([country.general,country.police,country.fire,country.ambulance].filter(Boolean).join(' · '),'SMART SECURITY',country.source,country.checked_on)]
-      : [];
+    const emergency = emergencyEntries(country,lang);
     const check = root.ss135Bridge.checklist(values).map(text => item(text,'SMART SECURITY','',now));
-    const weatherItems = (weather.value?.days || []).map(x => item(
+    const weatherDays = (Array.isArray(weather.value?.days) ? weather.value.days : []).filter(day=>
+      /^\d{4}-\d{2}-\d{2}$/.test(day?.date) && day.date>=values.start && day.date<=values.end &&
+      [day.min,day.max,day.rain].every(Number.isFinite) && day.min<=day.max && day.rain>=0);
+    const weatherItems = weatherDays.map(x=>({...item(
       x.date + ' · ' + x.min + '–' + x.max + ' °C · ' + x.rain + ' mm',
-      'Open-Meteo', 'https://open-meteo.com/', weather.value.checked));
-    const sections = [['safety',officialItems.slice(0,1)],['official',officialItems],['news',localNews],['weather',weatherItems],['fares',[]],['webcams',cameraItems],['hospitals',[]],['emergency',emergency],['culture',[]],['ai',[]],['checklist',check]];
+      'Open-Meteo','https://open-meteo.com/',weather.value.checked),quality:'provider',asOf:'checked'}));
+    const expectedDays=1+Math.round((Date.parse(values.end)-Date.parse(values.start))/86400000);
+    const weatherNote=weatherItems.length
+      ? (new Set(weatherDays.map(day=>day.date)).size<expectedDays ? 'partial' : undefined)
+      : ((!requestWeather&&configured)||Array.isArray(weather.value?.days) ? 'outside' : 'weatherUnavailable');
+    if(london && !weatherItems.length) weatherItems.push(reference(copy(lang,'forecast'),'Met Office',
+      'https://weather.metoffice.gov.uk/forecast/gcpvj0v07'));
+    const warningItems=warnings.value?.items || [];
+    if(london) warningItems.push(reference(copy(lang,'warningPage'),'Met Office',metOfficeWarnings,
+      warnings.value?.checked || verifiedReferences));
+    const fares=london?[
+      {...reference(copy(lang,'taxi'),'Transport for London','https://content.tfl.gov.uk/taxi-fare-card-2026.pdf','2026-04-25'),asOf:'effective'},
+      reference(copy(lang,'uber'),'Uber','https://www.uber.com/global/en/price-estimate/')
+    ]:[];
+    const hospitals=london?[
+      reference(copy(lang,'nhs'),'NHS',
+        'https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/find-urgent-and-emergency-care-services/'),
+      reference('St Thomas’ Hospital · A&E · Westminster Bridge Road, London SE1 7EH',
+        'Guy’s and St Thomas’ NHS Foundation Trust','https://www.guysandstthomas.nhs.uk/our-services/emergency-department')
+    ]:[];
+    const culture=london?[reference(copy(lang,'culture'),'Visit London',
+      'https://www.visitlondon.com/traveller-information/getting-around-london/london-tube')]:[];
+    const sections = [
+      ['official',officialItems],['news',localNews],
+      ['weather',weatherItems,weatherNote],['warnings',warningItems,warnings.value?.note || (london&&!warningItems.some(entry=>entry.asOf==='published')?'warningsUnavailable':undefined)],
+      ['fares',fares],['webcams',cameraItems],['hospitals',hospitals],['emergency',emergency],
+      ['culture',culture],['ai',[]],['checklist',check]
+    ];
     return { id:crypto.randomUUID(), place, destination:title(place), origin:values.origin, stay:values.stay, preferences:values.preferences,
-      start:values.start, end:values.end, created:now, preview:!configured, sections:sections.map(([id,items]) => ({id,items})) };
+      start:values.start, end:values.end, created:now, preview:!configured, sections:sections.map(([id,items,note]) => ({id,items,note})) };
   }
   async function alerts(root, lang) {
     const host = root.querySelector('[data-ss135-history]');
@@ -797,6 +981,7 @@
         if(values.ai==='on')result.aiState='pending';
         draft=result;
         draw(root,result,lang);
+        root.nextElementSibling.scrollIntoView({block:'start'});
         status.textContent='';
         if(values.ai==='on')void enrichReport(root,result,values,lang);
       }catch(error){

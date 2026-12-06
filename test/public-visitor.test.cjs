@@ -423,12 +423,29 @@ test('returning V139 tabs load a new build without clearing storage or reloading
   }finally{await browser.close();}
 });
 
-test('iPhone form diagnostic submits its real GET through the Worker to a live geocoder',{
-  skip:!process.env.V139_REAL_PROVIDER_FIXTURE
-},async()=>{
+test('iPhone Zürich–London report uses independent lookups, official sources and encrypted storage',async()=>{
   const {stagingWorker}=await import('../staging/worker.mjs');
   const origin='https://security.alpine-eye.com';
-  const worker=stagingWorker();
+  const today=offset=>new Date(Date.now()+offset*86400000).toISOString().slice(0,10);
+  let warningsMode='available';
+  const worker=stagingWorker(async (url,options)=>{
+    assert.equal(options.headers.Cookie,undefined);
+    assert.equal(options.headers['Cf-Access-Jwt-Assertion'],undefined);
+    if(url.hostname==='weather.metoffice.gov.uk'){
+      assert.equal(url.pathname,'/public/data/PWSCache/WarningsRSS/Region/se');
+      if(warningsMode==='failed') return new Response(null,{status:503});
+      const alert=warningsMode==='available'?`<item><title>Fixture weather warning</title>
+        <link>https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings#fixture</link>
+        <pubDate>${new Date().toUTCString()}</pubDate></item>`:'';
+      return new Response('<rss version="2.0"><channel><title>London &amp; South East England</title>'+alert+'</channel></rss>',
+        {headers:{'Content-Type':'application/rss+xml'}});
+    }
+    if(process.env.V139_REAL_PROVIDER_FIXTURE) return fetch(url,options);
+    const london=url.searchParams.get('name')==='London';
+    const result=london?{name:'London',country:'United Kingdom',country_code:'GB',latitude:51.5072,longitude:-0.1276}:
+      {name:'Zürich',country:'Switzerland',country_code:'CH',latitude:47.38,longitude:8.54};
+    return Response.json({results:[result]});
+  });
   const env={ALPINE_PUBLIC_BROWSE:'true',INTELLIGENCE:{async fetch(req){
     return new Response(null,{status:req.headers.get('X-V135-Access-Assertion')==='browser-fixture'?204:401});
   }}};
@@ -440,19 +457,26 @@ test('iPhone form diagnostic submits its real GET through the Worker to a live g
       localStorage.setItem('ss-lang','de');
     });
     const scope='a'.repeat(43),key=Buffer.alloc(32,7).toString('base64url');
-    let reportCalls=0,denyAI=false;
+    let reportCalls=0,denyAI=false,weatherCalls=0;
     const requests=[];
     await page.route('**/*',async route=>{
       const url=new URL(route.request().url());
       if(url.origin!==origin)return route.abort();
-      if(url.pathname==='/api/v139/places'){
-        requests.push([route.request().method(),url.searchParams.get('q'),url.searchParams.get('lang')]);
+      if(url.pathname==='/api/v139/places'||url.searchParams.get('source')==='met-office-london'){
+        if(url.pathname==='/api/v139/places')requests.push([route.request().method(),url.searchParams.get('q'),url.searchParams.get('lang')]);
         const result=await worker.fetch(new Request(url,{
           method:route.request().method(),headers:{'Cf-Access-Jwt-Assertion':'browser-fixture'}
         }),env);
         return route.fulfill({status:result.status,headers:Object.fromEntries(result.headers),body:await result.text()});
       }
       if(url.pathname==='/app/report-storage')return route.fulfill({json:{scope,key}});
+      if(url.pathname==='/api/v135/weather'){
+        weatherCalls++;
+        assert.equal(route.request().postDataJSON().start,today(1));
+        return route.fulfill({json:{checked:new Date().toISOString(),days:[
+          {date:today(1),min:5,max:12,rain:1.5},{date:today(15),min:5,max:12,rain:2}
+        ]}});
+      }
       if(url.pathname==='/api/v135/report'){
         reportCalls++;
         const submitted=route.request().postDataJSON();
@@ -482,9 +506,24 @@ test('iPhone form diagnostic submits its real GET through the Worker to a live g
     assert.deepEqual(new Set(trace.filter(row=>row.stage==='place_rendered'&&row.displayed>0).map(row=>row.field)),
       new Set(['origin','destination']));
     assert.ok(requests.every(row=>row[0]==='GET'&&['London','Zürich'].includes(row[1])&&row[2]==='de'));
+    await form.locator('[name=start]').fill(today(1));
+    await form.locator('[name=end]').fill(today(10));
     await form.locator('[type=submit]').click();
-    await page.locator('.ss135-report').getByText(/Zürich|Zurich/).first().waitFor();
+    const generated=page.locator('.ss135-report');
+    const section=name=>generated.locator('[data-ss135-section="'+name+'"]');
+    await generated.getByText(/Zürich|Zurich/).first().waitFor();
     assert.equal(reportCalls,0);
+    assert.equal(weatherCalls,1);
+    assert.match(await section('weather').innerText(),/5–12 °C · 1.5 mm/);
+    assert.match(await section('weather').innerText(),/Prognose nur für die aufgeführten Tage/);
+    assert.doesNotMatch(await section('weather').innerText(),new RegExp(today(15)));
+    assert.match(await section('warnings').innerText(),/Fixture weather warning/);
+    assert.match(await section('fares').innerText(),/£70–£120/);
+    assert.match(await section('hospitals').innerText(),/St Thomas/);
+    assert.equal((await section('emergency').innerText()).match(/999/g)?.length,1);
+    assert.match(await section('emergency').innerText(),/Polizei.*Feuerwehr.*Rettungsdienst/);
+    assert.equal(await generated.evaluate(node=>node.scrollWidth===node.clientWidth),true);
+
     await page.locator('[data-ss135-save]').click();
     await page.locator('[data-ss135-saved] button').filter({hasText:/London/i}).waitFor();
     await form.locator('[name=ai]').check();
@@ -494,8 +533,14 @@ test('iPhone form diagnostic submits its real GET through the Worker to a live g
     await page.locator('[data-ss135-save]').click();
     await page.waitForFunction(()=>document.querySelectorAll('[data-ss135-saved] button').length===4);
     denyAI=true;
+    warningsMode='failed';
+    await form.locator('[name=start]').fill(today(30));
+    await form.locator('[name=end]').fill(today(35));
     await form.locator('[type=submit]').click();
-    await page.locator('.ss135-report').getByText(/KI-Empfehlungen sind derzeit nicht verfügbar/).waitFor();
+    await generated.getByText(/serverseitige PREMIUM-Berechtigung/).waitFor();
+    assert.match(await section('weather').innerText(),/keine Prognosetage/);
+    assert.match(await section('warnings').innerText(),/nicht bestätigt/);
+    assert.equal(weatherCalls,2);
     assert.match(await page.locator('.ss135-report h2').textContent(),/London/i);
     assert.equal(reportCalls,2);
     const address='ae-report-v1:'+scope;

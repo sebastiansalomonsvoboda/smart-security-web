@@ -1,0 +1,43 @@
+name: Validate V139 Travel Report development
+on:
+  push:
+    branches: [dev/v139-travel-report-quality]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Browser regression and protected-build validation
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright@1.58.2
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps webkit
+          export V139_WEBKIT=1
+          export V139_REAL_PROVIDER_FIXTURE=1
+          node --test test/*.test.cjs
+          env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --public-visitor
+          node automation/v139-visitor-preflight.mjs check
+          cmp icons/ALPINE_EYE_Master.svg staging/.visitor-assets/icons/ALPINE_EYE_Master.svg
+      - name: Verify the official London warning feed without Cloudflare credentials
+        run: |
+          node --input-type=module <<'JS'
+          import {visitorFeed} from './staging/visitor-feeds.mjs';
+          const url=new URL('https://security.alpine-eye.com/api/news-rss?source=met-office-london');
+          const response=await visitorFeed(new Request(url),url,fetch);
+          if(!response.ok){
+            const {upstreamStatus,reason}=await response.json();
+            throw Error('Met Office feed check failed: '+response.status+' / '+upstreamStatus+' / '+reason);
+          }
+          if(!/<rss[\s>]/i.test(await response.text())) throw Error('Met Office did not return RSS.');
+          console.log('Official regional Met Office RSS responds via the app’s source adapter.');
+          JS

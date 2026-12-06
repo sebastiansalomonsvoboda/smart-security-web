@@ -24,6 +24,11 @@ function feedTarget(url){
     };
     return null;
   }
+  if(params.size===1&&params.get('source')==='met-office-london') return {
+    target:new URL('https://weather.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/se'),
+    contentType:'application/rss+xml',validType:/^(?:application\/(?:rss\+)?xml|text\/xml)\b/i,
+    maxBytes:256*1024
+  };
   if(params.size===1&&params.get('source')==='published') return {
     target:new URL('https://raw.githubusercontent.com/sebastiansalomonsvoboda/smart-security-web/main/news.json'),
     contentType:'application/json',validType:/^(?:application\/json|text\/plain)\b/i,maxBytes:2*1024*1024

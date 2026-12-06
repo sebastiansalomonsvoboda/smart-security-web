@@ -174,6 +174,7 @@ test('V139 place and news lookups require verified Access and only contact fixed
   const host='https://security.alpine-eye.com';
   const places='/api/v139/places?provider=open-meteo&q=London&lang=de';
   const news='/api/news-rss?q=Winterthur&hl=de-CH&gl=CH&ceid=CH%3Ade';
+  const warnings='/api/news-rss?source=met-office-london';
   const sources=[];
   let fail=false;
   const worker=stagingWorker(async(url,options)=>{
@@ -181,7 +182,7 @@ test('V139 place and news lookups require verified Access and only contact fixed
     assert.equal(options.redirect,'manual');
     assert.deepEqual(Object.keys(options.headers),url.hostname==='news.google.com'?['Accept','User-Agent']:['Accept']);
     if(fail) return new Response('<html>',{headers:{'Content-Type':'text/html'}});
-    return url.hostname==='news.google.com'
+    return ['news.google.com','weather.metoffice.gov.uk'].includes(url.hostname)
       ?new Response('<rss><channel/></rss>',{headers:{'Content-Type':'application/rss+xml'}})
       :Response.json({results:[{name:'London'}]});
   });
@@ -190,7 +191,7 @@ test('V139 place and news lookups require verified Access and only contact fixed
     return new Response(null,{status:req.headers.get('X-V135-Access-Assertion')==='fixture-only'?204:401});
   }}};
   const headers={'Cf-Access-Jwt-Assertion':'fixture-only',Cookie:'unrelated=private'};
-  for(const path of [places,news]){
+  for(const path of [places,news,warnings]){
     assert.ok(!PUBLIC_PATHS.includes(path.split('?')[0]));
     assert.equal((await worker.fetch(new Request(host+path),env)).status,401);
     assert.equal((await worker.fetch(new Request(host+path,{headers:{'Cf-Access-Jwt-Assertion':'rejected'}}),env)).status,401);
@@ -206,10 +207,13 @@ test('V139 place and news lookups require verified Access and only contact fixed
   assert.equal((await geo.json()).results[0].name,'London');
   assert.equal((await worker.fetch(new Request(host+news,{headers}),env)).status,200);
   assert.equal((await worker.fetch(new Request(host+'/api/news-rss?source=published',{headers}),env)).status,200);
+  assert.equal((await worker.fetch(new Request(host+warnings,{headers}),env)).status,200);
+  assert.equal((await worker.fetch(new Request(host+warnings+'&url=https://example.com',{headers}),env)).status,400);
   assert.deepEqual(sources,[
     'https://geocoding-api.open-meteo.com/v1/search?name=London&count=30&language=de',
     'https://news.google.com/rss/search?q=Winterthur&hl=de-CH&gl=CH&ceid=CH%3Ade',
-    'https://raw.githubusercontent.com/sebastiansalomonsvoboda/smart-security-web/main/news.json'
+    'https://raw.githubusercontent.com/sebastiansalomonsvoboda/smart-security-web/main/news.json',
+    'https://weather.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/se'
   ]);
   fail=true;
   const broken=await worker.fetch(new Request(host+news,{headers}),env);
