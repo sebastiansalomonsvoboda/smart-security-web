@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  WEB_REF: 732c7a3c7ba288f345b11734c532b20183f11906
+  WEB_REF: 1594139c5df331df4b644689c31af6b4b6929ad0
 jobs:
   test_web:
     name: Review and deploy the protected Travel Report test only
