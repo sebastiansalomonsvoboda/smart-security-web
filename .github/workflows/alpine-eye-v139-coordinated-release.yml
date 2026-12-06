@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  WEB_REF: ab6e5f83fbbc21d435d90add39d27506e0c933a5
+  WEB_REF: fe941fd4a939f0081ee3be8b599d5a0ada63ad37
   BACKEND_REF: a3b9600ceaf7038dd160053c1331d62671debee9
 jobs:
   validate:
@@ -31,6 +31,7 @@ jobs:
           node --test automation/v139-coordinated-release.test.mjs
           test "$(git -C web rev-parse HEAD)" = "$WEB_REF"
           cd web
+          PYTHONDONTWRITEBYTECODE=1 python automation/news-global-test.py
           npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright@1.58.2
           export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
           export CHROMIUM_PATH="$(command -v google-chrome)"
@@ -80,6 +81,7 @@ jobs:
           npm ci --prefix backend/v135 --no-audit --no-fund
           npm test --prefix backend/v135
           cd web
+          PYTHONDONTWRITEBYTECODE=1 python automation/news-global-test.py
           env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --public-visitor
           node automation/v139-visitor-preflight.mjs check
       - name: Verify rollback and protections, then activate backend followed by web

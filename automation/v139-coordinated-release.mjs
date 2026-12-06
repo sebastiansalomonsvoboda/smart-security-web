@@ -84,6 +84,10 @@ function backendConfig(previous,audience){
   const one=(name,type)=>bindings.filter(binding=>binding.name===name&&binding.type===type).length===1;
   const variable=name=>bindings.find(binding=>binding.type==='plain_text'&&binding.name===name)?.text;
   const database=bindings.filter(binding=>binding.type==='d1');
+  console.log('::notice title=Production AI configuration::'+JSON.stringify({
+    aiSecret:one('OPENAI_API_KEY','secret_text'),model:!!variable('OPENAI_MODEL'),
+    accessConfigured:variable('ACCESS_ISSUER')?.replace(/\/$/,'')===issuer.replace(/\/$/,'')&&variable('ACCESS_AUDIENCE')===audience
+  }));
   if(database.length!==1||database[0].name!=='DB'||!uuid.test(database[0].id??'')||
      bindings.some(binding=>!['plain_text','secret_text','d1'].includes(binding.type))||
      !one('OPENAI_API_KEY','secret_text')||!variable('OPENAI_MODEL')||
@@ -159,6 +163,7 @@ async function checkAnalytics(){
 }
 
 await confirmBaseline();
+console.log('::notice title=Production traffic confirmed::Web '+baseline[web]+' and backend '+baseline[backend]+' each at 100%.');
 const [previousWeb,previousBackend,access]=await Promise.all([version(web,baseline[web]),version(backend,baseline[backend]),accessApplication()]);
 webBindings(bindingsOf(previousWeb));
 const config=backendConfig(previousBackend,access.audience);
