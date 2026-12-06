@@ -46,7 +46,7 @@ function feedTarget(url){
     contentType:'application/json',validType:/^(?:application\/json|text\/plain)\b/i,maxBytes:2*1024*1024
   };
   const q=params.get('q')?.trim(),hl=params.get('hl'),gl=params.get('gl'),ceid=params.get('ceid');
-  if(!q||q.length>650||!['de-CH','de-DE','en-US','sk-SK'].includes(hl)||
+  if(!q||q.length>650||!['de-CH','de-DE','en-US','sk-SK','fr-FR','it-IT','pt-PT'].includes(hl)||
      hl.split('-')[1]!==gl||ceid!==gl+':'+hl.split('-')[0]) return null;
   const rss=new URL('https://news.google.com/rss/search?'+new URLSearchParams({q,hl,gl,ceid}));
   if(params.get('source')==='rss2json') return {

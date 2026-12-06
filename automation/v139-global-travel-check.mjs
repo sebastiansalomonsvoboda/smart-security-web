@@ -5,7 +5,7 @@ const destinations=[
   ['Zürich','CH',47.38,8.54],['London','GB',51.51,-0.13],['Paris','FR',48.86,2.35],
   ['Dubai','AE',25.20,55.27],['New York','US',40.71,-74.01],['Bangkok','TH',13.76,100.50],
   ['Tokyo','JP',35.68,139.69],['Singapore','SG',1.29,103.85],['Cape Town','ZA',-33.92,18.42],
-  ['Sydney','AU',-33.87,151.21]
+  ['Sydney','AU',-33.87,151.21],['Faro','PT',37.02,-7.93],['Lusaka','ZM',-15.42,28.28]
 ];
 const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url),'utf8'));
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');

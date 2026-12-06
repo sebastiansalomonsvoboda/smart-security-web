@@ -1440,14 +1440,15 @@ function ss53Copy(){return SS53_DAILY[appLang]||SS53_DAILY.en;}
 function ss53Date(value){try{return new Date(value).toLocaleDateString(SS47_LANGS[appLang]?.voice||appLang,{day:'numeric',month:'short',year:'numeric'});}catch{return new Date(value).toLocaleDateString();}}
 function ss53HomeNews(){try{return ss53HomeNewsUnsafe();}catch(error){console.warn("SMART SECURITY: news display",error);return `<div class="ss53-daily-head"><h2>✦ ${T("Tagesmeldung","Daily report")}</h2><button type="button" class="ss53-refresh" data-news-refresh aria-label="${T("Meldungen aktualisieren","Refresh news")}">↻</button></div><p class="ss53-meta" role="status">${T("Meldungen konnten nicht angezeigt werden. Erneut versuchen.","Reports could not be displayed. Retry.")}</p>`;}}
 function ss53HomeNewsUnsafe(){
- const c=getCountry(),local=ss108Reports(c)[0],world=ss139GlobalReport(c);
+ const c=getCountry(),reports=ss109Candidates(c),world=ss139GlobalReport(c);
+ const local=reports.find(a=>a.scope==='local')||reports.find(a=>a.scope==='regional');
  const rows=[world,local].filter((row,index,all)=>row&&all.findIndex(item=>item?.url===row.url)===index);
  const geo=ssGeoFresh();
  const confirmed=geo?.country===c.code&&geo.city===state.city;
  const scope=confirmed?aeCopy('Bestätigte Region','Confirmed region','Région confirmée','Regione confermata'):
   aeCopy('Länderauswahl','Selected country','Pays sélectionné','Paese selezionato');
  const busy=newsBusy||ss109Jobs.has(ss109Key(c));
- const title=aeCopy('Tagesmeldung · Sicherheit','Daily safety report','Actualité sécurité du jour','Notizie di sicurezza del giorno');
+ const title=aeCopy('Tagesmeldungen','Daily reports','Alertes du jour','Avvisi del giorno');
  return `<div class="ss53-daily-head"><h2>✦ ${title}</h2><button class="ss53-refresh" id="load-news" type="button" ${busy?'disabled':''} aria-label="${escape(T('Nachrichten aktualisieren','Refresh news'))}">↻ <span>${T('Meldungen aktualisieren','Refresh reports')}</span></button></div>
  <div class="ss53-meta">${escape((confirmed&&state.city?regionLabel(c,state.city)+' · ':'')+countryLabel(c)+' · '+scope)}</div>
  ${rows.map(ss75Article).join('')}
@@ -1462,8 +1463,12 @@ function ss88Refresh(){const el=document.getElementById('ss88-tip');if(el&&state
 setInterval(()=>{if(document.visibilityState!=='hidden')ss88Refresh()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ss88Refresh()});
 function ss53Daily(){const l=ss53Copy();return `<section class="ss53-daily" aria-label="${escape(l[0])}"><div id="ss53-home-news" aria-live="polite">${ss53HomeNews()}</div><div class="ss53-tip" id="ss88-tip">${ss88TipMarkup()}</div></section>`;}
 function ss53HomeRefresh(){if(state.tab!=='home'||state.topic)return;const el=document.getElementById('ss53-home-news');if(el)el.innerHTML=ss53HomeNews();ss88Refresh();}
-function ss53HomeFetch(){if(state.tab!=='home'||state.topic)return;ss49Load();if(!newsBusy&&Date.now()-newsAttemptAt>5*60000&&(!state.newsPayload||feedAge(state.newsPayload.fetched_at)>6*3600000||countryNews(getCountry()).state==='not_ready'))fetchNews();}
-function aeHomePartner(){const email=document.querySelector('meta[name="alpine-eye-partner-contact"]')?.content||'';const valid=/^[a-z0-9._+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(email);return `<aside class="ae-home-partner" data-ss-ad-slot="home-banner" aria-label="${aeCopy('Werbung','Advertising','Publicité','Pubblicità')}"><small>${aeCopy('WERBUNG · PARTNERFLÄCHE','ADVERTISING · PARTNER SPACE','PUBLICITÉ · PARTENAIRES','PUBBLICITÀ · PARTNER')}</small><b>${aeCopy('Platz für Sicherheitspartner','Space for safety partners','Espace pour partenaires sécurité','Spazio per partner della sicurezza')}</b><span>${aeCopy('Werbefläche verfügbar','Advertising space available','Espace publicitaire disponible','Spazio pubblicitario disponibile')}</span>${valid?`<a href="mailto:${escape(email)}">${aeCopy('Partneranfrage','Partner enquiry','Demande de partenariat','Richiesta di partnership')} ↗</a>`:''}</aside>`;}
+function ss53HomeFetch(){if(state.tab!=='home'||state.topic)return;ss49Load();if(!newsBusy&&Date.now()-newsAttemptAt>5*60000&&(!state.newsPayload||feedAge(state.newsPayload.fetched_at)>=4*3600000||countryNews(getCountry()).state==='not_ready'))fetchNews();}
+function aeHomePartner(){
+ const email=document.querySelector('meta[name="alpine-eye-partner-contact"]')?.content||'';
+ const valid=/^[a-z0-9._+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(email);
+ return `<aside class="ae-home-partner" data-ss-ad-slot="home-banner" aria-label="${aeCopy('Werbung','Advertising','Publicité','Pubblicità')}"><small>${aeCopy('Werbung','Advertising','Publicité','Pubblicità')}</small>${valid?`<a href="mailto:${escape(email)}">${aeCopy('Partneranfrage','Partner enquiry','Demande de partenariat','Richiesta di partnership')} ↗</a>`:`<span>${aeCopy('Partnerfläche frei','Partner space available','Espace partenaire disponible','Spazio partner disponibile')}</span>`}</aside>`;
+}
 function home(){
  let tiles=[['travel',ssMenuIcons.travel,T('Reiselage','Travel awareness'),T('Risiken & Meldungen','Risks & news')],['check',ssMenuIcons.check,T('Meine Checkliste','My checklist'),T('5 Bereiche','5 categories')],['transport',ss42TaxiIcon,T('Transport','Transport'),T('Taxi & Fahrdienste','Taxi & rides')],['bot',ssMenuIcons.bot,'Safety-Bot',T('Frage zur Situation','Ask a safety question')],['topics',ssMenuIcons.topics,T('Tipps & Tricks','Tips & Tricks'),T('Alle Themen','All topics')],['ai','✦','AE INTELLIGENCE',T('Kostenlose KI-Beta','Free AI beta')]];
  return hero(escape(aeCopy('SICHERHEIT IST VORBEREITUNG.','Security is preparation.','La sécurité se prépare.','La sicurezza si prepara.').toLocaleUpperCase(appLang)),aeCopy('Tipps und Reiseinfos für mehr Sicherheit.','Tips and travel info for everyday safety.','Conseils et informations pour voyager plus sereinement.','Consigli e informazioni per viaggiare più sicuri.'))+
@@ -2081,9 +2086,55 @@ function ss75Reports(c){const payload=state.newsPayload,age=feedAge(payload?.fet
 function ss77CountryReports(c){const n=countryNews(c),payload=state.newsPayload,entry=payload?.countries?.[c.code];const rows=[],seen=new Set(),links=new Set();if(feedAge(payload?.fetched_at)>7*86400000||feedAge(payload?.fetched_at)<-3600000)return rows;const preferred=state.lang==='de'?'de':'en';for(const lang of [preferred,preferred==='de'?'en':'de']){const block=entry?.languages?.[lang]||(lang==='en'&&!entry?.languages?entry:null);const candidates=Array.isArray(block?.items)?block.items.slice().sort((a,b)=>Date.parse(b?.published)-Date.parse(a?.published)):[];for(const a of candidates){if(typeof a?.title!=='string'||!a.title.trim()||typeof a.url!=='string'||!/^https:\/\//i.test(a.url)||feedAge(a.published)<-300000||feedAge(a.published)>7*86400000||(a.lang&&a.lang!==lang))continue;const key=ss75Norm(a.title);if(seen.has(key)||links.has(a.url))continue;seen.add(key);links.add(a.url);const tone=ss75Tone(a.title);rows.push({...a,lang,tone:tone||'white',unclassified:!tone,stale:state.newsStatus==='error'||block.status==='cached'||block.status==='error'||feedAge(block.fetched_at||payload.fetched_at)>36*3600000});}}return rows;}
 const ss109Cache=new Map(),ss109Translations=new Map(),ss109Jobs=new Map();
 function ss109Key(c){return JSON.stringify([c.code,state.city||'',appLang]);}
-function ss109Relevant(title){const h=ss75Norm(title);if(/gaza|gazastreifen/.test(h)&&/evakuier|evacuat|kinder|children|humanitar/.test(h)&&!/warnung fur die schweiz|gefahr in der schweiz|anschlag in der schweiz/.test(h))return false;if(/policia|policaj|nehod|poziar|vystrah|povod|burk|zrazk|zatkn|utok|kradez|uzavier|zranen|hasic/.test(h))return true;if(/\b(netflix|spider man|kino|cinema|movie|film premiere|streaming|box office|football match)\b/.test(h))return false;if(/(?:minor mag|microearthquake|weak earthquake|schwaches erdbeben|leichtes erdbeben)/i.test(title)||/post quant|quantum encryption|public safety minister|minister fur offentliche sicherheit/.test(h))return false;if(ss121Urgent(title))return true;return !!ss75Tone(title)||/\b(brand|grossbrand|wohnungsbrand|brandfall|feuerwehr|fire|unfall|accident|sperrung|closure|warnung|warning|angriff|angriffe|attack|attacks|strike|strikes|drohne|drohnen|drone|drones|raketen|missile|missiles|stromausfall|blackout|outage|krieg|war|beschuss|explosion|brande|branden|unfalle|unfallen|verletzte|verletzten|verletzt|kollision|zusammenstoss|einbruch|einbruche|uberfall|uberfalle|festgenommen|warnungen|sturm|sturme|lawine|lawinen|gewitter|unwetter|sperrungen|diebstahle|bestohlen|gestohlen|betruger|vermisst|vermisste|crash|collision|injured|injuries|burglary|arrests|storms|avalanche|fires|accidents|outages|closures)\b/.test(h);}
+function ss109Relevant(title){const h=ss75Norm(title);if(/gaza|gazastreifen/.test(h)&&/evakuier|evacuat|kinder|children|humanitar/.test(h)&&!/warnung fur die schweiz|gefahr in der schweiz|anschlag in der schweiz/.test(h))return false;if(/sturmwarnung|hitzewarnung|policia|policaj|nehod|poziar|vystrah|povod|burk|zrazk|zatkn|utok|kradez|uzavier|zranen|hasic/.test(h))return true;if(/\b(netflix|spider man|kino|cinema|movie|film premiere|streaming|box office|football match)\b/.test(h))return false;if(/(?:minor mag|microearthquake|weak earthquake|schwaches erdbeben|leichtes erdbeben)/i.test(title)||/post quant|quantum encryption|public safety minister|minister fur offentliche sicherheit/.test(h))return false;const magnitude=/\b(?:magnitud[eo]|stärke|m)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i.exec(title);
+if(magnitude&&/erdbeben|earthquake|sismo|terremoto/.test(h)&&Number(magnitude[1].replace(',','.'))<2&&
+ !/schaden|verletz|evakuier|damage|injur|evacuat|tsunamiwarn|tsunami warning/.test(h.replace(/(?:kein(?:e|er)?|ohne|without|no|not reported) (?:reports of )?(?:schaden|verletzte|damage|injuries)/g,'')))return false;
+if(ss121Urgent(title))return true;return !!ss75Tone(title)||/\b(brand|grossbrand|wohnungsbrand|brandfall|feuerwehr|fire|unfall|accident|sperrung|closure|warnung|warning|angriff|angriffe|attack|attacks|strike|strikes|drohne|drohnen|drone|drones|raketen|missile|missiles|stromausfall|blackout|outage|krieg|war|beschuss|explosion|brande|branden|unfalle|unfallen|verletzte|verletzten|verletzt|kollision|zusammenstoss|einbruch|einbruche|uberfall|uberfalle|festgenommen|warnungen|sturm|sturme|lawine|lawinen|gewitter|unwetter|sperrungen|diebstahle|bestohlen|gestohlen|betruger|vermisst|vermisste|crash|collision|injured|injuries|burglary|arrests|storms|avalanche|fires|accidents|outages|closures|alerte|incendie|inondations?|evacuations?|allerta|incendios?|inondazioni|polizia|inundacoes|alertas?|evacuacao|deslizamento|tempestade|avviso|esondazione)\b/.test(h);}
 function ss114Names(c,city){const names=ss75PlaceNames(c,city);if(c.code==='UA'&&names.some(n=>/^(kyiv|kiev|kiew|kyjiw|kyjiv|київ|киев)$/i.test(n)))names.push('Kyiv','Kiev','Kiew','Kyjiw','Київ','Киев');return [...new Set(names)];}
-function ss109Scope(c,title,selectedCity=state.city){const clean=title.replace(/\([^)]*(?:time|zeit)[^)]*\)/gi,'');const city=ss114Names(c,selectedCity);if(city.some(n=>ss75Contains(clean,n)))return 'local';if(c.code==='CH'&&city.some(n=>ss75Norm(n)==='winterthur')&&/\b(?:kanton zurich|zurich canton|zurich|zurcher)\b/.test(ss75Norm(clean)))return 'regional';return [c.name_de,c.name_en,countryLabel(c),...(c.code==='CH'?['Swiss','Schweizer','Schweizerisch','Schweizerische','Schweizer Polizei']:[])].some(n=>ss75Contains(clean,n))?'national':'';}
+const ss139NewsAreas=new Map();
+const ss139KnownNewsAreas={
+ 'PT:faro':['Algarve','Faro District','Distrito de Faro'],
+ 'ZM:lusaka':['Lusaka Province','Provincia de Lusaka'],
+ 'CH:winterthur':['Kanton Zürich','Zurich Canton','Zürich'],
+ 'JP:tokyo':['Tokyo Metropolis','Préfecture de Tokyo','Präfektur Tokio']
+};
+const ss139RegionalKey=(c,city)=>c.code+':'+ss75Norm(city);
+function ss139Areas(c,city){
+ const key=ss139RegionalKey(c,city);
+ return [...new Set([...(ss139KnownNewsAreas[key]||[]),...(ss139NewsAreas.get(key)||[])])];
+}
+async function ss139ResolveNewsArea(c,city){
+ const key=ss139RegionalKey(c,city);
+ if(!city||ss139KnownNewsAreas[key]||ss139NewsAreas.has(key))return;
+ try{
+  const rows=await ss128Places(city+', '+c.code,document.body.hasAttribute('data-ae-protected-feeds'));
+  const exact=rows.filter(row=>row.country_code===c.code&&ss75Norm(row.name)===ss75Norm(city));
+  const areas=[...new Set(exact.map(row=>row.admin1).filter(area=>typeof area==='string'&&ss75Norm(area)!==ss75Norm(city)))];
+  if(areas.length===1)ss139NewsAreas.set(key,areas);
+ }catch{}
+}
+function ss139SourceCountry(c,record){
+ if(c.code==='US')return false;
+ try{
+  const link=new URL(record.source_url||record.url);
+  const suffix='.'+c.code.toLowerCase();
+  return link.protocol==='https:'&&link.hostname.endsWith(suffix)&&!/(^|\.)google\./i.test(link.hostname);
+ }catch{return false;}
+}
+function ss139NewsScope(c,record,city=state.city){
+ const title=record.title.replace(/\([^)]*(?:time|zeit)[^)]*\)/gi,'');
+ const regions=ss139Areas(c,city);
+ const region=regions.some(name=>ss75Contains(title,name));
+ const country=ss124National(c,title);
+ const local=ss114Names(c,city).some(name=>ss75Contains(title,name));
+ const nationalSource=ss139SourceCountry(c,record);
+ if(local&&(country||nationalSource||region)){
+  const sameNameRegion=regions.some(name=>ss114Names(c,city).some(place=>ss75Contains(name,place))&&ss75Contains(title,name));
+  return sameNameRegion?'regional':'local';
+ }
+ if(region&&(country||nationalSource||ss139KnownNewsAreas[ss139RegionalKey(c,city)]))return 'regional';
+ return country?'national':'';
+}
 function ss122Translation(a){return a.lang===appLang?a.title:ss109Translations.get(JSON.stringify([appLang,a.lang,a.title]))||ss49Text(a.title,a.lang)||'';}
 function ss109Title(a){return ss122Translation(a)||a.title||'';}
 function ss122TitleLang(a){return ss122Translation(a)?appLang:a.lang||'en';}
@@ -2115,13 +2166,47 @@ function ss122Checked(c){
    (x.failed?' · '+T('Teilabruf: nicht alle Quellen erreichbar','Partial check: some sources unavailable'):'');
 }
 function ss124National(c,title){const h=ss75Norm(title);if(c.code==='SK'&&/slovensk|slovak|bratislav|kosic|presov|zilina|nitra|trnava|trencin|banska bystrica/.test(h))return true;if(c.code==='CH'&&/\b(schweiz|schweizer\w*|switzerland|swiss|fedpol|bundesanwaltschaft|schaffhausen|thurgau|zurich|zurcher|bern|basel|genf|geneva|lausanne|luzern|lucerne|ticino|tessin|aargau|st gallen|neuchatel|wallis|valais|solothurn|zug|graubunden|chur|winterthur|neuhausen)\b/.test(h))return true;return [c.name_de,c.name_en,countryLabel(c)].some(n=>ss75Contains(title,n));}
-function ss124Scope(c,title,city=state.city){const scope=ss109Scope(c,title,city);if(scope)return scope;if(c.code==='CH'&&ss75Norm(city)==='winterthur'&&/\b(schaffhausen|thurgau|frauenfeld|neuhausen|andelfingen|effretikon|seuzach)\b/.test(ss75Norm(title)))return 'regional';return ss124National(c,title)?'national':'';}
-function ss109Candidates(c){const extra=ss109Cache.get(ss109Key(c))?.rows||[],country=ss77CountryReports(c),seen=new Set();return [...extra,...country].filter(a=>ss122Valid(a)&&ss109Relevant(a.title)).map(a=>({...a,scope:ss124Scope(c,a.title)||(a.officialLocal?'local':a.scope||''),countryFeed:false})).filter(a=>a.scope).sort(ss124Order).filter(a=>{const k=ss75Norm(a.title);if(seen.has(k)||seen.has(a.url))return false;seen.add(k);seen.add(a.url);return true;});}
+function ss109Candidates(c){
+ const recent=ss109Cache.get(ss109Key(c))?.rows||[],saved=ss77CountryReports(c),seen=new Set();
+ return [...recent,...saved].filter(a=>ss122Valid(a)&&ss109Relevant(a.title))
+ .map(a=>({...a,scope:ss139NewsScope(c,a)||a.officialLocal&&'local'})).filter(a=>a.scope)
+ .sort(ss124Order).filter(a=>{
+  const key=ss75Norm(a.title);
+  if(seen.has(key)||seen.has(a.url))return false;
+  seen.add(key);seen.add(a.url);return true;
+ });
+}
 function ss121Urgent(t){return /terror|dschihad|jihad|grossrazzia|hausdurchsuch|mass shooting|erdbeben|earthquake|tsunami|hochwasser|flood|anschlag|bomb threat|amok|polizeiwarnung|police warning/.test(ss75Norm(t));}
 function ss121Score(a){const age=feedAge(a.published)/3600000;return (ss121Urgent(a.title)?85:a.tone==='red'?55:a.tone==='blue'?30:10)+Math.max(0,72-age)*1.2-(a.stale?12:0)-(age>48?65:0);}
 function ss124Order(a,b){return ss121Score(b)-ss121Score(a)||Date.parse(b.published)-Date.parse(a.published);}
-function ss108Reports(c){
- return ss109Candidates(c).filter(a=>feedAge(a.published)<=7*86400000).slice(0,3);
+function ss139OfficialNews(c){
+ const labels=[
+  aeCopy('Übliche Vorsichtsmassnahmen beachten','Take normal precautions','Prendre les précautions habituelles','Adottare le normali precauzioni'),
+  aeCopy('Erhöhte Vorsicht empfohlen','Exercise increased caution','Faire preuve de prudence accrue','Usare maggiore cautela'),
+  aeCopy('Nicht notwendige Reisen vermeiden','Avoid non-essential travel','Éviter les voyages non essentiels','Evitare i viaggi non essenziali'),
+  aeCopy('Von allen Reisen wird abgeraten','Avoid all travel','Éviter tout voyage','Evitare qualsiasi viaggio')
+ ];
+ return ss80Rows(c).flatMap(row=>{
+  const checked=riskTimestamp(row.checked_at||row.generated),age=Date.now()-checked;
+  if(!Number.isFinite(checked)||age< -3600000||age>7*86400000)return [];
+  const link=row.id==='CA'?SS69_LINKS[c.code]:row.url;
+  if(!/^https:\/\/(?:travel\.gc\.ca\/destinations\/|www\.smartraveller\.gov\.au\/destinations\/|travel\.state\.gov\/)/.test(link||''))return [];
+  return [{title:countryLabel(c)+' · '+labels[row.level],source:T(...SS80_NAMES[row.id]),url:link,lang:appLang,
+   published:new Date(checked).toISOString(),scope:'national',tone:'blue',advisory:true,stale:!row.fresh}];
+ });
+}
+function ss108Reports(c,withAdvice=false){
+ const rows=ss109Candidates(c),picked=[];
+ const advice=withAdvice?ss139OfficialNews(c):[];
+ for(const scope of ['national','regional','local']){
+  const row=rows.find(a=>a.scope===scope)||(scope==='national'?advice[0]:null);
+  if(row)picked.push(row);
+ }
+ for(const row of [...rows,...advice]){
+  if(picked.length===3)break;
+  if(!picked.some(other=>other.url===row.url))picked.push(row);
+ }
+ return picked;
 }
 function ss139GlobalReport(c){
  const snapshot=state.newsPayload,verified=snapshot?.global;
@@ -2136,12 +2221,27 @@ function ss139GlobalReport(c){
   .map(row=>({...row,scope:'global',stale:row.stale||newsSnapshotUnavailable}))[0];
 }
 async function ss109Fetch(url){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);try{const r=await fetch(url,{signal:ctrl.signal,cache:'no-store'});if(!r.ok)throw Error('feed');return await r.json();}finally{clearTimeout(timer);}}
-async function ss109Feed(c,place,lang,city,onRows,official=false){
- const de=lang==='de',gl=lang==='sk'?'SK':de?(c.code==='CH'?'CH':'DE'):'US';
- const terms=lang==='sk'?'(polícia OR nehoda OR požiar OR výstraha OR povodeň OR búrka OR útok OR krádež OR uzávierka OR hasiči)':de?'(Brand OR Polizei OR Unwetter OR Unfall OR Sperrung OR Evakuierung OR Warnung OR Angriff OR Krieg OR Terror OR Terrorrazzia OR Terrorverdacht OR Razzia OR Festnahmen OR Festnahme OR Extremismus OR Anschlag OR Erdbeben OR Einbruch OR Diebstahl OR Betrug OR Sturm OR Kollision OR Raub OR Streik)':'(fire OR police OR storm OR accident OR closure OR evacuation OR warning OR attack OR war OR terrorism OR "terror raid" OR extremism OR arrests OR earthquake OR robbery OR theft OR fraud OR crash OR strike)';
- const q=place+' '+(official?'':terms+' ')+'when:7d',params=new URLSearchParams({q,hl:lang+'-'+gl,gl,ceid:gl+':'+lang});const rss='https://news.google.com/rss/search?'+params;
+async function ss109Feed(c,place,lang,city,onRows,official=false,days=3){
+ const de=lang==='de',gl={sk:'SK',fr:'FR',it:'IT',pt:'PT'}[lang]||(de?(c.code==='CH'?'CH':'DE'):'US');
+ const languageTerms={fr:'(alerte OR incendie OR accident OR inondation OR évacuation OR police)',
+  it:'(allerta OR incendio OR incidente OR alluvione OR evacuazione OR polizia)',
+  pt:'(alerta OR incêndio OR acidente OR inundação OR evacuação OR polícia)'};
+ const terms=languageTerms[lang]||(lang==='sk'?'(polícia OR nehoda OR požiar OR výstraha OR povodeň OR búrka OR útok OR krádež OR uzávierka OR hasiči)':de?'(Brand OR Polizei OR Unwetter OR Unfall OR Sperrung OR Evakuierung OR Warnung OR Angriff OR Krieg OR Terror OR Terrorrazzia OR Terrorverdacht OR Razzia OR Festnahmen OR Festnahme OR Extremismus OR Anschlag OR Erdbeben OR Einbruch OR Diebstahl OR Betrug OR Sturm OR Kollision OR Raub OR Streik)':'(fire OR police OR storm OR accident OR closure OR evacuation OR warning OR attack OR war OR terrorism OR "terror raid" OR extremism OR arrests OR earthquake OR robbery OR theft OR fraud OR crash OR strike)');
+ const q=place+' '+(official?'':terms+' ')+'when:'+days+'d',params=new URLSearchParams({q,hl:lang+'-'+gl,gl,ceid:gl+':'+lang});const rss='https://news.google.com/rss/search?'+params;
  const parse=xml=>{const doc=new DOMParser().parseFromString(xml,'text/xml');if(doc.querySelector('parsererror')||!doc.querySelector('rss > channel'))throw Error('Invalid RSS');return [...doc.querySelectorAll('item')].map(x=>({title:x.querySelector('title')?.textContent,link:x.querySelector('link')?.textContent,pubDate:x.querySelector('pubDate')?.textContent,source:x.querySelector('source')?.textContent,source_url:x.querySelector('source')?.getAttribute('url')}));};
- const consume=items=>{if(!Array.isArray(items))throw Error('Invalid items');const rows=items.map(a=>{const raw=String(a.title||''),i=raw.lastIndexOf(' - '),title=i>0?raw.slice(0,i):raw,source=a.source|| (i>0?raw.slice(i+3):'Google News');let scope=ss124Scope(c,title,city);if(!scope&&official&&/winterthur/i.test(source))scope='local';if(!scope&&c.code==='CH'&&/winterthur/i.test(source)&&/winterthur/i.test(place))scope='local';if(!scope&&c.code==='SK'&&lang==='sk'&&/^(?:aktuality\.sk|sme\.sk|pravda\.sk|teraz\.sk|tasr|polícia sr)$/i.test(source))scope='national';return {title,source,source_url:a.source_url,url:a.link,published:new Date(a.pubDate).toJSON(),lang,tone:ss75Tone(title)||'white',unclassified:!ss75Tone(title),scope,officialLocal:official&&/winterthur/i.test(source)};}).filter(a=>ss122Valid(a)&&ss109Relevant(a.title)&&a.scope);onRows(rows);return rows.length;};
+ const consume=items=>{
+  if(!Array.isArray(items))throw Error('Invalid items');
+  const rows=items.map(a=>{
+   const raw=String(a.title||''),source=a.source||'Google News';
+   const suffix=' - '+source;
+   const title=raw.endsWith(suffix)?raw.slice(0,-suffix.length):raw;
+   const officialLocal=official&&c.code==='CH'&&/winterthur/i.test(source)&&ss75Contains(title,'Winterthur');
+   const row={title,source,source_url:a.source_url,url:a.link,published:new Date(a.pubDate).toJSON(),lang,
+    tone:ss75Tone(title)||'white',officialLocal};
+   return row;
+  }).filter(a=>ss122Valid(a)&&ss109Relevant(a.title));
+  onRows(rows);
+ };
  async function xmlFetch(url){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),9000);try{const r=await fetch(url,{signal:ctrl.signal,cache:'no-store',redirect:'error'});if(!r.ok)throw Error('HTTP '+r.status);return consume(parse(await r.text()));}finally{clearTimeout(timer);}}
  if(document.body.hasAttribute('data-ae-protected-feeds')){
   try{return await xmlFetch('/api/news-rss?'+params);}
@@ -2156,16 +2256,69 @@ async function ss109Feed(c,place,lang,city,onRows,official=false){
  const results=await Promise.allSettled([ss109Fetch('https://api.rss2json.com/v1/api.json?'+new URLSearchParams({rss_url:rss})).then(d=>{if(d.status!=='ok')throw Error('RSS gateway');return consume(d.items);}),ss109Fetch('https://api.allorigins.win/get?'+new URLSearchParams({url:rss})).then(d=>consume(parse(d.contents||'')))]);
  if(!results.some(r=>r.status==='fulfilled'))throw Error('All RSS sources failed');return results.filter(r=>r.status==='fulfilled').reduce((n,r)=>n+r.value,0);
 }
-async function ss109Translate(a,target){if(a.lang===target)return;const key=JSON.stringify([target,a.lang,a.title]);if(ss109Translations.has(key))return;try{let result='';if(window.Translator?.create){try{const t=await Translator.create({sourceLanguage:a.lang,targetLanguage:target});try{result=await t.translate(a.title);}finally{t.destroy?.();}}catch{}}if(!result){const code=target==='zh-Hans'?'zh-CN':target==='zh-Hant'?'zh-TW':target;const d=await ss109Fetch('https://api.mymemory.translated.net/get?'+new URLSearchParams({q:a.title,langpair:a.lang+'|'+code}));if(Number(d.responseStatus)===200)result=d.responseData?.translatedText||'';}if(result&&result!==a.title&&!/MYMEMORY WARNING/i.test(result))ss109Translations.set(key,result);}catch{}}
+async function ss109Translate(a,target,localOnly=false){if(a.lang===target)return;const key=JSON.stringify([target,a.lang,a.title]);if(ss109Translations.has(key))return;try{let result='';if(window.Translator?.create){try{const t=await Translator.create({sourceLanguage:a.lang,targetLanguage:target});try{result=await t.translate(a.title);}finally{t.destroy?.();}}catch{}}if(!result&&!localOnly){const code=target==='zh-Hans'?'zh-CN':target==='zh-Hant'?'zh-TW':target;const d=await ss109Fetch('https://api.mymemory.translated.net/get?'+new URLSearchParams({q:a.title,langpair:a.lang+'|'+code}));if(Number(d.responseStatus)===200)result=d.responseData?.translatedText||'';}if(result&&result!==a.title&&!/MYMEMORY WARNING/i.test(result))ss109Translations.set(key,result);}catch{}}
 function ss115Stored(key){try{return (JSON.parse(localStorage.getItem('ss125-news:'+key)||'[]')).filter(a=>feedAge(a.published)>=-300000&&feedAge(a.published)<=7*86400000).map(a=>({...a,stale:true}));}catch{return [];}}
-async function ss109Load(force=false){if(!['home','travel'].includes(state.tab)||document.body.hasAttribute('data-ae-visitor'))return;const c=getCountry(),key=ss109Key(c),target=appLang,city=state.city,old=ss109Cache.get(key);if(ss109Jobs.has(key)||(!force&&old&&Date.now()-old.at<300000))return;ss109Jobs.set(key,{});const cache={at:Date.now(),rows:(old?.rows?.length?old.rows:ss115Stored(key)).filter(ss122Valid).map(a=>({...a,stale:true})),success:0,failed:0,finished:0,lastSuccess:old?.lastSuccess||0,changed:false};const previousLinks=new Set(ss108Reports(c).map(a=>a.url));ss109Cache.set(key,cache);const redraw=()=>{if(ss109Key(getCountry())===key)updateNewsCard();};const publish=rows=>{const seen=new Set();cache.rows=[...rows,...cache.rows].filter(a=>ss122Valid(a)&&!seen.has(a.url)&&seen.add(a.url));try{localStorage.setItem('ss125-news:'+key,JSON.stringify(cache.rows.slice(0,60)));}catch{}redraw();};try{redraw();if(navigator.onLine===false)return;const lang=target==='de'?'de':'en';const places=[city?regionLabel(c,city):'',...(c.code==='CH'&&ss75Norm(city)==='winterthur'?['Zürich']:[]),lang==='de'?c.name_de:c.name_en].filter(Boolean);const queries=[...new Set(places)].map(p=>['"'+p+'"',lang,false]);if(c.code==='CH'&&ss75Norm(city)==='winterthur')queries.push(['site:stadt.winterthur.ch Winterthur','de',true],['(Schweiz OR Zürich OR Schaffhausen OR Thurgau) (Terrorrazzia OR Terrorverdacht OR Terrorunterstützung OR Extremismus OR Festnahmen OR fedpol)','de',true]);if(c.code==='CH'&&ss75Norm(city)==='winterthur')queries.push(['"Winterthur"','de',true],['"Kanton Zürich"','de',false]);if(c.code==='SK')queries.push(['(Slovensko OR Slovenská republika)','sk',false],['site:teraz.sk polícia','sk',true],...(city?[['"'+city+'"','sk',false]]:[]));if(c.code==='UA'&&city)queries.push(['("Kyiv" OR "Kiew" OR "Kyjiw")',lang,false]);const results=await Promise.allSettled(queries.map(([p,l,o])=>ss109Feed(c,p,l,city,publish,o)));cache.success=results.filter(r=>r.status==='fulfilled').length;cache.failed=results.length-cache.success;if(ss109Key(getCountry())===key&&ss108Reports(c).length<3&&lang==='de'){const fallback=await Promise.allSettled([...new Set([city,c.name_en,...(c.code==='CH'&&ss75Norm(city)==='winterthur'?['Zurich']:[])].filter(Boolean))].map(p=>ss109Feed(c,'"'+p+'"','en',city,publish)));cache.success+=fallback.filter(r=>r.status==='fulfilled').length;cache.failed+=fallback.filter(r=>r.status==='rejected').length;}if(ss109Key(getCountry())===key){ss109Candidates(c).filter(a=>!ss122Translation(a)).slice(0,3).forEach(a=>ss109Translate(a,target).then(redraw));}}finally{cache.finished=Date.now();if(cache.success){cache.lastSuccess=cache.finished;cache.changed=ss108Reports(c).some(a=>!previousLinks.has(a.url));}ss109Jobs.delete(key);redraw();}}
+async function ss109Load(force=false){
+ if(!['home','travel'].includes(state.tab)||document.body.hasAttribute('data-ae-visitor'))return;
+ const c=getCountry(),key=ss109Key(c),target=appLang,city=state.city,old=ss109Cache.get(key);
+ if(ss109Jobs.has(key)||!force&&old&&Date.now()-old.at<300000)return;
+ ss109Jobs.set(key,{});
+ const cache={at:Date.now(),rows:(old?.rows?.length?old.rows:ss115Stored(key)).filter(ss122Valid).map(a=>({...a,stale:true})),
+  success:0,failed:0,finished:0,lastSuccess:old?.lastSuccess||0,changed:false};
+ const previous=new Set(ss108Reports(c).map(a=>a.url));
+ ss109Cache.set(key,cache);
+ const current=()=>ss109Key(getCountry())===key;
+ const redraw=()=>{if(current())updateNewsCard();};
+ const publish=rows=>{
+  const seen=new Set();
+  cache.rows=[...rows,...cache.rows].filter(a=>ss122Valid(a)&&!seen.has(a.url)&&seen.add(a.url)).slice(0,120);
+  try{localStorage.setItem('ss125-news:'+key,JSON.stringify(cache.rows.filter(a=>ss139NewsScope(c,a,city)||a.officialLocal).slice(0,60)));}catch{}
+  redraw();
+ };
+ const lang=['de','en','fr','it','pt','sk'].includes(target)?target:'en';
+ const quote=value=>'"'+String(value).replace(/["\r\n]/g,' ').slice(0,110)+'"';
+ const national=quote(lang==='de'?c.name_de:countryLabel(c));
+ const local=city?quote(city)+' '+national:'';
+ const find=async(requests,days)=>{
+  const out=await Promise.allSettled(requests.map(([q,l,official=false])=>ss109Feed(c,q,l,city,publish,official,days)));
+  cache.success+=out.filter(item=>item.status==='fulfilled').length;
+  cache.failed+=out.filter(item=>item.status==='rejected').length;
+ };
+ try{
+  redraw();
+  if(navigator.onLine===false)return;
+  const areaJob=ss139ResolveNewsArea(c,city);
+  await find([[national,lang],...(local?[[local,lang]]:[])],3);
+  await areaJob;
+  const regions=ss139Areas(c,city);
+  const region=regions.length?'('+regions.map(quote).join(' OR ')+') '+national:'';
+  const scopes=new Set(ss108Reports(c).map(row=>row.scope));
+  const expansion=[];
+  if(!scopes.has('national'))expansion.push([quote(c.name_en),'en']);
+  if(region&&!scopes.has('regional'))expansion.push([region,c.code==='PT'?'pt':lang]);
+  if(local&&!scopes.has('local'))expansion.push([local,c.code==='PT'?'pt':'en']);
+  if(c.code==='PT'&&city)expansion.push(['site:ipma.pt '+quote(city),'pt',true]);
+  if(c.code==='ZM'&&city)expansion.push(['(site:zmd.gov.zm OR site:zanis.gov.zm) '+quote(city),'en',true]);
+  if(c.code==='CH'&&ss75Norm(city)==='winterthur')expansion.push(['site:stadt.winterthur.ch '+quote(city),'de',true]);
+  if(current()&&expansion.length)await find(expansion,7);
+  if(current()){
+   const global=state.tab==='home'?ss139GlobalReport(c):null;
+   [global,...ss108Reports(c)].filter(a=>a&&!ss122Translation(a)).forEach(a=>ss109Translate(a,target).then(redraw));
+  }
+ }finally{
+  cache.finished=Date.now();
+  if(cache.success){cache.lastSuccess=cache.finished;cache.changed=ss108Reports(c).some(a=>!previous.has(a.url));}
+  ss109Jobs.delete(key);redraw();
+ }
+}
 function ss75LocalReports(c,rows){const names=ss75PlaceNames(c,state.city);return names.length?rows.filter(a=>names.some(n=>ss75Contains(a.title,n))):[];}
 function ss75Article(a){
  const date=new Date(a.published).toLocaleString(appLang,{dateStyle:'medium',timeStyle:'short'});
  const scope={global:aeCopy('Global','Global','Monde','Globale'),local:T('Lokal','Local'),
-  regional:T('Regional','Regional'),national:T('National','National')}[a.scope]||'';
- const info=[scope,a.source,date,ss122AgeLabel(a),a.stale?T('Gespeichert','Saved'):''].filter(Boolean).join(' · ');
- const article=`<a class="ss75-alert ${escape(a.tone)}" href="${escape(a.url)}" target="_blank" rel="noopener noreferrer">
+  regional:aeCopy('Regional','Regional','Régional','Regionale'),national:aeCopy('National','National','National','Nazionale')}[a.scope]||'';
+ const original=a.lang&&a.lang!==appLang&&!ss122Translation(a)?aeCopy('Original','Original','Original','Originale')+' '+a.lang.toUpperCase():'';
+ const info=[scope,a.source,a.advisory?aeCopy('Hinweisstand','Advice checked','Avis vérifié','Avviso verificato')+' '+date:date,original,ss122AgeLabel(a),a.stale?T('Gespeichert','Saved'):''].filter(Boolean).join(' · ');
+ const article=`<a class="ss75-alert ${escape(a.tone)}" data-news-scope="${escape(a.scope)}" href="${escape(a.url)}" target="_blank" rel="noopener noreferrer">
   <b lang="${escape(ss122TitleLang(a))}">${escape(ss109Title(a))}</b><small>${escape(info)} ↗</small></a>`;
  let sourceLink='';
  try{
@@ -2180,7 +2333,7 @@ function ss75RegionalNewsUnsafe(c){const rows=[];if(!rows.length)return '';retur
 function ss75OfficialRegions(c){try{return ss75OfficialRegionsUnsafe(c);}catch(error){console.warn("SMART SECURITY: optional panel unavailable",error);return '';}}
 function ss75OfficialRegionsUnsafe(c){const rows=(SS69_REGIONS[c.code]||[]).map((r,i)=>({r,tag:ss71Tag(c.code,i)})).filter(({tag})=>tag.tone!=='neutral'&&tag.label!==T('Landeswarnung','National warning'));const entry=riskFeed?.countries?.[c.code];if(!rows.length&&!entry?.regional&&!ss69Feed?.countries?.[c.code]?.sections?.length)return '';return `<details class="ss71-more"><summary>${T('Amtliche / gespeicherte Gebietshinweise','Official / saved regional advisories')}${rows.length?' · '+rows.length:''}</summary>${rows.map(({r,tag})=>`<details class="ss75-alert ${tag.tone==='red'?'red':'blue'}"><summary><b>${escape(T(r[0][1],r[0][0]))} · ${escape(tag.label)}</b></summary><p>${escape(T(r[1],r[2]))}</p><small>${T('Gespeichert 29.–30.11.2026 · nicht live','Saved 29–30 Nov 2026 · not live')}</small></details>`).join('')}${ss69Official(c)}<p><a href="${escape(ss69Source(c))}" rel="noopener noreferrer">${T('Amtliche Originalquelle','Official original source')} ↗</a></p></details>`;}
 function newsBlock(c){try{return newsBlockUnsafe(c);}catch(error){console.warn("SMART SECURITY: news display",error);return `<section id="newsMount" class="ss75-box"><h2>${T('Aktuelle Meldungen','Latest news')}</h2><button type="button" data-news-refresh>${T('Erneut abrufen','Retry refresh')} ↻</button></section>`;}}
-function newsBlockUnsafe(c){const rows=ss108Reports(c),status=rows.length?(navigator.onLine===false?ss122Status(c):''):ss122Status(c),checked=ss122Checked(c);return `<section id="newsMount" class="ss75-box"><div class="compact-news-head"><h2>✦ ${T('Aktuelle Meldungen','Latest news')} · ${escape(state.city?regionLabel(c,state.city)+" · "+countryLabel(c):countryLabel(c))}</h2><button class="btn soft" id="load-news" type="button" ${newsBusy||ss109Jobs.has(ss109Key(c))?'disabled':''} aria-label="${T('Nachrichten aktualisieren','Refresh news')}">↻ <span>${T('Meldungen aktualisieren','Refresh reports')}</span></button></div><p class="ss75-note ae-news-status" role="status" aria-live="polite">${escape(checked||T('Noch kein Live-Abruf bestätigt.','No live check confirmed yet.'))}</p>${rows.map(ss75Article).join('')}${status?`<p class="ss75-note" role="status">${escape(status)}</p>`:''}</section>`;}
+function newsBlockUnsafe(c){const rows=ss108Reports(c,true),status=rows.length?(navigator.onLine===false?ss122Status(c):''):ss122Status(c),checked=ss122Checked(c);return `<section id="newsMount" class="ss75-box"><div class="compact-news-head"><h2>✦ ${T('Aktuelle Meldungen','Latest news')} · ${escape(state.city?regionLabel(c,state.city)+" · "+countryLabel(c):countryLabel(c))}</h2><button class="btn soft" id="load-news" type="button" ${newsBusy||ss109Jobs.has(ss109Key(c))?'disabled':''} aria-label="${T('Nachrichten aktualisieren','Refresh news')}">↻ <span>${T('Meldungen aktualisieren','Refresh reports')}</span></button></div><p class="ss75-note ae-news-status" role="status" aria-live="polite">${escape(checked||T('Noch kein Live-Abruf bestätigt.','No live check confirmed yet.'))}</p>${rows.map(ss75Article).join('')}${status?`<p class="ss75-note" role="status">${escape(status)}</p>`:''}</section>`;}
 // V49: exact-original translation sidecar, generated by GitHub Actions.
 const ss49Translations=new Map(),ss49Loading=new Map(),ss49Checked=new Map();
 function ss49Text(text,source='en'){const data=ss49Translations.get(appLang);if(!data||appLang===source||!Object.hasOwn(data[source]||{},text))return '';const v=data[source][text];return typeof v==='string'&&v.trim()?v:'';}
@@ -2358,12 +2511,24 @@ async function fetchNews(force=false){
   if(!state.newsPayload||Date.parse(obj.fetched_at)>=Date.parse(state.newsPayload.fetched_at||0))state.newsPayload=obj;
   state.newsStatus=checked?'ok':'error';
  }catch{state.newsStatus='error';newsSnapshotUnavailable=true;}
- finally{newsBusy=false;updateNewsCard();void ss109Load(false);}
+ finally{
+  newsBusy=false;updateNewsCard();
+  if(visitor){
+   const c=getCountry(),target=appLang;
+   const rows=[ss139GlobalReport(c),...ss108Reports(c)].filter(a=>a&&!ss122Translation(a));
+   void Promise.all(rows.map(a=>ss109Translate(a,target,true))).then(()=>{if(appLang===target)updateNewsCard();});
+  }else void ss109Load(false);
+ }
 }
 window.SS_receiveNewsData=function(jsonText){try{const obj=typeof jsonText==='string'?JSON.parse(jsonText):jsonText;if(obj?.version===1&&obj.countries&&obj.fetched_at){state.newsPayload=obj;state.newsStatus='ok';updateNewsCard();}}catch(err){state.newsStatus='error';updateNewsCard();}};
 window.SS_receiveNewsError=function(){state.newsStatus='error';updateNewsCard();};
 window.addEventListener('online',()=>{if(['home','travel'].includes(state.tab))fetchNews();});
 window.addEventListener('offline',()=>updateNewsCard());
+function ss139RefreshVisibleNews(){
+ if(!document.hidden&&['home','travel'].includes(state.tab)&&Date.now()-newsAttemptAt>=4*3600000)void fetchNews();
+}
+setInterval(ss139RefreshVisibleNews,60000);
+document.addEventListener('visibilitychange',ss139RefreshVisibleNews);
 function botAnswer(question){if(/^(hallo|hello|hi|hey|guten tag|good morning|bonjour|ciao|salut)[!. ]*$/i.test(question.trim()))return T('Hallo! Wie kann ich dir helfen?','Hello! How can I help you?');return window.SS_BOT.answer(question,state.lang);}
 let ssLocalVoices=[];
 function ssWarmVoices(){try{const list=(window.speechSynthesis?.getVoices()||[]).filter(v=>v.localService===true);if(list.length)ssLocalVoices=list;}catch{}return ssLocalVoices;}
@@ -3676,6 +3841,30 @@ html.ss95-keyboard .shell{height:var(--ss95-vh)!important;min-height:0!important
 }
 #screen.ss-travel-screen #newsMount .ae-news-entry .ss75-alert,#screen.ss-home-screen #ss53-home-news .ae-news-entry .ss75-alert{padding-inline-end:57px!important}
 #screen.ss-travel-screen .ae-travel-actions .ae-travel-source{color:#755822}
+
+#screen.ss-home-screen .ae-home-partner{display:flex;align-items:center;justify-content:space-between;gap:8px;
+ margin:2px 0;padding:3px 8px;border:1px solid #d9c492;border-radius:8px;background:#f6edd8;color:#5e4b29;font-size:10px;min-height:19px}
+#screen.ss-home-screen .ae-home-partner small{font-weight:700;font-size:inherit}
+:is(#ss53-home-news,#newsMount) .ss75-alert{text-decoration:none}
+:is(#ss53-home-news,#newsMount) .ss75-alert b{text-decoration:none}
+@media(max-width:500px) and (max-height:800px){
+ #screen.ss-home-screen .ss50-home-details{margin:2px 0}
+ #screen.ss-home-screen .ss50-home-details summary{padding:4px 0;min-height:26px;font-size:11px}
+ #screen.ss-home-screen .ss53-daily{margin-block:2px}
+ #ss53-home-news .ss75-alert{min-height:34px;margin:1px 0;padding:2px 5px}
+ #ss53-home-news .ae-news-source{min-block-size:32px}
+ #ss53-home-news>.ss53-meta:not(.ae-news-status){margin:0}
+ #screen.ss-home-screen .hero p{display:none}
+ #screen.ss-home-screen .quick-card{min-height:44px}
+ #screen.ss-home-screen .ss53-tip{padding-block:3px}
+}
+@media(max-width:360px) and (max-height:700px){
+ #screen.ss-home-screen .quick-card[data-go="ai"] strong{font-size:9px;overflow-wrap:normal}
+ #screen.ss-home-screen .quick-card{padding-block:2px}
+ #screen.ss-home-screen .ss53-daily .ss53-meta{font-size:9px;line-height:1.12}
+ #screen.ss-home-screen .ss53-tip p{font-size:11px;line-height:1.22}
+ #screen.ss-home-screen .ae-home-partner{padding-block:1px;min-height:16px}
+}
 
 </style><style id="ss-v114-news">#newsMount .ss75-alert small:empty{display:none!important}#newsMount .ss75-alert{align-content:start!important;justify-content:start!important;grid-auto-rows:auto!important} </style></body></html>
 

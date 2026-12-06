@@ -599,10 +599,19 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
   try{
     const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:390,height:740}});
     const fetched=new Date(Date.now()-60000).toISOString();
-    const rows=['Polizeiwarnung in der Schweiz nach Brand','Hochwasserwarnung in der Schweiz','Schweiz: Sperrung nach Unfall','Leichtes Erdbeben Magnitude 1,8 in der Schweiz']
-      .map((title,i)=>({title,published:fetched,source:'Fixture',url:'https://public.example/news-'+i,
-        ...(i===0&&{source_url:'https://public.example/'}),lang:'de'}));
-    const payload={version:1,fetched_at:fetched,countries:{CH:{languages:{de:{fetched_at:fetched,status:'ok',items:rows}}}},
+    const countries={};
+    const fixtures={
+      CH:['Polizeiwarnung in Winterthur in der Schweiz nach Brand','Hochwasserwarnung in der Schweiz','Schweiz: Sperrung nach Unfall','Leichtes Erdbeben Magnitude 1,8 in der Schweiz'],
+      PT:['Portugal: Landesweite Sturmwarnung und erhebliche Gefahren durch Niederschläge','Algarve: Unwetterwarnung für Portugal','Faro in Portugal: Evakuierung nach ausgedehntem Gebäudebrand','Kanada: Unfall in Faro','Erdbeben M 0,8 in Faro in Portugal ohne Schäden'],
+      ZM:['Sambia: Sturmwarnung für das Land','Lusaka Province in Sambia: Hochwasserwarnung','Lusaka in Sambia: Evakuierung nach einem Brand','Erdbeben M 0.9 in Lusaka in Sambia','Lusaka: Strassensperrung in einem anderen Land'],
+      JP:['Japan: Sturmwarnung für das Land','Tokyo Metropolis in Japan: Hochwasserwarnung','Tokyo in Japan: Polizeiwarnung nach Brand']
+    };
+    for(const [code,titles] of Object.entries(fixtures)){
+      const items=titles.map((title,i)=>({title,published:fetched,source:'Fixture',url:'https://public.example/'+code+'-'+i,
+        ...(code==='CH'&&i===0&&{source_url:'https://public.example/'}),lang:'de'}));
+      countries[code]={languages:{de:{fetched_at:fetched,status:'ok',items}}};
+    }
+    const payload={version:1,fetched_at:fetched,countries,
       global:{status:'ok',fetched_at:fetched,items:[{title:'M 6.2 – Fixture earthquake',source:'USGS',lang:'en',
         published:fetched,url:'https://earthquake.usgs.gov/earthquakes/eventpage/test/executive'}]}};
     let requests=0,failure=false;
@@ -620,6 +629,21 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
       catch{return route.fulfill({status:404});}
     });
     await page.goto(host+'/');
+    const choosePlace=async(code,city)=>{
+      await page.locator('#travel-country').selectOption(code);
+      const select=page.locator('#travel-region');
+      if(await select.count()){
+        const value=await select.locator('option').evaluateAll((opts,name)=>opts.find(o=>o.value===name)?.value||'__custom',city);
+        await select.selectOption(value);
+        if(value!=='__custom')return;
+      }
+      const input=page.locator('#travel-city');
+      await input.fill(city);
+      await input.dispatchEvent('change');
+    };
+    await page.locator('[data-tab="travel"]').click();
+    await choosePlace('CH','Winterthur');
+    await page.locator('[data-tab="home"]').click();
     const home=page.locator('#ss53-home-news');
     await home.getByRole('link',{name:/Fixture earthquake/}).waitFor();
     assert.equal(await home.locator('.ss75-alert').count(),2);
@@ -642,7 +666,7 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
 
       }
     };
-    await assertFirstScreen(['.quickgrid','.ss53-daily','#ss88-tip'],'home');
+    await assertFirstScreen(['.quickgrid','.ss53-daily','#ss88-tip','.ss50-home-details','.ae-home-partner'],'home');
     assert.equal(await home.locator('.ss75-alert b').first().evaluate(node=>getComputedStyle(node).webkitLineClamp),'2');
     failure=true;
     const before=requests;
@@ -660,6 +684,15 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
       '#newsMount','.ae-travel-source','.ss-travel-footer'],'travel');
     assert.ok(await page.locator('.travel-mini-cell strong').first().evaluate(node=>parseFloat(getComputedStyle(node).fontSize))>=17);
     assert.equal(await news.getByRole('link',{name:/Originalquelle/}).getAttribute('href'),'https://public.example/');
+    for(const [code,city] of [['PT','Faro'],['ZM','Lusaka'],['JP','Tokyo']]){
+      await choosePlace(code,city);
+      await news.getByText(new RegExp(city,'i')).first().waitFor();
+      const displayed=await news.locator('[data-news-scope]').evaluateAll(nodes=>nodes.map(node=>node.dataset.newsScope));
+      assert.deepEqual(displayed,['national','regional','local'],city);
+      assert.equal(await news.getByText(/anderem Land|Erdbeben M 0[.,][89]|Kanada: Unfall/).count(),0);
+      await assertFirstScreen(['.ss-travel-dashboard','#riskMount','.travel-mini-sos','[data-ss81-briefing]',
+        '#newsMount','.ss-travel-footer'],'travel-'+code.toLowerCase());
+    }
   }finally{await browser.close();}
 });
 }
