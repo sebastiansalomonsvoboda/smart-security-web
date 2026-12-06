@@ -13,6 +13,7 @@ async function run(host, tier, reportResponses) {
     location: {hostname: host},
     document: {getElementById: () => ({addEventListener() {}})},
     AbortSignal,
+    setTimeout: callback => callback(),
     fetch: async (path, options) => {
       const body = options.body && JSON.parse(options.body);
       calls.push([path, body]);
@@ -24,6 +25,7 @@ async function run(host, tier, reportResponses) {
         : Response.json({error: 'premium_required'}, {status: 403});
       if (path.endsWith('/report')) {
         const report = reportResponses.shift();
+        if(report instanceof Error) throw report;
         return Response.json(report.body, {status: report.status});
       }
       assert.equal(path, '/app');
@@ -60,4 +62,17 @@ test('signed-in premium distinguishes a fresh result from a cache hit', async ()
 test('LIVE diagnostics only read Access and entitlement status', async () => {
   const {calls} = await run('security.alpine-eye.com', 'premium', []);
   assert.deepEqual(calls.map(([path]) => path), ['/api/v135/staging/access', '/api/v135/entitlements']);
+});
+
+test('one failed report transport is retried with the same payload', async () => {
+  const created = new Date().toISOString();
+  const {result, calls} = await run('v138-test.alpine-eye.com', 'premium', [
+    new TypeError('fixture transport failure'),
+    {status: 200, body: {text: 'private text', created, cached: false}}
+  ]);
+  const reports=calls.filter(([path])=>path.endsWith('/report'));
+  assert.equal(reports.length,2);
+  assert.deepEqual(reports[0],reports[1]);
+  assert.equal(result.checks.report.retryOf,'transport');
+  assert.equal(result.checks.report.generated,true);
 });

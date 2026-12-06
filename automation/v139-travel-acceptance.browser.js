@@ -15,7 +15,7 @@ async function verifyTravelReport() {
       output.checks[name]={status:response.status,...(reason&&{reason}),...(response.type==='opaqueredirect'&&{accessRedirect:true})};
       return {data,status:response.status};
     }catch(error){
-      output.checks[name]={reason:error.name==='TimeoutError'?'timeout':'transport'};
+      output.checks[name]={reason:error?.name==='TimeoutError'?'timeout':'transport'};
       return {};
     }
   }
@@ -31,9 +31,15 @@ async function verifyTravelReport() {
     output.checks.weather.numeric=weather?.days?.some(day=>day.date===tomorrow&&
       [day.min,day.max,day.rain].every(Number.isFinite)&&day.min<=day.max&&day.rain>=0)===true;
     for (const profile of ['general','business','family','outdoor','accessibility']) {
-      const {data:report,status}=await check('report','/api/v135/report',{
-        ...dates,city:'London',country:'GB',lang:'en',ai:true,profile
-      });
+      const request={...dates,city:'London',country:'GB',lang:'en',ai:true,profile};
+      let result=await check('report','/api/v135/report',request);
+      const initial=output.checks.report;
+      if(result.status===202||['transport','timeout'].includes(initial.reason)){
+        await new Promise(resolve=>setTimeout(resolve,2000));
+        result=await check('report','/api/v135/report',request);
+        output.checks.report.retryOf=initial.reason??'report_pending';
+      }
+      const {data:report,status}=result;
       const hasText=typeof report?.text==='string'&&report.text.trim().length>0;
       const cached=report?.cached===true;
       const created=Date.parse(report?.created);
