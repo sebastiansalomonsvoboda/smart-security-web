@@ -79,6 +79,7 @@ jobs:
       github.event.head_commit.message != 'Release protected V138 LIVE web' && github.event.head_commit.message != 'Prepare protected V139 test web' && github.event.head_commit.message != 'Release protected V139 LIVE web' &&
       github.event.head_commit.message != 'Repair protected V139 test entitlement' &&
       github.event.head_commit.message != 'Repair D1 report accounting on protected test backend' &&
+      github.event.head_commit.message != 'Verify OpenAI generation on protected test backend' &&
       github.event.head_commit.message != 'Prepare V139 visitor release workflow' &&
       github.event.head_commit.message != 'Upload V139 visitor candidate' &&
       github.event.head_commit.message != 'Activate V139 visitor candidate behind Access' }}

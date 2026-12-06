@@ -1,19 +1,19 @@
 import {execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
 
-const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token,ACCESS_ISSUER:issuer}=process.env;
+const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token,ACCESS_ISSUER:issuer,V138_D1_TOKEN:d1Token}=process.env;
 const test='alpine-eye-intelligence-v138-test';
 const live='alpine-eye-security-api-v135';
 const web='alpine-eye-security-v138-test';
 const host='v138-test.alpine-eye.com';
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
-if(!/^[a-f0-9]{32}$/i.test(account??'')||!token||!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com\/?$/.test(issuer??'')){
+if(!/^[a-f0-9]{32}$/i.test(account??'')||!token||!d1Token||!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com\/?$/.test(issuer??'')){
   throw Error('Protected configuration is incomplete.');
 }
-async function api(path,body){
+async function api(path,body,{method=body?'POST':'GET',credential=token}={}){
   const response=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+path,{
-    method:body?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(15000),
-    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    method,redirect:'error',signal:AbortSignal.timeout(15000),
+    headers:{Authorization:'Bearer '+credential,'Content-Type':'application/json'},
     ...(body&&{body:JSON.stringify(body)})
   });
   const data=await response.json().catch(()=>null);
@@ -70,6 +70,11 @@ const liveDbs=(await bindings(live)).filter(b=>b.type==='d1').map(b=>b.id);
 if(!uuid.test(db??'')||!liveDbs.length||liveDbs.some(id=>!uuid.test(id??'')||id===db)){
   throw Error('Separate test D1 could not be confirmed.');
 }
+const schedules=workerPath(test)+'/schedules';
+const originalSchedules=(await api(schedules)).schedules;
+if(!Array.isArray(originalSchedules)||originalSchedules.length!==0) throw Error('Expected no existing test backend schedules.');
+const {name:databaseName,uuid:databaseId}=await api('/d1/database/'+db,undefined,{credential:d1Token});
+if(databaseName!=='alpine-eye-v138-test'||databaseId!==db) throw Error('Unexpected test database.');
 const previous=await active(test);
 if((await api(workerPath(test)+'/versions/'+previous)).id!==previous) throw Error('Test rollback unavailable.');
 const directory='backend/v135';
@@ -84,6 +89,7 @@ keep_vars = true
 
 [vars]
 V135_STAGING = "true"
+ALPINE_PHASE3_PROVIDER_PROBE = "true"
 
 [[d1_databases]]
 binding = "DB"
@@ -115,3 +121,44 @@ try{
   if(JSON.stringify(await production())!==JSON.stringify(baseline)) throw Error('Production baseline changed.');
   console.log('::notice title=Production baseline::Worker versions match preflight.');
 }
+
+async function query(sql){
+  const result=await api('/d1/database/'+db+'/query',{sql},{credential:d1Token});
+  if(result?.length!==1||result[0].success!==true) throw Error('Test D1 probe operation failed.');
+  return result[0].results;
+}
+let probeTable=false;
+let scheduleAttempted=false;
+let result;
+try {
+  await query('CREATE TABLE phase3_provider_probe (id INTEGER PRIMARY KEY CHECK(id=1), status TEXT NOT NULL, retried INTEGER NOT NULL DEFAULT 0)');
+  probeTable=true;
+  await query("INSERT INTO phase3_provider_probe (id,status) VALUES (1,'pending')");
+  scheduleAttempted=true;
+  await api(schedules,[{cron:'* * * * *'}],{method:'PUT'});
+  const deadline=Date.now()+16*60000;
+  while(Date.now()<deadline){
+    const [row]=await query('SELECT status,retried FROM phase3_provider_probe WHERE id=1');
+    if(row&&!['pending','running'].includes(row.status)){
+      result=row;
+      break;
+    }
+    await new Promise(resolve=>setTimeout(resolve,15000));
+  }
+}finally{
+  try {
+    if(scheduleAttempted){
+      await api(schedules,[],{method:'PUT'});
+      if((await api(schedules)).schedules?.length!==0) throw Error('Temporary test schedule cleanup was not confirmed.');
+    }
+  }finally{
+    if(probeTable) await query('DROP TABLE phase3_provider_probe');
+    if(JSON.stringify(await production())!==JSON.stringify(baseline)) throw Error('Production baseline changed during the probe.');
+  }
+}
+if(!result) throw Error('The scheduled OpenAI probe did not finish.');
+if(!/^(generated|not_configured|incomplete|empty|transport_or_invalid|http_[1-5][0-9]{2})$/.test(result.status)){
+  throw Error('Unexpected OpenAI probe status.');
+}
+console.log('::notice title=Real OpenAI report probe::'+JSON.stringify(result));
+if(result.status!=='generated') throw Error('Test OpenAI generation failed: '+result.status);

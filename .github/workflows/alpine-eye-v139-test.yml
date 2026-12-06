@@ -71,16 +71,16 @@ jobs:
           ACCESS_EMAIL: ${{ secrets.ALPINE_EYE_ACCESS_EMAIL }}
         run: node automation/v139-test-entitlement.mjs
   test_backend:
-    name: Review and deploy the protected backend quota fix only
-    if: github.event.head_commit.message == 'Repair D1 report accounting on protected test backend'
+    name: Review and verify real OpenAI on the protected test backend
+    if: github.event.head_commit.message == 'Verify OpenAI generation on protected test backend'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     environment: alpine-eye-protected
     concurrency:
       group: alpine-eye-v139-test-web
       cancel-in-progress: false
     env:
-      BACKEND_REF: 2e6c33c9a889beb53b7f01c06fec54f6f4f7b93f
+      BACKEND_REF: 3b25aff1b337fad082581f969d6d6d7f704ae952
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -106,4 +106,5 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.ALPINE_EYE_CLOUDFLARE_TOKEN }}
           ACCESS_ISSUER: ${{ vars.ALPINE_EYE_ACCESS_ISSUER }}
+          V138_D1_TOKEN: ${{ secrets.ALPINE_EYE_V138_D1_TOKEN }}
         run: node automation/v139-test-backend.mjs
