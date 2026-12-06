@@ -779,6 +779,32 @@
         quality:'press',asOf:'published'}]:[];
     });
   }
+  const officialLocalSources={
+    'FR:paris':{
+      forecast:['Météo-France','https://meteofrance.com/previsions-meteo-france/paris/75000'],
+      warnings:['Météo-France','https://vigilance.meteofrance.fr/fr/vigilance-accessible'],
+      hospitals:['Urgences AP-HP','https://www.aphp.fr/vous-soigner/les-urgences/nos-services-daccueil-des-urgences-generales-et-specialisees'],
+      taxi:['Ville de Paris · EUR','https://www.paris.fr/pages/taxis-51']
+    },
+    'CH:winterthur':{
+      warnings:['MeteoSwiss','https://www.meteoswiss.admin.ch/weather/hazards.html'],
+      hospitals:['Kantonsspital Winterthur','https://www.ksw.ch/fachabteilungen/notfallzentrum/']
+    },
+    'PT:faro':{
+      forecast:['IPMA','https://www.ipma.pt/en/otempo/prev.localidade.hora'],
+      warnings:['IPMA Faro','https://www.ipma.pt/en/otempo/prev-sam?p=FAR'],
+      hospitals:['Direção-Geral da Saúde · Hospital de Faro','https://www.dgs.pt/planeamento-de-saude/hospitais/redes-referenciacao-hospitalar/rede-de-referenciacao-hospitalar-de-urgenciaemergencia-pdf.aspx#page=22']
+    },
+    'ZM:lusaka':{
+      forecast:['Zambia Meteorological Department','https://zmd.gov.zm/weather/daily-table/lusaka/'],
+      warnings:['Zambia Meteorological Department','https://zmd.gov.zm/alerts/'],
+      hospitals:['Levy Mwanawasa University Teaching Hospital','https://www.lmuth.gov.zm/']
+    }
+  };
+  function localSource(place,key,text){
+    const source=officialLocalSources[place.country_code+':'+fold(place.name)]?.[key];
+    return source?[reference(text||source[0],source[0],source[1])]:[];
+  }
   function emergencyEntries(country,lang){
     if(!country?.emergency_verified||!url(country.source)) return [];
     const grouped=new Map();
@@ -843,24 +869,30 @@
     const weatherNote=weatherItems.length
       ? (new Set(weatherDays.map(day=>day.date)).size<expectedDays ? 'partial' : undefined)
       : ((!requestWeather&&configured)||Array.isArray(weather.value?.days) ? 'outside' : 'weatherUnavailable');
+    if(!weatherItems.length)weatherItems.push(...localSource(place,'forecast',copy(lang,'forecast')));
     if(london && !weatherItems.length) weatherItems.push(reference(copy(lang,'forecast'),'Met Office',
       'https://weather.metoffice.gov.uk/forecast/gcpvj0v07'));
-    const warningItems=warnings.value?.items || [];
+    const warningItems=[...(warnings.value?.items||[]),...localSource(place,'warnings',copy(lang,'warningDirectory'))];
     if(london) warningItems.push(reference(copy(lang,'warningPage'),'Met Office',metOfficeWarnings,
       warnings.value?.checked || verifiedReferences));
     if(us) warningItems.push(reference(copy(lang,'warningDirectory'),'US National Weather Service','https://www.weather.gov/alerts',warnings.value?.checked||verifiedReferences));
-    if(!usesWarnings) warningItems.push(reference(copy(lang,'warningDirectory'),'WMO','https://severeweather.wmo.int/'));
+    if(!usesWarnings&&!warningItems.length) warningItems.push(reference(copy(lang,'warningDirectory'),'WMO','https://severeweather.wmo.int/'));
     const fares=london?[
       {...reference(copy(lang,'taxi'),'Transport for London','https://content.tfl.gov.uk/taxi-fare-card-2026.pdf','2026-04-25'),asOf:'effective'},
       reference(copy(lang,'uber'),'Uber','https://www.uber.com/global/en/price-estimate/')
-    ]:[reference(copy(lang,'uber'),'Uber','https://www.uber.com/global/en/price-estimate/')];
+     ]:[...localSource(place,'taxi',({
+      de:'Amtlichen Taxitarif und Flughafenpauschalen in EUR nachschlagen.',
+      en:'Check the official taxi tariffs and airport flat rates in EUR.',
+      fr:'Consulter les tarifs officiels et les forfaits aéroport en euros.',
+      it:'Consultare le tariffe ufficiali e i forfait aeroportuali in EUR.'
+    })[lng(lang)]),reference(copy(lang,'uber'),'Uber','https://www.uber.com/global/en/price-estimate/')];
     const nationalReferences=key=>officialItems.map(entry=>({...entry,text:copy(lang,key),quality:'documented'}));
     const hospitals=london?[
       reference(copy(lang,'nhs'),'NHS',
         'https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/find-urgent-and-emergency-care-services/'),
       reference('St Thomas’ Hospital · A&E · Westminster Bridge Road, London SE1 7EH',
         'Guy’s and St Thomas’ NHS Foundation Trust','https://www.guysandstthomas.nhs.uk/our-services/emergency-department')
-    ]:nationalReferences('medicalAdvice');
+    ]:[...localSource(place,'hospitals'),...nationalReferences('medicalAdvice')];
     const culture=culturalReferences(place,lang,root.ss135Bridge.culturalDestinations);
     const sections = [
       ['official',officialItems],['news',localNews],
