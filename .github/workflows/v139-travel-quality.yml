@@ -28,6 +28,13 @@ jobs:
           env -u ALPINE_PARTNER_EMAIL node staging/build.mjs --domain --public-visitor
           node automation/v139-visitor-preflight.mjs check
           cmp icons/ALPINE_EYE_Master.svg staging/.visitor-assets/icons/ALPINE_EYE_Master.svg
+  warnings-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Verify the official London warning feed without Cloudflare credentials
         run: |
           node --input-type=module <<'JS'
@@ -36,8 +43,12 @@ jobs:
           const response=await visitorFeed(new Request(url),url,fetch);
           if(!response.ok){
             const {upstreamStatus,reason}=await response.json();
-            throw Error('Met Office feed check failed: '+response.status+' / '+upstreamStatus+' / '+reason);
+            console.log('::error::Met Office feed check failed: '+response.status+' / '+upstreamStatus+' / '+reason);
+            process.exit(1);
           }
-          if(!/<rss[\s>]/i.test(await response.text())) throw Error('Met Office did not return RSS.');
+          if(!/<rss[\s>]/i.test(await response.text())){
+            console.log('::error::Met Office did not return RSS.');
+            process.exit(1);
+          }
           console.log('Official regional Met Office RSS responds via the app’s source adapter.');
           JS
