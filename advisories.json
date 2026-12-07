@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06T18:40:18+00:00",
+  "generated": "2026-12-07T11:40:43+00:00",
   "source": "https://data.international.gc.ca/travel-voyage/index-alpha-eng.json",
   "countries": {
     "AF": {
@@ -88,7 +88,7 @@
     },
     "AU": {
       "level": 0,
-      "updated": "2026-12-01T20:06:44+00:00",
+      "updated": "2026-12-07T11:16:47+00:00",
       "regional": false,
       "update": "Editorial change",
       "url": "https://travel.gc.ca/travelling/advisories"
@@ -1082,14 +1082,14 @@
     },
     "OM": {
       "level": 1,
-      "updated": "2026-12-01T16:40:25+00:00",
+      "updated": "2026-12-07T11:22:54+00:00",
       "regional": true,
       "update": "National advisory removed",
       "url": "https://travel.gc.ca/travelling/advisories"
     },
     "PK": {
       "level": 1,
-      "updated": "2026-12-04T11:38:16+00:00",
+      "updated": "2026-12-07T11:17:07+00:00",
       "regional": true,
       "update": "Editorial change",
       "url": "https://travel.gc.ca/travelling/advisories"
@@ -1264,7 +1264,7 @@
     },
     "SA": {
       "level": 2,
-      "updated": "2026-12-06T18:26:43+00:00",
+      "updated": "2026-12-07T11:29:46+00:00",
       "regional": true,
       "update": "Regular text update",
       "url": "https://travel.gc.ca/travelling/advisories"
