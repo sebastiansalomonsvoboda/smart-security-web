@@ -2,7 +2,7 @@
   "version": 1,
   "sources": {
     "CA": {
-      "generated": "2026-12-07T11:40:43+00:00",
+      "generated": "2026-12-07T16:40:17+00:00",
       "countries": {
         "AL": {
           "level": 0,
@@ -141,7 +141,7 @@
         },
         "CN": {
           "level": 1,
-          "updated": "2026-11-24T12:20:33+00:00",
+          "updated": "2026-12-07T16:27:00+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "CO": {
@@ -286,7 +286,7 @@
         },
         "HN": {
           "level": 1,
-          "updated": "2026-12-04T15:06:12+00:00",
+          "updated": "2026-12-07T14:03:32+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "HK": {
@@ -301,7 +301,7 @@
         },
         "IS": {
           "level": 0,
-          "updated": "2026-12-01T10:22:14+00:00",
+          "updated": "2026-12-07T14:24:45+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "IN": {
@@ -476,7 +476,7 @@
         },
         "NP": {
           "level": 1,
-          "updated": "2026-11-03T16:56:03+00:00",
+          "updated": "2026-12-07T16:12:50+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "NL": {
@@ -641,7 +641,7 @@
         },
         "SE": {
           "level": 1,
-          "updated": "2026-10-14T19:26:52+00:00",
+          "updated": "2026-12-07T14:48:55+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "CH": {
@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-07T13:51:26.552199+00:00"
+      "checked_at": "2026-12-07T19:55:38.649917+00:00"
     },
     "AU": {
       "generated": null,
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-07T13:51:26.552199+00:00"
+      "checked_at": "2026-12-07T19:55:38.649917+00:00"
     }
   }
 }
