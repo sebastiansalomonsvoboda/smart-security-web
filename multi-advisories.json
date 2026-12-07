@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-06T19:26:14.430637+00:00"
+      "checked_at": "2026-12-07T01:51:33.921429+00:00"
     },
     "AU": {
       "generated": null,
@@ -872,7 +872,7 @@
         },
         "CL": {
           "level": 1,
-          "updated": "2026-11-14",
+          "updated": "2026-12-07",
           "url": "https://www.smartraveller.gov.au/destinations/americas/chile"
         },
         "CN": {
@@ -932,7 +932,7 @@
         },
         "EC": {
           "level": 1,
-          "updated": "2026-11-14",
+          "updated": "2026-12-07",
           "url": "https://www.smartraveller.gov.au/destinations/americas/ecuador"
         },
         "EG": {
@@ -1377,7 +1377,7 @@
         },
         "TZ": {
           "level": 1,
-          "updated": "2026-11-25",
+          "updated": "2026-12-07",
           "url": "https://www.smartraveller.gov.au/destinations/africa/tanzania"
         },
         "TH": {
@@ -1387,7 +1387,7 @@
         },
         "BS": {
           "level": 1,
-          "updated": "2026-11-24",
+          "updated": "2026-12-07",
           "url": "https://www.smartraveller.gov.au/destinations/americas/bahamas"
         },
         "GM": {
@@ -1397,7 +1397,7 @@
         },
         "TT": {
           "level": 1,
-          "updated": "2026-11-26",
+          "updated": "2026-12-07",
           "url": "https://www.smartraveller.gov.au/destinations/americas/trinidad-and-tobago"
         },
         "TN": {
@@ -1437,7 +1437,7 @@
         },
         "US": {
           "level": 0,
-          "updated": "2026-11-19",
+          "updated": "2026-12-07",
           "url": "https://www.smartraveller.gov.au/destinations/americas/united-states-america"
         },
         "UY": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-06T19:26:14.430637+00:00"
+      "checked_at": "2026-12-07T01:51:33.921429+00:00"
     }
   }
 }
