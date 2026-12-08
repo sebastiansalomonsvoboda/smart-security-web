@@ -2,7 +2,7 @@
   "version": 1,
   "sources": {
     "CA": {
-      "generated": "2026-12-08T12:22:37+00:00",
+      "generated": "2026-12-08T18:20:18+00:00",
       "countries": {
         "AL": {
           "level": 0,
@@ -21,7 +21,7 @@
         },
         "AR": {
           "level": 0,
-          "updated": "2026-11-30T18:32:44+00:00",
+          "updated": "2026-12-08T16:37:19+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "AM": {
@@ -261,7 +261,7 @@
         },
         "GH": {
           "level": 1,
-          "updated": "2026-12-01T20:14:00+00:00",
+          "updated": "2026-12-08T15:33:28+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "GR": {
@@ -441,7 +441,7 @@
         },
         "MX": {
           "level": 1,
-          "updated": "2026-12-03T19:18:00+00:00",
+          "updated": "2026-12-08T18:09:30+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "MD": {
@@ -591,7 +591,7 @@
         },
         "RS": {
           "level": 0,
-          "updated": "2026-12-03T14:05:02+00:00",
+          "updated": "2026-12-08T15:04:20+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "SC": {
@@ -636,7 +636,7 @@
         },
         "LK": {
           "level": 1,
-          "updated": "2026-12-06T16:27:41+00:00",
+          "updated": "2026-12-08T14:54:07+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "SE": {
@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-08T13:47:16.071586+00:00"
+      "checked_at": "2026-12-08T19:30:38.739934+00:00"
     },
     "AU": {
       "generated": null,
@@ -1297,7 +1297,7 @@
         },
         "SA": {
           "level": 3,
-          "updated": "2026-12-06",
+          "updated": "2026-12-09",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/saudi-arabia"
         },
         "SN": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-08T13:47:16.071586+00:00"
+      "checked_at": "2026-12-08T19:30:38.739934+00:00"
     }
   }
 }
