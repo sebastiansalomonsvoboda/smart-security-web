@@ -2,7 +2,7 @@
   "version": 1,
   "sources": {
     "CA": {
-      "generated": "2026-12-09T13:40:18+00:00",
+      "generated": "2026-12-09T17:40:17+00:00",
       "countries": {
         "AL": {
           "level": 0,
@@ -246,7 +246,7 @@
         },
         "GM": {
           "level": 1,
-          "updated": "2026-11-25T18:47:09+00:00",
+          "updated": "2026-12-09T15:51:44+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "GE": {
@@ -441,7 +441,7 @@
         },
         "MX": {
           "level": 1,
-          "updated": "2026-12-08T18:09:30+00:00",
+          "updated": "2026-12-09T16:06:09+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "MD": {
@@ -556,7 +556,7 @@
         },
         "QA": {
           "level": 1,
-          "updated": "2026-12-01T10:51:47+00:00",
+          "updated": "2026-12-09T17:23:37+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "CG": {
@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-09T14:18:19.368337+00:00"
+      "checked_at": "2026-12-09T19:33:52.254201+00:00"
     },
     "AU": {
       "generated": null,
@@ -1112,7 +1112,7 @@
         },
         "LB": {
           "level": 3,
-          "updated": "2026-12-02",
+          "updated": "2026-12-10",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/lebanon"
         },
         "LY": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-09T14:18:19.368337+00:00"
+      "checked_at": "2026-12-09T19:33:52.254201+00:00"
     }
   }
 }
