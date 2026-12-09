@@ -2,7 +2,7 @@
   "version": 1,
   "sources": {
     "CA": {
-      "generated": "2026-12-08T18:20:18+00:00",
+      "generated": "2026-12-08T20:00:16+00:00",
       "countries": {
         "AL": {
           "level": 0,
@@ -496,7 +496,7 @@
         },
         "NG": {
           "level": 2,
-          "updated": "2026-12-08T12:07:22+00:00",
+          "updated": "2026-12-08T19:43:52+00:00",
           "url": "https://travel.gc.ca/travelling/advisories"
         },
         "MK": {
@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-08T19:30:38.739934+00:00"
+      "checked_at": "2026-12-09T01:51:12.373648+00:00"
     },
     "AU": {
       "generated": null,
@@ -982,7 +982,7 @@
         },
         "DE": {
           "level": 0,
-          "updated": "2026-12-04",
+          "updated": "2026-12-09",
           "url": "https://www.smartraveller.gov.au/destinations/europe/germany"
         },
         "GH": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-08T19:30:38.739934+00:00"
+      "checked_at": "2026-12-09T01:51:12.373648+00:00"
     }
   }
 }
