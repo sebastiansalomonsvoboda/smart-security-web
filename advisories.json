@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T18:20:18+00:00",
+  "generated": "2026-12-08T20:00:16+00:00",
   "source": "https://data.international.gc.ca/travel-voyage/index-alpha-eng.json",
   "countries": {
     "AF": {
@@ -1040,9 +1040,9 @@
     },
     "NG": {
       "level": 2,
-      "updated": "2026-12-08T12:07:22+00:00",
+      "updated": "2026-12-08T19:43:52+00:00",
       "regional": true,
-      "update": "Editorial change",
+      "update": "Regular text update",
       "url": "https://travel.gc.ca/travelling/advisories"
     },
     "NU": {
