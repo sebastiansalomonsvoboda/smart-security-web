@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-09T01:51:12.373648+00:00"
+      "checked_at": "2026-12-09T08:27:50.215077+00:00"
     },
     "AU": {
       "generated": null,
@@ -1142,7 +1142,7 @@
         },
         "MV": {
           "level": 1,
-          "updated": "2026-12-04",
+          "updated": "2026-12-09",
           "url": "https://www.smartraveller.gov.au/destinations/asia/maldives"
         },
         "MT": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-09T01:51:12.373648+00:00"
+      "checked_at": "2026-12-09T08:27:50.215077+00:00"
     }
   }
 }
