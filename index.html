@@ -1469,10 +1469,19 @@ function aeHomePartner(){
  const valid=/^[a-z0-9._+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(email);
  return `<aside class="ae-home-partner" data-ss-ad-slot="home-banner" aria-label="${aeCopy('Werbung','Advertising','Publicité','Pubblicità')}"><small>${aeCopy('WERBUNG','ADVERTISING','PUBLICITÉ','PUBBLICITÀ')}</small>${valid?`<a href="mailto:${escape(email)}">${aeCopy('Partneranfrage','Partner enquiry','Demande de partenariat','Richiesta di partnership')} ↗</a>`:`<span>${aeCopy('Partnerfläche frei','Partner space available','Espace partenaire disponible','Spazio partner disponibile')}</span>`}</aside>`;
 }
+function aeHomeEmergencyNumbers(c){
+ const labels=[T('Notruf','Emergency'),T('Polizei','Police'),T('Feuerwehr','Fire'),T('Rettung','Ambulance')];
+ const numbers=[c.general,c.police,c.fire,c.ambulance];
+ return `<div class="ae-home-numbers"><strong>${escape(countryLabel(c))}</strong>${
+  c.emergency_verified&&numbers.some(Boolean)
+   ? numbers.map((number,index)=>number?`<span>${labels[index]} <b>${escape(number)}</b></span>`:'').join('')
+   : `<span>${T('Keine bestätigten landesweiten Notrufnummern','No confirmed nationwide emergency numbers')}</span>`
+ }</div>`;
+}
 function home(){
  let tiles=[['travel',ssMenuIcons.travel,T('Reiselage','Travel awareness'),T('Risiken & Meldungen','Risks & news')],['check',ssMenuIcons.check,T('Meine Checkliste','My checklist'),T('5 Bereiche','5 categories')],['transport',ss42TaxiIcon,T('Transport','Transport'),T('Taxi & Fahrdienste','Taxi & rides')],['bot',ssMenuIcons.bot,'Safety-Bot',T('Frage zur Situation','Ask a safety question')],['topics',ssMenuIcons.topics,T('Tipps & Tricks','Tips & Tricks'),T('Alle Themen','All topics')],['ai','✦','AE INTELLIGENCE',T('Kostenlose KI-Beta','Free AI beta')]];
  return hero(escape(aeCopy('SICHERHEIT IST VORBEREITUNG.','Security is preparation.','La sécurité se prépare.','La sicurezza si prepara.').toLocaleUpperCase(appLang)),aeCopy('Tipps und Reiseinfos für mehr Sicherheit.','Tips and travel info for everyday safety.','Conseils et informations pour voyager plus sereinement.','Consigli e informazioni per viaggiare più sicuri.'))+
- `<div class="section-head"><h2>${aeCopy('Schnellzugriff','Quick access','Accès rapide','Accesso rapido')}</h2></div><div class="quickgrid">${tiles.map(t=>ss42Quick(t[1],t[2],t[3],`data-go="${t[0]}"`)).join('')+ss42Quick(ssMenuIcons.emergency,'HELP ME',T('Hilfebotschaft','Help message'),'data-ss-help-open aria-haspopup="dialog"')+ss42Quick(ss42LightIcon,T('SOS-Licht','SOS light'),T('LED & Morsesignal','LED & Morse signal'),'id="ss-light-open" aria-haspopup="dialog"')}</div>
+ `${aeHomeEmergencyNumbers(getCountry())}<div class="section-head ae-quick-head"><h2>${aeCopy('Schnellzugriff','Quick access','Accès rapide','Accesso rapido')}</h2></div><div class="quickgrid">${tiles.map(t=>ss42Quick(t[1],t[2],t[3],`data-go="${t[0]}"`)).join('')+ss42Quick(ssMenuIcons.emergency,'HELP ME',T('Hilfebotschaft','Help message'),'data-ss-help-open aria-haspopup="dialog"')+ss42Quick(ss42LightIcon,T('SOS-Licht','SOS light'),T('LED & Morsesignal','LED & Morse signal'),'id="ss-light-open" aria-haspopup="dialog"')}</div>
  ${ss53Daily()}
  <details class="ss50-home-details"><summary>${T('Beliebte Tipps','Popular tips')}</summary><div class="section-head"><h2>${T('Beliebte Tipps','Popular tips')}</h2><button data-go="topics">${T('Alle Tipps','View all')} →</button></div><div class="ss-popular-grid">${['travel','hotel','digital','car'].map(id=>{let t=topic(id);return `<button class="ss-popular-card" data-topic="${id}"><img src="${assetSrc(t.image)}" alt=""/><b>${escape(val(t.title))}</b><span aria-hidden="true">›</span></button>`}).join('')}</div><div class="note">${T('Der Leitgedanke: Vorbereitung kann nicht jeden Vorfall verhindern, hilft aber, Risiken besser einzuschätzen und im Ernstfall handlungsfähig zu bleiben.','The central idea: preparation cannot prevent every incident, but can help you recognize risks and respond with greater clarity.')}</div></details>${aeHomePartner()}`;
 }
@@ -1682,12 +1691,26 @@ function ssCameraCard(camera, count) {
     card.append(zoom);
   }
 
-  const date = camera.lastUpdatedOn ? new Date(camera.lastUpdatedOn) : null;
+  const stamp = camera.lastUpdatedOn;
+  const observed = typeof stamp === 'string' && /T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(stamp)
+    ? Date.parse(stamp) : NaN;
+  const age = Date.now() - observed;
   const time = document.createElement('p');
   time.className = 'mini-muted';
-  time.textContent = date && Number.isFinite(date.getTime())
-    ? T('Bildstand: ', 'Image updated: ') + date.toLocaleString()
-    : T('Bildzeit unbekannt', 'Image time unknown');
+  if (!Number.isFinite(age) || age < 0) {
+    time.dataset.imageAge = 'unknown';
+    time.textContent = aeCopy('Bildzeit unbekannt','Image time unknown','Heure de l’image inconnue','Ora dell’immagine sconosciuta');
+  } else {
+    const stale = age >= 3600000;
+    time.dataset.imageAge = stale ? 'stale' : 'dated';
+    const older = aeCopy('Älteres Bild','Older image','Image ancienne','Immagine meno recente');
+    const label = aeCopy('Bildstand','Image captured','Date de l’image','Data dell’immagine');
+    const [value,unit] = age >= 86400000 ? [age / 86400000,'day']
+      : stale ? [age / 3600000,'hour'] : [age / 60000,'minute'];
+    const ageText = new Intl.RelativeTimeFormat(appLang).format(-Math.floor(value),unit);
+    time.textContent = (stale ? older+' · ' : '') + label + ' ' +
+      new Date(observed).toLocaleString(appLang) + ' · ' + ageText;
+  }
   meta.append(time);
   if (live) {
     const link = ssCameraLink(T('Live', 'Live'), live);
@@ -2342,18 +2365,21 @@ function ss49Headline(a,source){const translated=ss49Text(a.title,source);return
 let ss47NewsTranslator=null,ss47NewsLang='';
 async function ss47TranslateNews(enable=false){const mount=document.getElementById('newsMount');if(!mount||['de','en'].includes(appLang))return;const target=appLang;const source=countryNews(getCountry()).lang;const status=mount.querySelector('.ss47-news-status');if(!status)return;if(!window.Translator){status.textContent='Original EN · Browser translation unavailable.';return;}try{if(!ss47NewsTranslator||ss47NewsLang!==target){if(!enable)return;const opts={sourceLanguage:source,targetLanguage:target};if(await Translator.availability(opts)==='unavailable')throw Error('unavailable');ss47NewsTranslator=await Translator.create(opts);ss47NewsLang=target;}for(const a of mount.querySelectorAll('.news-card')){const b=a.querySelector('b');if(!b||a.querySelector('.ss47-translation'))continue;const original=b.textContent;const translated=await ss47NewsTranslator.translate(original);if(!mount.isConnected||appLang!==target)return;const t=document.createElement('span');t.className='ss47-translation';t.lang=target;t.textContent=translated;b.before(t);b.classList.add('ss47-original');}status.textContent='Machine translation · original EN below';}catch{status.textContent='Original EN · Translation unavailable.';}}
 function ss47NewsTools(){const mount=document.getElementById('newsMount');if(!mount||mount.hidden||['de','en'].includes(appLang)||mount.querySelector('.ss47-news-status'))return;ss49Load();const n=countryNews(getCountry());const count=n.items.filter(a=>ss49Text(a.title,n.lang)).length;const p=document.createElement('p');p.className='ss47-news-status';p.lang='en';p.textContent=count?`Machine translation: ${count}/${n.items.length} · untranslated items remain in original language. Verify original.`:'Original EN · translations not yet available.';mount.append(p);}
-function updateNewsCard(){ss53HomeRefresh();if(state.tab==='travel'){const c=getCountry(),el=document.getElementById('newsMount'),regional=document.getElementById('regionalRiskMount'),official=document.getElementById('ss75-official-mount');if(el)el.outerHTML=newsBlock(c);if(regional)regional.innerHTML=regionalRiskBlock(c);if(official)official.innerHTML=ss75OfficialRegions(c);document.querySelectorAll('#load-news,[data-news-refresh]').forEach(refresh=>{refresh.disabled=newsBusy||ss109Jobs.has(ss109Key(c));});}}
+function updateNewsCard(){ss53HomeRefresh();if(state.tab==='travel'){const c=getCountry(),el=document.getElementById('newsMount'),regional=document.getElementById('regionalRiskMount'),official=document.getElementById('ss75-official-mount');if(el)el.outerHTML=newsBlock(c);const briefing=document.getElementById('ae-briefing-data');if(briefing)briefing.innerHTML=aeTravelBriefingBody(c);if(regional)regional.innerHTML=regionalRiskBlock(c);if(official)official.innerHTML=ss75OfficialRegions(c);document.querySelectorAll('#load-news,[data-news-refresh]').forEach(refresh=>{refresh.disabled=newsBusy||ss109Jobs.has(ss109Key(c));});}}
 const LB_REGIONS=[["Beirut","Beirut","other"],["Dahiyeh (southern Beirut)","Dahiyeh (Südbeirut)","warning"],["South Lebanon","Südlibanon","warning"],["Nabatieh","Nabatieh","warning"],["Tyre (Sour)","Tyros (Sour)","warning"],["Sidon (Saida)","Sidon (Saida)","warning"],["Bekaa Valley","Bekaa-Ebene","warning"],["Zahle","Zahlé (Bekaa)","warning"],["Baalbek-Hermel","Baalbek-Hermel","warning"],["Baalbek","Baalbek","warning"],["Hermel","Hermel","warning"],["Syrian border area","Grenzgebiet zu Syrien","warning"],["Israeli border area","Grenzgebiet zu Israel","warning"],["Tripoli","Tripoli","tripoli"],["Akkar","Akkar","north"],["North Lebanon","Nordlibanon","north"],["Mount Lebanon","Libanongebirge (Mount Lebanon)","other"],["Byblos (Jbeil)","Byblos (Jbeil)","other"],["Jounieh","Jounieh","other"],["Batroun","Batroun","other"],["Keserwan-Jbeil","Keserwan-Jbeil","other"],["Palestinian refugee camps","Palästinensische Flüchtlingslager","warning"]];
 function cityChoices(c){return c.code==='LB'?LB_REGIONS.map(x=>x[0]):(DATA.countries.regions[c.code]||[]).map(x=>x[0]);}
 function regionLabel(c,x){const list=c.code==='LB'?LB_REGIONS:(DATA.countries.regions[c.code]||[]);return state.lang==='de'?(list.find(r=>r[0]===x)?.[1]||x):x;}
 function travelCityField(c){const opts=cityChoices(c);const custom=state.customCity||!!(state.city&&!opts.includes(state.city));const label=`<label class="group-title" for="${opts.length&&!custom?'travel-region':'travel-city'}">${T('Stadt / Region','City / region')}</label>`;
  const input=`<input class="city-input" maxlength="70" id="travel-city" value="${escape(state.city)}" placeholder="${T('Optional','Optional')}"/>`;
- if(!opts.length)return label+input;
+ const gpsLabel=aeCopy('Aktuellen Standort ermitteln','Find current location','Localiser ma position','Trova la posizione attuale');
+ const gps=`<button type="button" class="region-reset ae-travel-gps" data-ss-locate aria-label="${gpsLabel}" title="${gpsLabel}" ${ssGeo.phase==='busy'?'disabled':''}><span aria-hidden="true">⌖</span></button>`;
+ const row=field=>label+`<div class="ae-city-input-row">${field}${gps}</div>`;
+ if(!opts.length)return row(input);
  if(custom){
   const list=aeCopy('Ortsliste','City list','Liste des villes','Elenco delle città');
-  return label+`<div class="ae-city-input-row">${input}<button type="button" data-region-reset class="region-reset" aria-label="${list}" title="${list}"><span aria-hidden="true">☷</span></button></div>`;
+  return label+`<div class="ae-city-input-row ae-city-custom">${input}<button type="button" data-region-reset class="region-reset" aria-label="${list}" title="${list}"><span aria-hidden="true">☷</span></button>${gps}</div>`;
  }
- return label+`<select class="country-select" id="travel-region"><option value="">${T('Optional','Optional')}</option>${opts.map(x=>`<option value="${escape(x)}" ${state.city===x?'selected':''}>${escape(regionLabel(c,x))}</option>`).join('')}<option value="__custom">${T('Anderer Ort …','Other city …')}</option></select>`;
+ return row(`<select class="country-select" id="travel-region"><option value="">${T('Optional','Optional')}</option>${opts.map(x=>`<option value="${escape(x)}" ${state.city===x?'selected':''}>${escape(regionLabel(c,x))}</option>`).join('')}<option value="__custom">${T('Anderer Ort …','Other city …')}</option></select>`);
 }
 const RISK_SOURCE='https://data.international.gc.ca/travel-voyage/index-alpha-eng.json';
 const RISK_INDEX='https://travel.gc.ca/travelling/advisories';
@@ -2472,8 +2498,36 @@ function ss68RegionalRiskBlock(c){
 }
 function ss78National(c){const live=riskFeed?.countries?.[c.code];const age=feedAge(riskFeed?.generated);const seed=RISK_SEED[c.code];const level=age>=-3600000&&age<=RISK_ARCHIVE_AGE&&validLevel(live?.level)?live.level:(seed&&feedAge((seed.checked||'2026-11-28')+'T00:00:00Z')<=48*3600000?seed.level:null);const general=[T('Wertsachen sichern, Verkehr und örtliche Hinweise beachten.','Secure valuables, use care in traffic and follow local advice.'),T('Örtliche Warnungen beachten, Demonstrationen meiden und sichere Transporte planen.','Follow local alerts, avoid demonstrations and plan safe transport.'),T('Nicht notwendige Reisen vermeiden. Bei Aufenthalt sichere Unterkunft und Ausreiseoptionen prüfen.','Avoid non-essential travel. If there, review secure accommodation and departure options.'),T('Nicht reisen. Wenn bereits vor Ort: sichere Ausreiseoptionen und konsularische Hinweise prüfen; keine riskanten Fahrten unternehmen.','Avoid travel. If already there, assess safe departure options and consular advice; avoid risky journeys.')];const advice=validLevel(level)?general[level]:T('Vor der Reise die amtlichen Hinweise zu Sicherheit und Gebietsgrenzen prüfen.','Check official security advice and geographic restrictions before travel.');const reason=c.code==='LY'?T('Instabile Sicherheitslage, bewaffnete Gruppen, Entführungen und willkürliche Festnahmen.','Volatile security, armed groups, kidnapping and arbitrary detention.'):seed?T(seed.reason_de,seed.reason_en):'';const rows=(SS69_REGIONS[c.code]||[]).map((r,i)=>({r,tag:ss71Tag(c.code,i)})).filter(x=>x.tag.tone!=='neutral'&&x.tag.label!==T('Landeswarnung','National warning')).sort((a,b)=>Number(b.tag.tone==='red')-Number(a.tag.tone==='red'));const selected=rows.find(x=>ss69Matches(c,x.r,state.city));const source=ss69Source(c);const f=ss69Feed?.countries?.[c.code];const validFeed=f&&f.url===source&&Array.isArray(f.sections);const official=validFeed?f.sections.filter(x=>x.section==='risk'&&typeof x.title==='string'&&typeof x.text==='string'&&/avoid all travel|avoid non-essential travel|avoid nonessential travel|regional advisory|regional risk/i.test(x.title)&&!/^(?:[A-Z][A-Z\s-]+ - )?avoid all travel$/i.test(x.title.trim())):[];const national=validFeed?f.sections.find(x=>x.section==='risk'&&typeof x.title==='string'&&typeof x.text==='string'&&/^(?:[^–—]+ [–—-] )?(?:avoid all travel|avoid non-essential travel|exercise a high degree of caution|take normal security precautions|exercise normal security precautions)$/i.test(x.title.trim())):null;const caution=validFeed?f.sections.filter(x=>x.section==='safety'&&typeof x.title==='string'&&typeof x.text==='string'&&/crime|terrorism|kidnapping|demonstration|armed conflict|road safety|civil unrest|fraud|border/i.test(x.title)).slice(0,4):[];if(level===0&&!rows.length&&!official.length&&!caution.length)return '';return `<section class="ss75-box ss78-brief ${level>=2?'ss113-high':''}"><h2>✦ ${T('Was beachten / gefährdete Gebiete','What to watch / areas of concern')}</h2><div class="ss75-alert ${level>=2?'red':'blue'}"><b>${escape(advice)}</b>${reason?`<small>${escape(reason)}</small>`:''}${national?`<details><summary>${T('Amtliche Begründung (EN)','Official reason (EN)')}</summary><p>${escape(national.text)}</p></details>`:''}</div>${level>=2?`<div class="ss113-summary"><b>${T('Besonders gefährdete Gebiete','Areas of particular concern')}</b><div>${escape(rows.filter(x=>x.tag.tone==='red').map(x=>T(x.r[0][1],x.r[0][0])).join(' · ')||T('Keine geprüften Ortsdetails verfügbar.','No verified local details available.'))}</div><b>${T('Vergleichsweise weniger gefährdete Gebiete','Areas with lower risk')}</b><div>${escape(level!==3&&['ET','NG','MZ'].includes(c.code)&&REGIONAL_EXAMPLES[c.code]?.level===level?T(REGIONAL_EXAMPLES[c.code].lower_de,REGIONAL_EXAMPLES[c.code].lower_en):T('Keine verlässlich bestätigte niedrigere Ortsstufe.','No reliably confirmed lower local advisory.'))}</div><b>${T('Bereits vor Ort','Already there')}</b><div>${T('Örtliche Warnungen verfolgen, sichere Unterkunft und Ausreiseoptionen prüfen. Keine riskanten Fahrten.','Follow local alerts, assess secure accommodation and departure options. Avoid risky journeys.')}</div></div>`:''}${selected?`<div id="ss71-selected" tabindex="-1" class="ss75-alert ${selected.tag.tone==='red'?'red':'blue'}"><b>${escape(T(selected.r[0][1],selected.r[0][0]))}</b><small>${escape(T(selected.r[1],selected.r[2]))}</small></div>`:''}${rows.map(({r,tag})=>`<details class="ss75-alert ${tag.tone==='red'?'red':'blue'}"><summary><b>${escape(T(r[0][1],r[0][0]))} · ${escape(tag.label)}</b></summary><p>${escape(T(r[1],r[2]))}</p><button class="ss78-select" type="button" data-ss71-region="${escape(r[0][0])}">${T('Ort auswählen','Select area')} ›</button></details>`).join('')}${official.map(x=>`<details class="ss75-alert ${/avoid all travel/i.test(x.title)?'red':'blue'}"><summary>${escape(x.title)}</summary><p>${escape(x.text)}</p></details>`).join('')}${caution.length?`<details><summary>${T('Weitere amtliche Sicherheitshinweise','More official safety advice')}</summary>${caution.map(x=>`<details><summary>${escape(x.title)}</summary><p>${escape(x.text)}</p></details>`).join('')}</details>`:''}<p class="ss75-note">${rows.length?T('Gespeicherte Gebietshinweise, geprüft 30.11.2026 oder früher · nicht live. ','Saved regional guidance, reviewed 30 Nov 2026 or earlier · not live. '):''}${validFeed?T('Amtlicher Textabruf: ','Official text retrieved: ')+escape(f.fetched?.slice(0,10)||'')+'. ':''}${T('Keine lokale Risikoskala. Genaue Grenzen und aktuelle Originalquelle prüfen.','Not a local risk scale. Check exact boundaries and current original source.')}</p><div class="ss75-controls"><a href="${escape(source)}" target="_blank" rel="noopener noreferrer">${T('Amtliche Reisehinweise','Official travel advice')} ↗</a>${c.code==='LY'?'<a href="https://www.gov.uk/foreign-travel-advice/libya/regional-risks" target="_blank" rel="noopener noreferrer">FCDO · '+T('Gebiete','Regions')+' ↗</a>':''}</div></section>`;}
 function regionalRiskBlock(c){if(!ss69Asked&&location.protocol.startsWith('http'))setTimeout(()=>ss69Load(),0);let brief='';try{brief=ss78National(c);}catch(error){console.warn('SMART SECURITY: country advice',error);}return brief+ss75RegionalNews(c);}
+function aeTravelBriefingBody(c){
+ const place=state.city?regionLabel(c,state.city)+' · '+countryLabel(c):countryLabel(c);
+ const rows=ss108Reports(c);
+ const local=rows.find(item=>item.scope==='local'&&!item.stale&&feedAge(item.published)<=48*3600000);
+ const localText=local
+  ?`<p>${T('Eine aktuelle Meldung nennt den gewählten Ort:','A recent report names the selected place:')} <a href="${escape(local.url)}" target="_blank" rel="noopener noreferrer">${escape(ss109Title(local))}</a> (${escape(local.source||T('Medienquelle','Media source'))} · ${T('veröffentlicht','published')} ${escape(new Date(local.published).toLocaleString(appLang,{dateStyle:'medium',timeStyle:'short'}))}).</p>`
+  :`<p>${T('Der verfügbare Feed liefert derzeit keine bestätigte aktuelle Meldung für den gewählten Ort. Für Polizeiereignisse, Demonstrationen und lokale Sperrungen die Meldungen der zuständigen Behörden prüfen.','The available feed currently has no confirmed recent report for the selected place. Check the relevant local authorities for police incidents, demonstrations and road closures.')}</p>`;
+ return `<h3>${escape(place)}</h3>${localText}
+ <p>${T('Vor der Abreise die offiziellen Reisehinweise für das Land und allfällige regionale Einschränkungen prüfen. Bei einer gemeldeten Sperrung oder Veranstaltung die Hinweise der örtlichen Behörden und des Verkehrsbetriebs beachten.','Before travelling, check the official country advice and any regional restrictions. For reported closures or events, follow local authority and transport operator guidance.')}
+ <a href="${escape(c.eda)}" rel="noopener noreferrer">${T('EDA-Reisehinweise','Swiss FDFA travel advice')}</a> ${ss122Official(c)}</p>
+ <p role="status">${escape(ss122Checked(c))}</p>`;
+}
+function aeTravelBriefing(c){
+ return `<details class="ae-travel-briefing"><summary>
+ <span class="ae-briefing-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 22S4 18 4 9V5l8-3 8 3v4c0 9-8 13-8 13Z"/><path d="m8 12 3 3 5-6"/></svg></span>
+ <span><strong>AE SECURITY BRIEFING</strong><small>${T('Aktuelle Sicherheits- und Reiselage','Current safety and travel situation')}</small></span>
+ <span class="ae-briefing-arrow" aria-hidden="true">⌄</span></summary>
+ <div class="ae-briefing-content"><div id="ae-briefing-data">${aeTravelBriefingBody(c)}</div>
+ <button type="button" class="btn soft" data-go="ai">${T('KI-Reisebriefing öffnen','Open AI travel briefing')}</button>
+ <button type="button" class="btn soft" data-ae-briefing-close>${T('Briefing einklappen','Collapse briefing')}</button></div></details>`;
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-ae-briefing-close]');
+ if(!button)return;
+ const briefing=button.closest('details');
+ briefing.open=false;
+ briefing.querySelector('summary').focus();
+});
 function travel(){const c=getCountry();if(!riskAttempted&&location.protocol.startsWith('http'))setTimeout(refreshRisk,0);if(!newsBusy&&Date.now()-newsAttemptAt>300000&&location.protocol.startsWith('http'))setTimeout(fetchNews,0);
- return `${intro(T('Reiselage','Travel briefing'),`${DATA.countries.countries.length} ${T('Länder','countries')}`)}<section class="panel travel-choice ss-travel-dashboard"><div class="travel-fields"><div>${countrySelector('travel-country')}</div><div>${travelCityField(c)}</div></div><div class="ss-travel-quick ae-travel-actions">${ssLocationCard(true)}${ssTransportButton(true)}<button type="button" class="ss81-brief-button" data-ss81-briefing data-go="ai" aria-label="${aeCopy('KI-Reisebriefing','AI travel briefing','Briefing voyage IA','Briefing viaggio IA')}">✦ ${aeCopy('KI-Briefing','AI briefing','Briefing IA','Briefing IA')}</button><a class="ae-travel-source" href="${escape(c.eda)}" target="_blank" rel="noopener noreferrer" aria-label="${T('EDA-Reisehinweise','Swiss FDFA travel advice')}">EDA ↗</a><div class="ss121-ad" data-ss-ad-slot="travel-banner" hidden inert aria-hidden="true"></div></div></section><div class="ss-travel-statuspair"><div id="riskMount">${riskBlock(c)}</div>${travelEmergencyStrip(c)}</div>${newsBlock(c)}<div class="ss-travel-footer"><details class="travel-more"><summary>${T('Quellen & regionale Hinweise','Sources & regional notes')}</summary>${countryContext(c)}<div id="regionalRiskMount">${regionalRiskBlock(c)}</div><div id="ss75-official-mount">${ss75OfficialRegions(c)}</div><div class="ss75-controls">${ss122Official(c)}<button type="button" data-news-refresh ${newsBusy?'disabled':''}>${T('Meldungen aktualisieren','Refresh reports')} ↻</button><a href="${escape(googleNewsUrl(c,state.city))}" rel="noopener noreferrer">${T('Ort gezielt suchen','Search selected place')} ↗</a></div><p>${T('Meldungen stammen aus einem begrenzten Länderfeed; keine vollständige lokale Überwachung. Fehlende Meldungen sind keine Entwarnung.','Reports come from a limited country feed; local monitoring is not comprehensive. No reports does not mean safe.')}</p><p>${T('Standort freiwillig: Nach Zustimmung: Ortsnamen über BigDataCloud; in der Schweiz Adressvorschlag über geo.admin.ch. Keine Hintergrundortung.','Optional location: With consent: BigDataCloud for place names; in Switzerland geo.admin.ch for suggested addresses. No background tracking.')}</p><p>${T('EDA-Originalquelle · automatische EDA-Textübernahme nicht eingerichtet.','Official Swiss source · automated FDFA text feed not configured.')}</p><a class="source-link" href="https://www.eda.admin.ch/de/apps/eda/travel-advice" rel="noopener noreferrer">${T('EDA-Updates abonnieren','Subscribe to FDFA updates')} ↗</a><p>${T('SMART SECURITY übersetzt vier kanadische Warnstufen in 2, 5, 8, 10 Punkte. Kein EDA-Rating, keine Sicherheitsgarantie.','SMART SECURITY maps four Canadian advisory levels to 2, 5, 8, 10 points. Not an FDFA rating or a guarantee of safety.')}</p><p>${(c.code==='LB'?T('Ortswahl zeigt regionale Hinweise und verfeinert die externe Nachrichtensuche. Bewertung und Notrufnummern gelten landesweit.','City selection shows regional advice and refines external news search. Rating and emergency numbers are country-level.'):T('Ortswahl filtert Medienüberschriften nach Ortsnamen und verfeinert die externe Nachrichtensuche. Bewertung und Notrufnummern bleiben landesweit.','City selection filters media headlines by place name and refines external news search. Rating and numbers remain country-level.'))}</p>${c.source?`<a href="${escape(c.source)}" rel="noopener noreferrer">${T('Notrufquelle','Emergency number source')} ↗</a>`:''}</details></div>`;
+ return `${intro(T('Reiselage','Travel briefing'),`${DATA.countries.countries.length} ${T('Länder','countries')}`)}<section class="panel travel-choice ss-travel-dashboard"><div class="travel-fields"><div>${countrySelector('travel-country')}</div><div>${travelCityField(c)}</div></div><div class="ss-travel-quick ae-travel-actions">${ssLocationCard(true)}${ssTransportButton(true)}<button type="button" class="ss81-brief-button" data-ss81-briefing data-go="ai" aria-label="${aeCopy('KI-Reisebriefing','AI travel briefing','Briefing voyage IA','Briefing viaggio IA')}">✦ ${aeCopy('KI-Briefing','AI briefing','Briefing IA','Briefing IA')}</button><a class="ae-travel-source" href="${escape(c.eda)}" target="_blank" rel="noopener noreferrer" aria-label="${T('EDA-Reisehinweise','Swiss FDFA travel advice')}">EDA ↗</a><div class="ss121-ad" data-ss-ad-slot="travel-banner" hidden inert aria-hidden="true"></div></div></section><div class="ss-travel-statuspair"><div id="riskMount">${riskBlock(c)}</div>${travelEmergencyStrip(c)}</div>${newsBlock(c)}<div class="ss-travel-footer"><details class="travel-more"><summary>${T('Quellen & regionale Hinweise','Sources & regional notes')}</summary>${countryContext(c)}<div id="regionalRiskMount">${regionalRiskBlock(c)}</div><div id="ss75-official-mount">${ss75OfficialRegions(c)}</div><div class="ss75-controls">${ss122Official(c)}<button type="button" data-news-refresh ${newsBusy?'disabled':''}>${T('Meldungen aktualisieren','Refresh reports')} ↻</button><a href="${escape(googleNewsUrl(c,state.city))}" rel="noopener noreferrer">${T('Ort gezielt suchen','Search selected place')} ↗</a></div><p>${T('Meldungen stammen aus einem begrenzten Länderfeed; keine vollständige lokale Überwachung. Fehlende Meldungen sind keine Entwarnung.','Reports come from a limited country feed; local monitoring is not comprehensive. No reports does not mean safe.')}</p><p>${T('Standort freiwillig: Nach Zustimmung: Ortsnamen über BigDataCloud; in der Schweiz Adressvorschlag über geo.admin.ch. Keine Hintergrundortung.','Optional location: With consent: BigDataCloud for place names; in Switzerland geo.admin.ch for suggested addresses. No background tracking.')}</p><p>${T('EDA-Originalquelle · automatische EDA-Textübernahme nicht eingerichtet.','Official Swiss source · automated FDFA text feed not configured.')}</p><a class="source-link" href="https://www.eda.admin.ch/de/apps/eda/travel-advice" rel="noopener noreferrer">${T('EDA-Updates abonnieren','Subscribe to FDFA updates')} ↗</a><p>${T('SMART SECURITY übersetzt vier kanadische Warnstufen in 2, 5, 8, 10 Punkte. Kein EDA-Rating, keine Sicherheitsgarantie.','SMART SECURITY maps four Canadian advisory levels to 2, 5, 8, 10 points. Not an FDFA rating or a guarantee of safety.')}</p><p>${(c.code==='LB'?T('Ortswahl zeigt regionale Hinweise und verfeinert die externe Nachrichtensuche. Bewertung und Notrufnummern gelten landesweit.','City selection shows regional advice and refines external news search. Rating and emergency numbers are country-level.'):T('Ortswahl filtert Medienüberschriften nach Ortsnamen und verfeinert die externe Nachrichtensuche. Bewertung und Notrufnummern bleiben landesweit.','City selection filters media headlines by place name and refines external news search. Rating and numbers remain country-level.'))}</p>${c.source?`<a href="${escape(c.source)}" rel="noopener noreferrer">${T('Notrufquelle','Emergency number source')} ↗</a>`:''}</details></div>${aeTravelBriefing(c)}`;
 }
 async function fetchNews(force=false){
  if(newsBusy)return;
@@ -3079,7 +3133,7 @@ function ss42ShareLocation(){
  $('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>{request++;d.remove();},{once:true});d.showModal();const known=ssGeoFresh();if(known)setPosition(known);else locate.focus();
 }
 const ss62NavLabels={"de":["Start","Reiselage","Safety-Bot","Mehr"],"en":["Home","Travel","Safety Bot","More"],"fr":["Accueil","Voyage","Bot","Plus"],"it":["Home","Viaggio","Bot","Altro"],"es":["Inicio","Viaje","Bot","Más"],"pt":["Início","Viagem","Bot","Mais"],"nl":["Start","Reis","Bot","Meer"],"tr":["Ana","Seyahat","Bot","Diğer"],"ar":["الرئيسية","السفر","المساعد","المزيد"],"ru":["Главная","Поездка","Бот","Ещё"],"zh-CN":["首页","旅行","助手","更多"],"zh-TW":["首頁","旅遊","助手","更多"],"ja":["ホーム","渡航","ボット","その他"],"ko":["홈","여행","도우미","더 보기"],"th":["หน้าแรก","เดินทาง","บอต","เพิ่มเติม"],"id":["Beranda","Wisata","Bot","Lainnya"],"hi":["होम","यात्रा","बॉट","अधिक"],"vi":["Trang chủ","Du lịch","Bot","Thêm"],"pl":["Start","Podróż","Bot","Więcej"],"el":["Αρχική","Ταξίδι","Βοηθός","Άλλα"]};
-function render(keepScroll=false){ss95ReleaseViewport();botStopSpeaking();const previousScroll=keepScroll?screen.scrollTop:0;document.documentElement.lang=appLang;document.documentElement.dir=appLang==='ar'?'rtl':'ltr';document.querySelector('.brand-sub').textContent=T('Einfache Schritte. Sicherer leben.','Simple Steps. Safer Life.');document.querySelector('.bottom-nav').setAttribute('aria-label',T('Hauptnavigation','Main navigation'));document.getElementById('langToggle').textContent=appLang.toUpperCase();document.getElementById('langToggle').setAttribute('aria-label',T('Sprache','Language'));tabs.forEach(t=>{t.classList.toggle('selected',(t.dataset.tab===state.tab||(t.dataset.tab==='more'&&['topics','check','premium','transport','ai','liveview','travelreport','smartalert'].includes(state.tab))));const captions={home:T('Start','Home'),travel:T('Reiselage','Travel'),topics:T('Tipps & Tricks','Tips & Tricks'),check:T('Checkliste','Checklist'),emergency:'SOS',more:T('Mehr','More'),bot:'Safety-Bot'};const compact=ss62NavLabels[appLang]||ss62NavLabels.en;const short={home:compact[0],travel:compact[1],bot:compact[2],more:compact[3],emergency:'SOS'};t.querySelector('small').textContent=short[t.dataset.tab]||captions[t.dataset.tab];t.setAttribute('aria-label',captions[t.dataset.tab]);t.title=captions[t.dataset.tab];if(t.classList.contains('selected'))t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
+function render(keepScroll=false){screen.dataset.swipeRoute=state.topic?"":state.tab;ss95ReleaseViewport();botStopSpeaking();const previousScroll=keepScroll?screen.scrollTop:0;document.documentElement.lang=appLang;document.documentElement.dir=appLang==='ar'?'rtl':'ltr';document.querySelector('.brand-sub').textContent=T('Einfache Schritte. Sicherer leben.','Simple Steps. Safer Life.');document.querySelector('.bottom-nav').setAttribute('aria-label',T('Hauptnavigation','Main navigation'));document.getElementById('langToggle').textContent=appLang.toUpperCase();document.getElementById('langToggle').setAttribute('aria-label',T('Sprache','Language'));tabs.forEach(t=>{t.classList.toggle('selected',(t.dataset.tab===state.tab||(t.dataset.tab==='more'&&['topics','check','premium','transport','ai','liveview','travelreport','smartalert'].includes(state.tab))));const captions={home:T('Start','Home'),travel:T('Reiselage','Travel'),topics:T('Tipps & Tricks','Tips & Tricks'),check:T('Checkliste','Checklist'),emergency:'SOS',more:T('Mehr','More'),bot:'Safety-Bot'};const compact=ss62NavLabels[appLang]||ss62NavLabels.en;const short={home:compact[0],travel:compact[1],bot:compact[2],more:compact[3],emergency:'SOS'};t.querySelector('small').textContent=short[t.dataset.tab]||captions[t.dataset.tab];t.setAttribute('aria-label',captions[t.dataset.tab]);t.title=captions[t.dataset.tab];if(t.classList.contains('selected'))t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
  screen.classList.toggle('ss54-transport-screen',state.tab==='transport'&&!state.topic);screen.classList.toggle('ss-bot-screen',state.tab==='bot'&&!state.topic);screen.classList.toggle('ss-sos-screen',state.tab==='emergency'&&!state.topic);screen.classList.toggle('ss-travel-screen',state.tab==='travel'&&!state.topic);screen.classList.toggle('ss-home-screen',state.tab==='home'&&!state.topic);screen.classList.toggle('ss-check-screen',state.tab==='check'&&!state.topic);screen.classList.toggle('ss-check-active-overview',state.tab==='check'&&!state.topic&&state.checkStarted&&!state.checkCategory);screen.innerHTML=state.topic?detail(state.topic):({home,travel,topics,check,emergency,bot,transport,more,ai,liveview,
    premium:()=>window.ss135?.comparison(appLang)||premium(),
    travelreport:()=>window.ss135?.page(appLang,false)||premium(),
@@ -3480,7 +3534,7 @@ html[dir=rtl] .bottom-nav{direction:ltr}html[dir=rtl] .risk-score,html[dir=rtl] 
 <style id="ss53-home-dashboard">
 #screen.ss-home-screen{padding-bottom:8px;overflow-x:hidden}
 #screen.ss-home-screen .quick-card strong{overflow-wrap:normal;word-break:normal;hyphens:none}
-#screen.ss-home-screen .ss53-daily{margin:7px 0 5px;border:1px solid #d4bd88;border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 2px 6px #18233308;min-width:0}
+#screen.ss-home-screen .ss53-daily{margin:7px 0 5px;min-width:0}
 #ss53-home-news{padding:5px 10px 8px;min-width:0;overflow-wrap:anywhere}
 .ss53-daily-head,.ss53-tiphead{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
 .ss53-daily h2{font-size:13px;font-weight:600;line-height:1.25;margin:0;color:#1c283b;min-width:0}
@@ -3492,7 +3546,7 @@ html[dir=rtl] .bottom-nav{direction:ltr}html[dir=rtl] .risk-score,html[dir=rtl] 
 .ss53-headline span{color:#99702d}
 .ss53-original summary{cursor:pointer;min-height:28px;padding:5px 0}
 .ss53-original p{margin:2px 0}
-.ss53-tip{background:linear-gradient(135deg,#202e44,#182333);color:#fff;padding:9px 10px;border-top:1px solid #d3b572}
+.ss53-tip{background:linear-gradient(135deg,#202e44,#182333);color:#fff;padding:9px 10px;border-radius:10px}
 .ss53-tip h2{color:#efcf91}.ss53-tiphead small{color:#d6dde7;font-size:10px;flex-shrink:0}
 .ss53-tip p{font-size:12px;line-height:1.4;margin:5px 0 0;color:#f6f7f8;overflow-wrap:anywhere}
 .ss53-ad{margin:5px 0;min-height:28px;display:grid;place-items:center;text-align:center;border:1px dashed #b8bec8;border-radius:8px;padding:4px 8px;color:#566275;font-size:10px;line-height:1.2;background:#f5f6f7}
@@ -3880,6 +3934,127 @@ html.ss95-keyboard .shell{height:var(--ss95-vh)!important;min-height:0!important
  #screen.ss-travel-screen .ss-travel-footer .travel-more summary{padding-block:2px;min-height:18px}
 }
 
-</style><style id="ss-v114-news">#newsMount .ss75-alert small:empty{display:none!important}#newsMount .ss75-alert{align-content:start!important;justify-content:start!important;grid-auto-rows:auto!important} </style></body></html>
+</style><style id="ss-v114-news">#newsMount .ss75-alert small:empty{display:none!important}#newsMount .ss75-alert{align-content:start!important;justify-content:start!important;grid-auto-rows:auto!important} </style><style id="ss-global-swipe-v2">#screen[data-swipe-route]:not([data-swipe-route=""]){touch-action:pan-y pinch-zoom;} @media(prefers-reduced-motion:reduce){#screen{transition:none!important}}</style>
+<script>
+(()=>{
+'use strict';
+const pane=document.getElementById('screen'),nav=document.querySelector('.bottom-nav');
+if(!pane||!nav)return;
+const order=[...nav.querySelectorAll('.nav-tab[data-tab]')].map(b=>b.dataset.tab).concat('liveview');
+const blocked='input,select,textarea,button,a,summary,label,form,iframe,video,audio,canvas,[contenteditable],[role="button"],[role="slider"],[role="textbox"],[data-no-swipe],dialog,.leaflet-container,.mapboxgl-map,.maplibregl-map,[id*="map" i],[class*="map-container" i],[id*="camera" i],[class*="camera" i],[class*="webcam" i],[class*="sos" i],[id*="sos" i]';
+let g=null,busy=false,suppress=0,timer=0;
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const route=()=>pane.dataset.swipeRoute;
+const target=(from,dx)=>order[order.indexOf(from)+(dx<0?1:-1)];
+const reset=()=>{clearTimeout(timer);pane.style.removeProperty('transform');pane.style.removeProperty('transition');busy=false;};
+const draw=(dx)=>{if(!reduced())pane.style.transform='translateX('+dx+'px)';};
+pane.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary){if(g)finish(null,true);return;}
+ if(busy||e.pointerType==='mouse'||!order.includes(route())||!(e.target instanceof Element)||document.querySelector('dialog[open]'))return;
+ const control=e.target.closest(blocked);
+ if(control&&control!==pane&&pane.contains(control))return;
+ g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),dx:0,locked:false,from:route()};
+});
+pane.addEventListener('pointermove',e=>{
+ if(!g||g.id!==e.pointerId)return;
+ if(route()!==g.from){finish(null,true);return;}
+ const dx=e.clientX-g.x,dy=e.clientY-g.y;
+ if(!g.locked){if(Math.max(Math.abs(dx),Math.abs(dy))<12)return;if(Math.abs(dx)<Math.abs(dy)*1.5){g=null;return;}g.locked=true;try{pane.setPointerCapture(e.pointerId);}catch(_){}}
+ g.dx=dx;draw(target(g.from,dx)?dx:dx*.25);
+});
+function finish(e,cancel){
+ if(!g||(e&&g.id!==e.pointerId))return;
+ const old=g;g=null;if(!old.locked)return;
+ suppress=performance.now()+400;
+ const dx=old.dx,width=pane.clientWidth,next=target(old.from,dx);
+ const accept=!cancel&&route()===old.from&&!!next&&(Math.abs(dx)>=Math.min(140,width*.32)||(Math.abs(dx)>=55&&Math.abs(dx)/Math.max(1,performance.now()-old.t)>.65));
+ busy=true;
+ const duration=reduced()?0:accept?140:240;
+ const direction=Math.sign(dx);
+ pane.style.transition='transform '+duration+'ms ease-out';
+ draw(accept?direction*width:0);
+ timer=setTimeout(()=>{
+  if(!accept||route()!==old.from){reset();return;}
+  pane.style.transition='none';
+  draw(-direction*width);
+  const tab=[...nav.querySelectorAll('[data-tab]')].find(b=>b.dataset.tab===next);
+  if(tab)tab.click();
+  else {
+   const button=document.createElement('button');
+   button.dataset.go=next;
+   button.hidden=true;
+   pane.append(button);
+   button.click();
+   button.remove();
+  }
+  if(reduced()||route()!==next){reset();return;}
+  pane.getBoundingClientRect();
+  pane.style.transition='transform 190ms ease-out';
+  draw(0);
+  timer=setTimeout(reset,190);
+ },duration);
+}
+pane.addEventListener('pointerup',e=>finish(e,false));
+pane.addEventListener('pointercancel',e=>finish(e,true));
+pane.addEventListener('lostpointercapture',e=>{
+ // Touch starts with implicit capture on the touched element. Transferring it
+ // to the pane emits a bubbling loss from that element.
+ if(e.target===pane)finish(e,true);
+});
+pane.addEventListener('click',e=>{if(e.isTrusted&&performance.now()<suppress){e.preventDefault();e.stopImmediatePropagation();}},true);
+new MutationObserver(()=>{if(g&&route()!==g.from)finish(null,true);}).observe(pane,{attributes:true,attributeFilter:['data-swipe-route']});
+})();
+</script>
+</body></html>
 
 <style id="ss-v109-news">#screen.ss-travel-screen .ss75-alert:is(.red,.blue,.white){background:#fff!important;color:#192536!important;border:1px solid #dadfe6!important}#screen.ss-travel-screen .ss75-alert:is(.red,.blue,.white) :is(b,small,p,summary,span,a){color:#192536!important}</style>
+<style id="ae-home-daily-layout">
+#screen.ss-home-screen #ss53-home-news .ss75-alert {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  min-height: 44px;
+  margin-block: 2px;
+}
+#screen.ss-home-screen #ss53-home-news .ss75-alert b {
+  font-size: .8125rem;
+  line-height: 1.2;
+}
+#screen.ss-home-screen #ss53-home-news .ss75-alert small,
+#screen.ss-home-screen #ss53-home-news .ae-news-source,
+#screen.ss-home-screen #ss53-home-news .ss53-meta {
+  font-size: .6875rem;
+  line-height: 1.2;
+}
+#screen.ss-home-screen #ss53-home-news .ae-news-source {
+  min-block-size: 44px;
+}
+@media (max-width:500px) {
+  #screen.ss-home-screen .ss50-home-details > summary {
+    min-height: 44px;
+    display: list-item;
+    align-content: center;
+  }
+}
+</style>
+<style id="ae-home-emergency-numbers">
+#screen.ss-home-screen .ae-home-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 8px;
+  margin-block: 2px;
+  font-size: .6875rem;
+  line-height: 1.2;
+}
+#screen.ss-home-screen .ae-home-numbers span { white-space: nowrap; }
+@media (max-width:500px) {
+  #screen.ss-home-screen .ae-quick-head {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+</style>

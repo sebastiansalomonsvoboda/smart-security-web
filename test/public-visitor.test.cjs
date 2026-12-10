@@ -650,10 +650,13 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
     const home=page.locator('#ss53-home-news');
     await home.getByRole('link',{name:/Fixture earthquake/}).waitFor();
     assert.equal(await home.locator('.ss75-alert').count(),2);
+    const frames=await page.locator('.ss53-daily, #ss53-home-news .ss75-alert').evaluateAll(nodes=>
+      nodes.map(el=>{const css=getComputedStyle(el);return [css.borderTopWidth,css.boxShadow];}));
+    assert.deepEqual(frames,[['0px','none'],['0px','none'],['0px','none']]);
     await home.getByText(/Feed geprüft/).waitFor();
     const sizes=[[390,660],[320,636]];
     const assertFirstScreen=async(selectors,view)=>{
-      for(const [width,height] of sizes){
+      for(const [width,height] of (view==='home'?[[390,844],[390,740],...sizes]:sizes)){
         await page.setViewportSize({width,height});
         const directory=process.env.ALPINE_SCREENSHOTS_DIR;
         if(directory){
@@ -669,7 +672,8 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
 
       }
     };
-    await assertFirstScreen(['.quickgrid','.ss53-daily','#ss88-tip','.ss50-home-details','.ae-home-partner'],'home');
+    await assertFirstScreen(['.hero','.ae-home-numbers','.quickgrid','.ss53-daily','#ss88-tip','.ss50-home-details','.ae-home-partner'],'home');
+    for(const number of ['112','117','118','144']) assert.match(await page.locator('.ae-home-numbers').innerText(),new RegExp(number));
     assert.equal(await home.locator('.ss75-alert b').first().evaluate(node=>getComputedStyle(node).webkitLineClamp),'2');
     failure=true;
     const before=requests;
@@ -686,6 +690,19 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
     await assertFirstScreen(['.ss-travel-dashboard','#riskMount','.travel-mini-sos','[data-ss81-briefing]',
       '#newsMount','.ae-travel-source','.ss-travel-footer'],'travel');
     assert.ok(await page.locator('.travel-mini-cell strong').first().evaluate(node=>parseFloat(getComputedStyle(node).fontSize))>=17);
+    const briefing=page.locator('.ae-travel-briefing');
+    await briefing.locator('summary').click();
+    assert.equal(await briefing.evaluate(el=>el.open),true);
+    await briefing.locator('h3').waitFor();
+    assert.match(await briefing.locator('h3').textContent(),/Winterthur/);
+    await briefing.locator('[data-ae-briefing-close]').click();
+    assert.equal(await briefing.evaluate(el=>el.open),false);
+    assert.equal(await briefing.locator('summary').evaluate(el=>el===document.activeElement),true);
+    await page.locator('.ae-travel-gps').click();
+    const consent=page.locator('#ss-gps-consent');
+    await consent.locator('[data-gps-cancel]').click();
+    await consent.waitFor({state:'detached'});
+
     assert.equal(await news.getByRole('link',{name:/Originalquelle/}).getAttribute('href'),'https://public.example/');
     for(const [code,city] of [['PT','Faro'],['ZM','Lusaka'],['JP','Tokyo']]){
       await choosePlace(code,city);
@@ -695,6 +712,21 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
       assert.equal(await news.getByText(/anderem Land|Erdbeben M 0[.,][89]|Kanada: Unfall/).count(),0);
       await assertFirstScreen(['.ss-travel-dashboard','#riskMount','.travel-mini-sos','[data-ss81-briefing]',
         '#newsMount','.ss-travel-footer'],'travel-'+code.toLowerCase());
+    }
+    if(engine==='Chromium'){
+      await page.locator('.ae-travel-gps').click();
+      await consent.locator('[data-gps-allow]').click();
+      await page.getByText(/Standortzugriff verweigert/).first().waitFor();
+      await page.context().grantPermissions(['geolocation'],{origin:host});
+      await page.context().setGeolocation({latitude:47.05,longitude:8.3,accuracy:100});
+      await page.route('https://api.bigdatacloud.net/data/reverse-geocode-client?**',route=>
+        route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{countryCode:'CH',city:'Luzern'}}));
+      await page.locator('.ae-travel-gps').click();
+      await consent.locator('[data-gps-allow]').click();
+      await page.locator('[data-ss-location-apply]').click();
+      await briefing.locator('summary').click();
+      assert.match(await briefing.locator('h3').textContent(),/Luzern/);
+      await briefing.locator('[data-ae-briefing-close]').click();
     }
   }finally{await browser.close();}
 });

@@ -48,7 +48,7 @@ for (const place of cases) {
           title: 'Test fixture ' + id,
           images: { current: { preview: 'https://imgproxy.windy.com/test-fixture.png' } },
           urls: { detail: 'https://www.windy.com/webcams/' + id },
-          lastUpdatedOn: '2026-12-01T20:00:00Z',
+          lastUpdatedOn: id === 1 ? new Date(Date.now()-2*3600000).toISOString() : '2026-12-01T20:00:00',
           player: Object.fromEntries(['live', 'day', 'month', 'year', 'lifetime'].map(period =>
             [period, 'https://webcams.windy.com/webcams/public/embed/player/' + id + '/' + period]))
         });
@@ -197,6 +197,7 @@ for (const place of cases) {
         assert.match(await page.locator('.ss131-camera .mini-muted').first().textContent(), /Windy/);
         assert.equal(await page.locator('.ss131-camera').count(), 1);
         const firstCard = page.locator('.ss131-camera').first();
+        assert.match(await firstCard.locator('[data-image-age=stale]').textContent(),/Older image|Älteres Bild/);
         const history = firstCard.locator('.ss131-history');
         const summary = history.locator('summary');
         assert.match(await firstCard.locator('.ss131-meta').textContent(), /2026/);
@@ -220,6 +221,7 @@ for (const place of cases) {
         await page.getByText('Test fixture 2', { exact: true }).waitFor();
         assert.equal(requests.at(-1).get('cursor'), '{"windy":2}');
         assert.equal(await page.locator('.ss131-camera').count(), 2);
+        assert.equal(await page.locator('.ss131-camera [data-image-age=unknown]').count(),1);
 
         const quad = await page.locator('.ss131-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns);
         assert.equal(quad.split(' ').length, 2);

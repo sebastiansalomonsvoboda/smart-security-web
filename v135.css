@@ -36,11 +36,25 @@
 .ss135-lock::before { content:''; position:absolute; width:6px; height:5px; inset:-5px 1px auto; border:1px solid #af8d4a; border-bottom:0; border-radius:4px 4px 0 0; }
 @media (max-width:600px) { .ss135-fields { grid-template-columns:minmax(0,1fr); } }
 @media print {
-  body.ss135-print .shell, body.ss135-print #screen { display:block; width:auto; max-width:none; height:auto!important; overflow:visible; margin:0; padding:0; background:white; }
+  @page alpine-report { margin: 12mm; }
+  body.ss135-print { page: alpine-report; }
+  html:has(body.ss135-print), body.ss135-print,
+  body.ss135-print .shell, body.ss135-print #screen { background: white !important; }
+  body.ss135-print .shell, body.ss135-print #screen {
+    display: block;
+    width: auto;
+    max-width: none;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
   body.ss135-print :is(.topbar,.bottom-nav), body.ss135-print #screen > :not(.ss135-report),
-  body.ss135-print .ss135-report .ss135-actions { display:none!important; }
+  body.ss135-print .ss135-report :is(.ss135-actions,.ss135-preview,[data-ss135-camera]) { display:none!important; }
   body.ss135-print .ss135-report { color:#19283c; box-shadow:none; border:0; }
-  body.ss135-print .ss135-report h2 { border-bottom:2px solid #af8d4a; padding-bottom:6px; }
+  body.ss135-print .ss135-report h2 { border-bottom:2px solid #af8d4a; padding-bottom:6px; break-after:avoid; }
   body.ss135-print .ss135-source a[href^="https://"]::after { content:" (" attr(href) ")"; overflow-wrap:anywhere; }
 }
 .ss135-favorite { min-width:36px; min-height:36px; border:1px solid #344257; background:#142031; color:#e7cc95; border-radius:6px; }
@@ -195,7 +209,6 @@ html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
 .shell .ss-occupancy {color:var(--ae-ink);}
 .shell .ss-occupancy-card {border-color:var(--ae-line);}
 .shell .ss-occ-directory input {border-color:var(--ae-line);}
-.shell #screen.ss-home-screen .ss53-daily .ss75-alert,
 .shell #screen #newsMount .ss75-alert {background:var(--ae-card);border-color:var(--ae-line);}
 
 /* Daily reports, visible refresh and non-tracking partner space. */
@@ -223,3 +236,50 @@ html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
 #screen.ss-home-screen .ss53-daily {flex-shrink:0;}
 #screen.ss-sos-screen .ss-sos > * {flex-shrink:0;}
 #screen.ss-sos-screen .ss-sos > .ae-sos-guidance {margin:4px 0 0;}
+
+#screen.ss-travel-screen .ae-city-input-row.ae-city-custom {
+  grid-template-columns: minmax(0,1fr) 44px 44px;
+}
+#screen.ss-travel-screen .ae-travel-gps {
+  font-size: 1.375rem;
+}
+.ae-travel-briefing {
+  margin-block: 8px;
+  background: var(--ae-navy);
+  color: white;
+  border-radius: 12px;
+}
+.ae-travel-briefing summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  min-height: 44px;
+  color: var(--ae-gold-light);
+  cursor: pointer;
+  list-style: none;
+}
+.ae-travel-briefing summary::-webkit-details-marker { display: none; }
+.ae-travel-briefing summary small { display: block; color: white; }
+.ae-briefing-arrow { font-size: 1.35rem; transition: transform 180ms ease; }
+.ae-travel-briefing[open] .ae-briefing-arrow { transform: rotate(180deg); }
+.ae-briefing-content { padding: 0 12px 12px; font-size: .9rem; line-height: 1.45; }
+.ae-briefing-content a { color: var(--ae-gold-light); }
+.ae-briefing-content .btn { margin-block-start: 4px; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) {
+  .ae-briefing-arrow { transition: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .ae-travel-briefing { interpolate-size: allow-keywords; }
+    .ae-travel-briefing::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition: block-size 180ms ease, content-visibility 180ms allow-discrete;
+    }
+    .ae-travel-briefing[open]::details-content { block-size: auto; }
+  }
+}
+
+.ss131-camera [data-image-age="stale"] { color: #f2ca8b; font-weight: 600; }

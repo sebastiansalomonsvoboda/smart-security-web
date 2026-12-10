@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { readFileSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
 const { test, before, after } = require('node:test');
 const { chromium, devices } = require('playwright');
@@ -188,11 +188,12 @@ for (const [lang,heading,missing] of [
       assert.match(await page.evaluate(()=>window.sharedReport),/Winterthur/);
       await generated.locator('[data-ss135-print]').click();
       assert.ok(await page.evaluate(()=>window.printedReport));
-      if (lang === 'en') {
+      if (lang === 'en' || process.env.ALPINE_PDF_DIR) {
         await page.evaluate(()=>document.body.classList.add('ss135-print'));
         const pdf=await page.pdf({format:'A4',printBackground:true});
         assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
         assert.ok(pdf.length>5000);
+        if (process.env.ALPINE_PDF_DIR) writeFileSync(path.join(process.env.ALPINE_PDF_DIR,'travel-report-fixture-'+lang+'.pdf'),pdf);
         await page.evaluate(()=>document.body.classList.remove('ss135-print'));
       }
       await generated.locator('[data-ss135-save]').click();
