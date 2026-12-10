@@ -88,7 +88,7 @@ html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
   box-shadow:0 4px 14px #08132655;
 }
 .ae-account:not([open]) > #ae-visitor-session { display:none; }
-#screen.ss-home-screen .hero .hero-actions[data-ae-actions] { grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr); }
+#screen.ss-home-screen .hero .hero-actions[data-ae-actions] { grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr)); }
 #screen.ss-home-screen .hero .hero-actions[data-ae-actions] .btn { border-radius:9px; }
 @media (max-width:600px) {
   .shell .topbar[data-ae-header] .brand-sub { display:none; }

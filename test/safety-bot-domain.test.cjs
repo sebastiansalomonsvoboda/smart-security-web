@@ -37,7 +37,7 @@ test('closed domain Safety-Bot keeps compact controls and a usable composer',asy
         assert.match(await page.locator('#ss53-home-news h2').textContent(),/Tagesmeldung/);
         assert.equal(await page.locator('#ss88-tip').isVisible(),true);
         assert.equal(await page.locator('[data-ss-ad-slot="home-banner"]').isVisible(),true);
-        assert.match(await page.locator('[data-ss-ad-slot="home-banner"]').textContent(),/WERBUNG/);
+        assert.match(await page.locator('[data-ss-ad-slot="home-banner"]').textContent(),/^Werbeplatz · noch inaktiv$/);
         assert.equal(await page.locator('#load-news').isVisible(),true);
         assert.match(await page.locator('#load-news').textContent(),/Meldungen aktualisieren/i);
         await page.locator('.nav-tab[data-tab="emergency"]').click();
