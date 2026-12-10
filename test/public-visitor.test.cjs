@@ -621,13 +621,13 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
     const payload={version:1,fetched_at:fetched,countries,
       global:{status:'ok',fetched_at:fetched,items:[{title:'M 6.2 – Fixture earthquake',source:'USGS',lang:'en',
         published:fetched,url:'https://earthquake.usgs.gov/earthquakes/eventpage/test/executive'}]}};
-    let requests=0,failure=false;
+    let requests=0,failure=false,staticPreview=false;
     await page.route('**/*',route=>{
       const url=new URL(route.request().url());
       if(url.origin!==host)return route.abort();
       if(url.pathname==='/news.json'){
         requests++;
-        return route.fulfill({json:payload,headers:{'X-Alpine-News-Snapshot':failure?'saved':'verified'}});
+        return route.fulfill({json:payload,headers:staticPreview?{}:{'X-Alpine-News-Snapshot':failure?'saved':'verified'}});
       }
       assert.notEqual(url.pathname,'/api/news-rss');
       const name=url.pathname==='/'?'visitor.html':url.pathname.slice(1);
@@ -702,6 +702,12 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
     await home.getByText(/Aktualisierung fehlgeschlagen/).waitFor();
     assert.ok(requests>before);
     assert.match(await home.innerText(),/Datenstand/);
+    staticPreview=true;
+    await home.locator('#load-news').click();
+    await home.locator('.ae-news-status').getByText(/Gespeichert · Datenstand/).waitFor();
+    assert.match(await page.locator('#ss88-tip h2').textContent(),/Dein Sicherheitstipp/);
+    staticPreview=false;
+
     await page.locator('[data-tab="travel"]').click();
     const news=page.locator('#newsMount');
     await news.locator('.ss75-alert').last().waitFor();
