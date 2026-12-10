@@ -1942,6 +1942,7 @@ function more() {
     `<button type="button" class="ss42-more-row" data-go="${route}"><span class="ss42-more-icon" aria-hidden="true">${icon}</span><span><b>${['travelreport','smartalert','premium'].includes(route) ? '<span class="ss135-lock" aria-hidden="true"></span>' : ''}${title}</b><small>${subtitle}</small></span><span aria-hidden="true">›</span></button>`;
 
   return intro(aeCopy('Mehr','More','Plus','Altro'), aeCopy('Funktionen & Einstellungen','Tools & settings','Outils et réglages','Funzioni e impostazioni')) + `
+    <div id="ae-account-slot"></div>
     <div class="ss42-more-list ss-more-tools">${tools.map(row).join('')}</div>
     ${partnerContact ? `<details class="ss-more-group" data-ae-partners>
       <summary>${aeCopy('Werbepartner werden','Advertising enquiries','Partenariats publicitaires','Partnership pubblicitarie')}</summary>
@@ -4026,7 +4027,7 @@ new MutationObserver(()=>{if(g&&route()!==g.from)finish(null,true);}).observe(pa
   margin-block: 2px;
 }
 #screen.ss-home-screen #ss53-home-news .ss75-alert b {
-  font-size: .8125rem;
+  font-size: .84375rem;
   line-height: 1.2;
 }
 #screen.ss-home-screen #ss53-home-news .ss75-alert small,

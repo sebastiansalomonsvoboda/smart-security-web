@@ -75,11 +75,13 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
           catch{return route.fulfill({status:404});}
         });
         await page.goto('https://security.alpine-eye.com/');
-        const summary=page.locator('.ae-account summary');
+        assert.equal(await page.locator('[data-ae-header] .ae-account').count(),0);
+        await page.locator('.nav-tab[data-tab=more]').click();
+        const summary=page.locator('#ae-account-slot .ae-account summary');
         const link=page.locator('#ae-visitor-session');
         const [logo,language,account]=await Promise.all(['.ae-monogram','#langToggle','.ae-account summary'].map(selector=>page.locator(selector).boundingBox()));
         assert.ok(account.width>=44&&account.height>=44&&account.x+account.width<=width);
-        assert.ok(logo.x<language.x&&language.x+language.width<=account.x);
+        assert.ok(logo.x<language.x&&language.x+language.width<=width);
         assert.ok(Math.abs(logo.width/logo.height-154.11902/56.59015)<0.02);
         assert.equal(await link.isVisible(),false);
         for(const [lang,label] of [['fr','Se connecter'],['it','Accedi'],['en','Sign in'],['de','Anmelden']]){
@@ -98,6 +100,7 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
         const guest=await context.newPage();
         await guest.goto('https://security.alpine-eye.com/');
         await guest.waitForFunction(()=>document.querySelector('.ae-account').dataset.signedIn==='true');
+        await guest.locator('.nav-tab[data-tab=more]').click();
         await guest.locator('.ae-account summary').click();
         await guest.locator('#ae-visitor-session').click();
         await guest.waitForURL('https://security.alpine-eye.com/');
@@ -179,6 +182,7 @@ test('verified accounts, guest, and encrypted legacy reports stay separated in o
       return route.fulfill({contentType:type,body});
     });
     const useAccount=async()=>{
+      await page.locator('.nav-tab[data-tab=more]').click();
       await page.locator('.ae-account summary').click();
       await page.locator('#ae-visitor-session').click();
     };
