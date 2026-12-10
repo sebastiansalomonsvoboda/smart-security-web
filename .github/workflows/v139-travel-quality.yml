@@ -1,7 +1,7 @@
 name: Validate V139 Travel Report development
 on:
   push:
-    branches: [dev/v139-travel-report-quality]
+    branches: [dev/v139-travel-report-quality, dev/v139-master-001-2]
 permissions:
   contents: read
 jobs:
