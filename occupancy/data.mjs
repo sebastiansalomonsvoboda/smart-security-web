@@ -26,6 +26,14 @@ const summerPools = [
 ];
 
 export const locations = [
+  ...[
+    ['old-town','Altstadt Winterthur','city-centre'],
+    ['neuwiesen','Einkaufszentrum Neuwiesen','mall'],
+    ['archhoefe','Archhöfe City-Mall','mall'],
+    ['main-station','Winterthur Hauptbahnhof','station']
+  ].map(([id,name,category])=>({
+    id:'ch-winterthur-'+id,name,city:'Winterthur',region:'Zürich',category,country:'CH',source:null
+  })),
   {id:'ch-baden-hot-fountain',name:'Heisser Brunnen Baden',city:'Baden',region:'Aargau',category:'thermal',country:'CH',source:null,
    info:'https://www.baden.ch/de/home/politik-verwaltung/medien/aktuelle-meldungen.html/901/news/11256/newsarchive/1',infoName:'Stadt Baden',additionalInfo:[{name:'DeinBaden',url:'https://www.deinbaden.ch/de/ort/heisse-brunnen'}]},
   {id:'ch-ennetbaden-hot-fountain',name:'Heisser Brunnen Ennetbaden',city:'Ennetbaden',region:'Aargau',category:'thermal',country:'CH',source:null,
@@ -76,7 +84,8 @@ export function occupancyPresentation(location, reading) {
   const count=nonnegative(reading.visitors) && ['sensor_count','aggregated_count'].includes(method);
   const range=nonnegative(reading.min) && nonnegative(reading.max) && reading.min<=reading.max;
   const cap=nonnegative(reading.capacity) && reading.capacity>0 ? reading.capacity : undefined;
-  const percent=typeof reading.percent==='number' && Number.isFinite(reading.percent) &&
+  const percent=location.source?.percentBasis==='concurrent_people' && cap!==undefined &&
+    typeof reading.percent==='number' && Number.isFinite(reading.percent) &&
     reading.percent>=0 && reading.percent<=100 ? reading.percent : undefined;
   if (count) return {kind:method, visitors:reading.visitors, percent};
   if (method==='validated_model' && range) return {kind:'estimate',min:reading.min,max:reading.max,percent};

@@ -84,18 +84,20 @@ if(visitor||travelTest){
   const languageButton=/<button id="langToggle"[^>]*>[^<]*<\/button>/g;
   if([...staged.matchAll(languageButton)].length!==1) throw new Error('Visitor header language button missing or duplicated.');
   const sessionControl=signedIn=>`<details class="ae-account" data-signed-in="${signedIn}">
-    <summary aria-label="Konto"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/></svg></summary>
+    <summary aria-label="Konto">Konto</summary>
     <a id="ae-visitor-session" href="${signedIn?'/cdn-cgi/access/logout':'/app'}">${signedIn?'Abmelden':'Anmelden'}</a>
   </details>`;
   const accountScript=`<script>
 (() => {
  const account=document.querySelector('.ae-account');
+ const parking=account.parentElement;
  const summary=account.querySelector('summary');
  const link=account.querySelector('a');
  const labels={de:['Konto','Anmelden','Abmelden'],en:['Account','Sign in','Sign out'],fr:['Compte','Se connecter','Se déconnecter'],it:['Account','Accedi','Esci']};
  function updateLabels(){
    const [name,signIn,signOut]=labels[document.documentElement.lang]??labels.en;
    summary.setAttribute('aria-label',name);
+   summary.textContent=name;
    link.textContent=account.dataset.signedIn==='true'?signOut:signIn;
  }
  new MutationObserver(updateLabels).observe(document.documentElement,{attributeFilter:['lang']});
@@ -123,11 +125,20 @@ if(visitor||travelTest){
    if(!privateView) void checkSession();
  });
  updateLabels();
+ const screen=document.getElementById('screen');
+ function placeAccount(){
+   const destination=screen.querySelector('#ae-account-slot')||parking;
+   if(account.parentElement===destination)return;
+   account.open=false;
+   destination.append(account);
+ }
+ new MutationObserver(placeAccount).observe(screen,{childList:true});
+ placeAccount();
 })();
 </script>`;
   function withAccount(source,signedIn){
-    return source.replace(languageButton,button=>`<div class="ae-header-tools">${button}${sessionControl(signedIn)}</div>`)
-      .replace('</header>','</header>'+accountScript);
+    return source.replace('</header>','</header><div id="ae-account-parking" hidden>'+sessionControl(signedIn)+'</div>')
+      .replace('</body>',accountScript+'</body>');
   }
   const visitorScript=`<script>
 const alpineGuestData=new Map();

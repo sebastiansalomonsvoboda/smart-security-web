@@ -96,10 +96,10 @@ test('authenticated Worker uses the CC0 endpoint once per cache window and repor
 });
 
 const modes=[
-  ['de',devices['iPhone 13'],'Aktuelle Messwerte','Standortinformationen','Letzter bestätigter Messwert'],
-  ['en',devices['Pixel 7'],'Current measurements','Location information','Last confirmed measurement'],
-  ['fr',devices['iPhone 13'],'Mesures actuelles','Informations sur le site','Dernière mesure confirmée'],
-  ['it',{viewport:{width:1440,height:900}},'Misurazioni attuali','Informazioni sul luogo','Ultima misurazione confermata']
+  ['de',devices['iPhone 13'],'Aktuelle Messwerte','Standortinformationen','Historische Messung','Live-Messung'],
+  ['en',devices['Pixel 7'],'Current measurements','Location information','Historical measurement','Live measurement'],
+  ['fr',devices['iPhone 13'],'Mesures actuelles','Informations sur le site','Mesure historique','Mesure en direct'],
+  ['it',{viewport:{width:1440,height:900}},'Misurazioni attuali','Informazioni sul luogo','Misurazione storica','Misurazione in diretta']
 ];
 
 test('directory, refresh, states, fallback and About in four locales',async()=>{
@@ -108,7 +108,7 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
   const artifacts=process.env.OCCUPANCY_SCREENSHOTS;
   if (artifacts) mkdirSync(artifacts,{recursive:true});
   try {
-    for(const [lang,device,current,info,last] of modes){
+    for(const [lang,device,current,info,last,live] of modes){
       const page=await browser.newPage(device);
       try {
         const errors=[];
@@ -148,28 +148,43 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
         const city=page.locator('[data-location="ch-zurich-city"]');
         const operator=page.locator('[data-location="ch-baden-fortyseven"]');
         await page.locator('[data-location="ch-zurich-city"][data-state=fresh]').waitFor();
-        assert.equal(await page.locator('.ss-occupancy-card').count(),29);
+        assert.equal(await page.locator('.ss-occupancy-card').count(),33);
+        const mall=page.locator('[data-location="ch-winterthur-neuwiesen"]');
+        assert.equal(await mall.getAttribute('data-state'),'info');
+        assert.equal(await mall.locator('.ss-occ-reading').isVisible(),false);
         assert.equal(await operator.getAttribute('data-state'),'external');
         assert.equal(await operator.locator('.ss-occ-external').getAttribute('href'),'https://www.fortyseven.ch/');
         assert.equal(await operator.locator('.ss-occ-reading').isVisible(),false);
         assert.match(await city.locator('.ss-occ-reading').innerText(),/^12/);
-        assert.match(await city.locator('.ss-occ-status').innerText(),new RegExp(current));
+        assert.match(await city.locator('.ss-occ-status').innerText(),new RegExp(live));
         assert.equal(await city.locator('.ss-occ-band').isVisible(),false);
         assert.equal(await city.locator('.ss-occ-percent').isVisible(),false);
         assert.match(await city.locator('.ss-occ-source').innerText(),/Open Data Zürich.*|Europe\/Zurich/);
         assert.equal(await city.locator('.ss-occ-trend svg').count(),0);
 
+        const cityFilter=page.locator('.ss-occ-place-controls select');
+        await cityFilter.selectOption('Winterthur');
+        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),4);
+        await cityFilter.selectOption('');
+        if(engine===chromium&&lang==='de'){
+          await page.context().grantPermissions(['geolocation'],{origin:'https://app.example.test'});
+          await page.context().setGeolocation({latitude:47.499,longitude:8.729,accuracy:50});
+          await page.locator('.ss-occ-place-controls button').click();
+          await page.waitForFunction(()=>document.querySelector('.ss-occ-place-controls select').value==='Winterthur');
+          assert.equal(await page.locator('.ss-occupancy-card:visible').count(),4);
+          await cityFilter.selectOption('');
+        }
         const search=page.locator('#ss-occ-search');
-        const filter=page.locator('.ss-occ-controls select');
+        const filter=page.locator('.ss-occ-controls select').first();
         await search.fill('Ennetbaden Aargau CH');
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),1);
-        await search.fill('Zurich City');
+        await search.fill('Zurich Hallenbad City');
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),1);
         await search.fill(await city.locator('.ss-occ-tag').textContent().then(text=>text.split(' · ')[0]));
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),26);
         await search.fill('');
         await filter.selectOption({label:info});
-        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),9);
+        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),13);
         await filter.selectOption({label:current});
         assert.equal(await page.locator('.ss-occupancy-card:visible').count(),1);
         await city.locator('summary').click();
@@ -192,8 +207,8 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
         mode='second';
         await refresh.click();
         await city.locator('.ss-occ-reading').getByText(/^18/).waitFor();
-        assert.equal(await city.locator('.ss-occ-trend svg polyline').count(),1);
-        assert.equal(await city.locator('.ss-occ-trend svg polygon').count(),1);
+        assert.equal(await city.locator('.ss-occ-trend svg path').count(),1);
+        assert.equal(await city.locator('.ss-occ-trend svg circle').count(),2);
         assert.equal(await city.locator('.ss-occ-chart-times span').count(),2);
         mode='closed';
         await page.clock.fastForward(61_000);
@@ -206,7 +221,14 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
         mode='missing';
         await refresh.click();
         await city.locator('.ss-occ-status').getByText(last,{exact:false}).waitFor();
-        assert.equal(await page.locator('.ss-occupancy').evaluate(node=>node.scrollWidth>node.clientWidth),false);
+        const overflow=await page.locator('.ss-occupancy').evaluate(node=>{
+          if(node.scrollWidth<=node.clientWidth)return null;
+          const bounds=node.getBoundingClientRect();
+          const elements=[...node.querySelectorAll('*')].filter(el=>el.getBoundingClientRect().right>bounds.right+1)
+            .slice(0,8).map(el=>el.tagName+'.'+el.getAttribute('class'));
+          return {scroll:node.scrollWidth,width:node.clientWidth,elements};
+        });
+        assert.equal(overflow,null,JSON.stringify(overflow));
         assert.deepEqual(errors,[]);
       } finally {await page.close();}
     }
@@ -217,9 +239,9 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
 test('person count takes priority; estimates require a reviewed basis and never invent counts',async()=>{
  const {occupancyPresentation}=await import('../occupancy/data.mjs');
  const location={source:{}};
- assert.deepEqual(occupancyPresentation(location,{method:'sensor_count',visitors:0,percent:12}),{kind:'sensor_count',visitors:0,percent:12});
+ assert.deepEqual(occupancyPresentation(location,{method:'sensor_count',visitors:0,percent:12}),{kind:'sensor_count',visitors:0,percent:undefined});
  assert.deepEqual(occupancyPresentation(location,{method:'validated_model',min:70,max:110}),{kind:'estimate',min:70,max:110,percent:undefined});
- assert.deepEqual(occupancyPresentation(location,{method:'operator',percent:42,capacity:200}),{kind:'none',percent:42});
+ assert.deepEqual(occupancyPresentation(location,{method:'operator',percent:42,capacity:200}),{kind:'none',percent:undefined});
  assert.deepEqual(occupancyPresentation({source:{percentBasis:'concurrent_people',percentTolerancePoints:5}},{method:'operator',percent:42,capacity:200}),{kind:'estimate',min:74,max:94,percent:42});
  assert.deepEqual(occupancyPresentation(location,{method:'sensor_count',closed:true,visitors:100}),{kind:'none'});
  assert.deepEqual(occupancyPresentation(location,null),{kind:'none'});

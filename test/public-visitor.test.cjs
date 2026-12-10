@@ -75,11 +75,13 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
           catch{return route.fulfill({status:404});}
         });
         await page.goto('https://security.alpine-eye.com/');
-        const summary=page.locator('.ae-account summary');
+        assert.equal(await page.locator('[data-ae-header] .ae-account').count(),0);
+        await page.locator('.nav-tab[data-tab=more]').click();
+        const summary=page.locator('#ae-account-slot .ae-account summary');
         const link=page.locator('#ae-visitor-session');
         const [logo,language,account]=await Promise.all(['.ae-monogram','#langToggle','.ae-account summary'].map(selector=>page.locator(selector).boundingBox()));
         assert.ok(account.width>=44&&account.height>=44&&account.x+account.width<=width);
-        assert.ok(logo.x<language.x&&language.x+language.width<=account.x);
+        assert.ok(logo.x<language.x&&language.x+language.width<=width);
         assert.ok(Math.abs(logo.width/logo.height-154.11902/56.59015)<0.02);
         assert.equal(await link.isVisible(),false);
         for(const [lang,label] of [['fr','Se connecter'],['it','Accedi'],['en','Sign in'],['de','Anmelden']]){
@@ -98,6 +100,7 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
         const guest=await context.newPage();
         await guest.goto('https://security.alpine-eye.com/');
         await guest.waitForFunction(()=>document.querySelector('.ae-account').dataset.signedIn==='true');
+        await guest.locator('.nav-tab[data-tab=more]').click();
         await guest.locator('.ae-account summary').click();
         await guest.locator('#ae-visitor-session').click();
         await guest.waitForURL('https://security.alpine-eye.com/');
@@ -179,6 +182,7 @@ test('verified accounts, guest, and encrypted legacy reports stay separated in o
       return route.fulfill({contentType:type,body});
     });
     const useAccount=async()=>{
+      await page.locator('.nav-tab[data-tab=more]').click();
       await page.locator('.ae-account summary').click();
       await page.locator('#ae-visitor-session').click();
     };
@@ -617,13 +621,13 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
     const payload={version:1,fetched_at:fetched,countries,
       global:{status:'ok',fetched_at:fetched,items:[{title:'M 6.2 – Fixture earthquake',source:'USGS',lang:'en',
         published:fetched,url:'https://earthquake.usgs.gov/earthquakes/eventpage/test/executive'}]}};
-    let requests=0,failure=false;
+    let requests=0,failure=false,staticPreview=false;
     await page.route('**/*',route=>{
       const url=new URL(route.request().url());
       if(url.origin!==host)return route.abort();
       if(url.pathname==='/news.json'){
         requests++;
-        return route.fulfill({json:payload,headers:{'X-Alpine-News-Snapshot':failure?'saved':'verified'}});
+        return route.fulfill({json:payload,headers:staticPreview?{}:{'X-Alpine-News-Snapshot':failure?'saved':'verified'}});
       }
       assert.notEqual(url.pathname,'/api/news-rss');
       const name=url.pathname==='/'?'visitor.html':url.pathname.slice(1);
@@ -650,10 +654,13 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
     const home=page.locator('#ss53-home-news');
     await home.getByRole('link',{name:/Fixture earthquake/}).waitFor();
     assert.equal(await home.locator('.ss75-alert').count(),2);
+    const frames=await page.locator('.ss53-daily, #ss53-home-news .ss75-alert').evaluateAll(nodes=>
+      nodes.map(el=>{const css=getComputedStyle(el);return [css.borderTopWidth,css.boxShadow];}));
+    assert.deepEqual(frames,[['0px','none'],['0px','none'],['0px','none']]);
     await home.getByText(/Feed geprüft/).waitFor();
     const sizes=[[390,660],[320,636]];
     const assertFirstScreen=async(selectors,view)=>{
-      for(const [width,height] of sizes){
+      for(const [width,height] of (view==='home'?[[390,844],[390,740],...sizes]:sizes)){
         await page.setViewportSize({width,height});
         const directory=process.env.ALPINE_SCREENSHOTS_DIR;
         if(directory){
@@ -661,6 +668,23 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
           await page.screenshot({path:join(directory,engine.toLowerCase()+'-'+view+'-'+width+'x'+height+'.png')});
         }
         const bottom=(await page.locator('.bottom-nav').boundingBox()).y;
+        if(view==='home'){
+          const tiles=await page.locator('.quickgrid .quick-card').evaluateAll(nodes=>nodes.map(el=>{
+            const box=el.getBoundingClientRect();
+            return [box.x,box.y,getComputedStyle(el.querySelector('small')).position];
+          }));
+          assert.equal(tiles.length,8);
+          assert.equal(new Set(tiles.map(([x])=>x)).size,2);
+          assert.equal(new Set(tiles.map(([,y])=>y)).size,4);
+          assert.ok(tiles.every(([, ,position])=>position!=='absolute'));
+          if(height<844){
+            await page.locator('.ae-home-partner').scrollIntoViewIfNeeded();
+            const ad=await page.locator('.ae-home-partner').boundingBox();
+            assert.ok(ad&&ad.y+ad.height<=bottom+1);
+            await page.locator('#screen').evaluate(el=>{el.scrollTop=0;});
+            continue;
+          }
+        }
         for(const selector of selectors){
           const box=await page.locator(selector).boundingBox();
           assert.ok(box&&box.y+box.height<=bottom+1,view+' '+selector+' overflows at '+width+'×'+height+': '+JSON.stringify({box,bottom}));
@@ -669,7 +693,8 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
 
       }
     };
-    await assertFirstScreen(['.quickgrid','.ss53-daily','#ss88-tip','.ss50-home-details','.ae-home-partner'],'home');
+    await assertFirstScreen(['.hero','.ae-home-numbers','.quickgrid','.ss53-daily','#ss88-tip','.ss50-home-details','.ae-home-partner'],'home');
+    for(const number of ['112','117','118','144']) assert.match(await page.locator('.ae-home-numbers').innerText(),new RegExp(number));
     assert.equal(await home.locator('.ss75-alert b').first().evaluate(node=>getComputedStyle(node).webkitLineClamp),'2');
     failure=true;
     const before=requests;
@@ -677,6 +702,12 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
     await home.getByText(/Aktualisierung fehlgeschlagen/).waitFor();
     assert.ok(requests>before);
     assert.match(await home.innerText(),/Datenstand/);
+    staticPreview=true;
+    await home.locator('#load-news').click();
+    await home.locator('.ae-news-status').getByText(/Gespeichert · Datenstand/).waitFor();
+    assert.match(await page.locator('#ss88-tip h2').textContent(),/Dein Sicherheitstipp/);
+    staticPreview=false;
+
     await page.locator('[data-tab="travel"]').click();
     const news=page.locator('#newsMount');
     await news.locator('.ss75-alert').last().waitFor();
@@ -686,6 +717,23 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
     await assertFirstScreen(['.ss-travel-dashboard','#riskMount','.travel-mini-sos','[data-ss81-briefing]',
       '#newsMount','.ae-travel-source','.ss-travel-footer'],'travel');
     assert.ok(await page.locator('.travel-mini-cell strong').first().evaluate(node=>parseFloat(getComputedStyle(node).fontSize))>=17);
+    const briefing=page.locator('.ae-travel-briefing');
+    await briefing.locator('summary').click();
+    assert.equal(await briefing.evaluate(el=>el.open),true);
+    await briefing.locator('h3').waitFor();
+    assert.match(await briefing.locator('h3').textContent(),/Winterthur/);
+    assert.equal(await briefing.getByRole('heading',{name:'Am gewählten Ort'}).count(),1);
+    assert.equal(await briefing.getByRole('heading',{name:'In der Region'}).count(),1);
+    assert.equal(await briefing.getByRole('heading',{name:'Amtliche Reisehinweise'}).count(),1);
+    assert.ok(await briefing.locator('time[datetime]').count());
+    await briefing.locator('[data-ae-briefing-close]').click();
+    assert.equal(await briefing.evaluate(el=>el.open),false);
+    assert.equal(await briefing.locator('summary').evaluate(el=>el===document.activeElement),true);
+    await page.locator('.ae-travel-gps').click();
+    const consent=page.locator('#ss-gps-consent');
+    await consent.locator('[data-gps-cancel]').click();
+    await consent.waitFor({state:'detached'});
+
     assert.equal(await news.getByRole('link',{name:/Originalquelle/}).getAttribute('href'),'https://public.example/');
     for(const [code,city] of [['PT','Faro'],['ZM','Lusaka'],['JP','Tokyo']]){
       await choosePlace(code,city);
@@ -695,6 +743,21 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
       assert.equal(await news.getByText(/anderem Land|Erdbeben M 0[.,][89]|Kanada: Unfall/).count(),0);
       await assertFirstScreen(['.ss-travel-dashboard','#riskMount','.travel-mini-sos','[data-ss81-briefing]',
         '#newsMount','.ss-travel-footer'],'travel-'+code.toLowerCase());
+    }
+    if(engine==='Chromium'){
+      await page.locator('.ae-travel-gps').click();
+      await consent.locator('[data-gps-allow]').click();
+      await page.getByText(/Standortzugriff verweigert/).first().waitFor();
+      await page.context().grantPermissions(['geolocation'],{origin:host});
+      await page.context().setGeolocation({latitude:47.05,longitude:8.3,accuracy:100});
+      await page.route('https://api.bigdatacloud.net/data/reverse-geocode-client?**',route=>
+        route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{countryCode:'CH',city:'Luzern'}}));
+      await page.locator('.ae-travel-gps').click();
+      await consent.locator('[data-gps-allow]').click();
+      await page.locator('[data-ss-location-apply]').click();
+      await briefing.locator('summary').click();
+      assert.match(await briefing.locator('h3').textContent(),/Luzern/);
+      await briefing.locator('[data-ae-briefing-close]').click();
     }
   }finally{await browser.close();}
 });
