@@ -1429,7 +1429,7 @@ const btn=(tab,label,style='gold')=>`<button class="btn ${style}" data-go="${tab
 const helpButton=()=>`<button type="button" class="ss-help-open" data-ss-help-open aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a8 8 0 0 1-8 8H8l-5 3V11a9 9 0 0 1 18 0Z"/><path d="M12 7v5m0 3h.01"/></svg><span class="ss-help-label"><b>${T('HELP ME · HILFE','HELP ME')}</b><small>${T('Hilfebotschaft zeigen','Show help message')}</small></span></button>`;
 const heroAction=(tab,label,style)=>btn(tab,`<span class="hero-action-icon" aria-hidden="true"></span><span class="hero-action-label">${label}</span>`,style);
 const aeCopy=(de,en,fr,it)=>({de,en,fr,it})[appLang]||en;
-const hero=(title,subtitle)=>`<section class="hero"><div class="pill">✦ ${aeCopy('Offline-Tipps · Online-Reiseinfos','Offline tips · online travel briefing','Conseils hors ligne · Infos de voyage','Consigli offline · Informazioni di viaggio')}</div><h1>${title}</h1><p>${subtitle}</p><div class="hero-actions" data-ae-actions>${heroAction('emergency',aeCopy('Notruf','Emergency','Urgences','Emergenze'))}${heroAction('ai','AE INTELLIGENCE','outline')}${heroAction('liveview','LIVE VIEW','outline')}</div></section>`;
+const hero=(title,subtitle)=>`<section class="hero"><div class="pill">✦ ${aeCopy('Offline-Tipps · Online-Reiseinfos','Offline tips · online travel briefing','Conseils hors ligne · Infos de voyage','Consigli offline · Informazioni di viaggio')}</div><h1>${title}</h1><p>${subtitle}</p><div class="hero-actions" data-ae-actions>${heroAction('emergency',aeCopy('Notrufnummern','Emergency numbers','Numéros d’urgence','Numeri d’emergenza'))}${heroAction('bot','Safety-Bot','outline')}${heroAction('liveview','LIVE VIEW','outline')}</div></section>`;
 const ssMenuIcons={"home":"<svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 20 21 7a4 4 0 0 1 6 0l14 13v17a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5Z\"/><path d=\"M0 -4 Q.8 -.8 4 0 Q.8 .8 0 4 Q-.8 .8 -4 0 Q-.8 -.8 0 -4Z\" transform=\"translate(24 28) scale(2)\" fill=\"currentColor\" stroke=\"none\"/></svg>","travel":"<svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"23\" cy=\"23\" r=\"16\"/><path d=\"m16 9 3 5-5 4 2 5 6 1 2 5-3 7-4-6-1-6-5-5m15-10 4 5 5 1 2 5-5 2-3 6-4-3-1-5 4-4-3-5\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M8 27C-1 44 24 43 38 31c5-4 8-9 5-11\"/><path d=\"M0 -4 Q.8 -.8 4 0 Q.8 .8 0 4 Q-.8 .8 -4 0 Q-.8 -.8 0 -4Z\" transform=\"translate(41 8) scale(1.3)\" fill=\"currentColor\" stroke=\"none\"/></svg>","topics":"<svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 34v-4c-4-3-7-7-7-13a14 14 0 0 1 28 0c0 6-3 10-7 13v4H17Zm1 5h12m-9 5h6\"/><path d=\"M0 -4 Q.8 -.8 4 0 Q.8 .8 0 4 Q-.8 .8 -4 0 Q-.8 -.8 0 -4Z\" transform=\"translate(24 17) scale(2.2)\" fill=\"currentColor\" stroke=\"none\"/></svg>","check":"<svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 10h-3a5 5 0 0 0-5 5v23a5 5 0 0 0 5 5h24a5 5 0 0 0 5-5V15a5 5 0 0 0-5-5h-3M14 21l4 4 7-8m-11 15 4 4 7-8m3-6h7m-7 11h7\"/><path d=\"M0 -4 Q.8 -.8 4 0 Q.8 .8 0 4 Q-.8 .8 -4 0 Q-.8 -.8 0 -4Z\" transform=\"translate(24 9) scale(1.65)\" fill=\"currentColor\" stroke=\"none\"/></svg>","emergency":"<svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 34V23a12 12 0 0 1 24 0v11M10 35h28a4 4 0 0 1 0 8H10a4 4 0 0 1 0-8ZM24 2v4M6 8l4 5M42 8l-4 5M2 23h5m34 0h5\"/><path d=\"M0 -4 Q.8 -.8 4 0 Q.8 .8 0 4 Q-.8 .8 -4 0 Q-.8 -.8 0 -4Z\" transform=\"translate(24 24) scale(1.7)\" fill=\"currentColor\" stroke=\"none\"/></svg>","bot":"<svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"7\" y=\"12\" width=\"34\" height=\"25\" rx=\"12\"/><path d=\"M24 12V6M3 21v8m42-8v8M14 44c0-4 3-7 10-7s10 3 10 7\"/><circle cx=\"24\" cy=\"4\" r=\"2.5\" fill=\"currentColor\"/><path d=\"M0 -4 Q.8 -.8 4 0 Q.8 .8 0 4 Q-.8 .8 -4 0 Q-.8 -.8 0 -4Z\" transform=\"translate(17 24) scale(1.05)\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M0 -4 Q.8 -.8 4 0 Q.8 .8 0 4 Q-.8 .8 -4 0 Q-.8 -.8 0 -4Z\" transform=\"translate(31 24) scale(1.05)\" fill=\"currentColor\" stroke=\"none\"/></svg>"};
 document.querySelector('.nav-tab[data-tab=bot] .ss-nav-icon').innerHTML=ssMenuIcons.bot;
 const ss42TaxiIcon=`<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22l4-10h20l4 10M10 22h28l4 6v10H6V28zM10 38v4m28-4v4M12 30h5m14 0h5M20 12V7h8v5"/></svg>`;
@@ -1441,8 +1441,9 @@ function ss53Date(value){try{return new Date(value).toLocaleDateString(SS47_LANG
 function ss53HomeNews(){try{return ss53HomeNewsUnsafe();}catch(error){console.warn("SMART SECURITY: news display",error);return `<div class="ss53-daily-head"><h2>✦ ${T("Tagesmeldung","Daily report")}</h2><button type="button" class="ss53-refresh" data-news-refresh aria-label="${T("Meldungen aktualisieren","Refresh news")}">↻</button></div><p class="ss53-meta" role="status">${T("Meldungen konnten nicht angezeigt werden. Erneut versuchen.","Reports could not be displayed. Retry.")}</p>`;}}
 function ss53HomeNewsUnsafe(){
  const c=getCountry(),reports=ss109Candidates(c),world=ss139GlobalReport(c);
- const local=reports.find(a=>a.scope==='local')||reports.find(a=>a.scope==='regional');
- const rows=[world,local].filter((row,index,all)=>row&&all.findIndex(item=>item?.url===row.url)===index);
+ const local=reports.find(a=>a.scope==='local')||reports.find(a=>a.scope==='regional')||reports.find(a=>a.scope==='national'&&a.url!==world?.url);
+ const rows=[world,local].filter((row,index,all)=>row&&all.findIndex(item=>item?.url===row.url)===index)
+  .map(row=>state.newsStatus==='saved'?{...row,stale:true}:row);
  const geo=ssGeoFresh();
  const confirmed=geo?.country===c.code&&geo.city===state.city;
  const scope=confirmed?aeCopy('Bestätigte Region','Confirmed region','Région confirmée','Regione confermata'):
@@ -1465,9 +1466,7 @@ function ss53Daily(){const l=ss53Copy();return `<section class="ss53-daily" aria
 function ss53HomeRefresh(){if(state.tab!=='home'||state.topic)return;const el=document.getElementById('ss53-home-news');if(el)el.innerHTML=ss53HomeNews();ss88Refresh();}
 function ss53HomeFetch(){if(state.tab!=='home'||state.topic)return;ss49Load();if(!newsBusy&&Date.now()-newsAttemptAt>5*60000&&(!state.newsPayload||feedAge(state.newsPayload.fetched_at)>=4*3600000||countryNews(getCountry()).state==='not_ready'))fetchNews();}
 function aeHomePartner(){
- const email=document.querySelector('meta[name="alpine-eye-partner-contact"]')?.content||'';
- const valid=/^[a-z0-9._+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(email);
- return `<aside class="ae-home-partner" data-ss-ad-slot="home-banner" aria-label="${aeCopy('Werbung','Advertising','Publicité','Pubblicità')}"><small>${aeCopy('WERBUNG','ADVERTISING','PUBLICITÉ','PUBBLICITÀ')}</small>${valid?`<a href="mailto:${escape(email)}">${aeCopy('Partneranfrage','Partner enquiry','Demande de partenariat','Richiesta di partnership')} ↗</a>`:`<span>${aeCopy('Partnerfläche frei','Partner space available','Espace partenaire disponible','Spazio partner disponibile')}</span>`}</aside>`;
+ return `<aside class="ae-home-partner" data-ss-ad-slot="home-banner">${aeCopy('Werbeplatz · noch inaktiv','Ad space · inactive','Espace publicitaire · inactif','Spazio pubblicitario · inattivo')}</aside>`;
 }
 function aeHomeEmergencyNumbers(c){
  const labels=[T('Notruf','Emergency'),T('Polizei','Police'),T('Feuerwehr','Fire'),T('Rettung','Ambulance')];
@@ -1479,7 +1478,7 @@ function aeHomeEmergencyNumbers(c){
  }</div>`;
 }
 function home(){
- let tiles=[['travel',ssMenuIcons.travel,T('Reiselage','Travel awareness'),T('Risiken & Meldungen','Risks & news')],['check',ssMenuIcons.check,T('Meine Checkliste','My checklist'),T('5 Bereiche','5 categories')],['transport',ss42TaxiIcon,T('Transport','Transport'),T('Taxi & Fahrdienste','Taxi & rides')],['bot',ssMenuIcons.bot,'Safety-Bot',T('Frage zur Situation','Ask a safety question')],['topics',ssMenuIcons.topics,T('Tipps & Tricks','Tips & Tricks'),T('Alle Themen','All topics')],['ai','✦','AE INTELLIGENCE',T('Kostenlose KI-Beta','Free AI beta')]];
+ let tiles=[['travel',ssMenuIcons.travel,T('Reiselage','Travel awareness'),T('Risiken & Meldungen','Risks & news')],['check',ssMenuIcons.check,T('Meine Checkliste','My checklist'),T('5 Bereiche','5 categories')],['transport',ss42TaxiIcon,T('Transport','Transport'),T('Taxi & Fahrdienste','Taxi & rides')],['bot',ssMenuIcons.bot,'Safety-Bot',T('Frage zur Situation','Ask a safety question')],['topics',ssMenuIcons.topics,T('Tipps & Tricks','Tips & Tricks'),T('Alle Themen','All topics')],['ai','','AE INTELLIGENCE',T('Kostenlose KI-Beta','Free AI beta')]];
  return hero(escape(aeCopy('SICHERHEIT IST VORBEREITUNG.','Security is preparation.','La sécurité se prépare.','La sicurezza si prepara.').toLocaleUpperCase(appLang)),aeCopy('Tipps und Reiseinfos für mehr Sicherheit.','Tips and travel info for everyday safety.','Conseils et informations pour voyager plus sereinement.','Consigli e informazioni per viaggiare più sicuri.'))+
  `${aeHomeEmergencyNumbers(getCountry())}<div class="section-head ae-quick-head"><h2>${aeCopy('Schnellzugriff','Quick access','Accès rapide','Accesso rapido')}</h2></div><div class="quickgrid">${tiles.map(t=>ss42Quick(t[1],t[2],t[3],`data-go="${t[0]}"`)).join('')+ss42Quick(ssMenuIcons.emergency,'HELP ME',T('Hilfebotschaft','Help message'),'data-ss-help-open aria-haspopup="dialog"')+ss42Quick(ss42LightIcon,T('SOS-Licht','SOS light'),T('LED & Morsesignal','LED & Morse signal'),'id="ss-light-open" aria-haspopup="dialog"')}</div>
  ${ss53Daily()}
@@ -2568,7 +2567,7 @@ async function fetchNews(force=false){
    const obj=await resp.json(),age=feedAge(obj?.fetched_at);
    if(obj?.version!==1||!obj.countries||typeof obj.countries!=='object'||Array.isArray(obj.countries)||
       !Number.isFinite(age)||age< -3600000||age>7*86400000)throw Error('Invalid feed');
-   return {obj,upstream};
+   return {obj,upstream,staticSnapshot:visitor&&!resp.headers.has('X-Alpine-News-Snapshot')};
   }finally{clearTimeout(timer);}
  }
  try{
@@ -2576,10 +2575,10 @@ async function fetchNews(force=false){
   if(!results.length)throw Error('No feed');
   const checked=results.some(result=>result.upstream);
   if(checked)newsSnapshotCheckedAt=Date.now();
-  newsSnapshotUnavailable=!checked;
-  const {obj}=results.sort((a,b)=>Date.parse(b.obj.fetched_at)-Date.parse(a.obj.fetched_at))[0];
+  const {obj,staticSnapshot}=results.sort((a,b)=>Date.parse(b.obj.fetched_at)-Date.parse(a.obj.fetched_at))[0];
   if(!state.newsPayload||Date.parse(obj.fetched_at)>=Date.parse(state.newsPayload.fetched_at||0))state.newsPayload=obj;
-  state.newsStatus=checked?'ok':'error';
+  newsSnapshotUnavailable=!checked&&!staticSnapshot;
+  state.newsStatus=checked?'ok':staticSnapshot?'saved':'error';
  }catch{state.newsStatus='error';newsSnapshotUnavailable=true;}
  finally{
   newsBusy=false;updateNewsCard();
@@ -3474,7 +3473,7 @@ html[dir=rtl] .bottom-nav{direction:ltr}html[dir=rtl] .risk-score,html[dir=rtl] 
 #screen.ss-home-screen .hero-action-icon{display:grid;place-items:center;flex:0 0 12px;width:12px;height:12px}
 #screen.ss-home-screen .hero-action-icon::before{content:'';box-sizing:border-box;width:10px;height:10px;background:currentColor}
 #screen.ss-home-screen [data-go="emergency"] .hero-action-icon::before{clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
-#screen.ss-home-screen [data-go="ai"] .hero-action-icon::before{clip-path:polygon(50% 0,66% 34%,100% 50%,66% 66%,50% 100%,34% 66%,0 50%,34% 34%)}
+#screen.ss-home-screen [data-go="bot"] .hero-action-icon::before{content:"";border:1px solid currentColor;border-radius:2px;background:radial-gradient(circle at 30% 45%,currentColor 15%,transparent 18%),radial-gradient(circle at 70% 45%,currentColor 15%,transparent 18%)}
 #screen.ss-home-screen [data-go="liveview"] .hero-action-icon::before{border:1px solid currentColor;border-radius:50%;background:radial-gradient(circle,currentColor 0 42%,transparent 45%)}
 #screen.ss-home-screen .hero{padding-top:4px;padding-bottom:5px}
 #screen.ss-home-screen .quickgrid{gap:4px}#screen.ss-home-screen .quick-card{min-height:44px;padding:4px 6px}
@@ -3854,12 +3853,6 @@ html.ss95-keyboard .shell{height:var(--ss95-vh)!important;min-height:0!important
  #screen.ss-home-screen .hero h1{margin:2px 0 0!important}
  #screen.ss-home-screen .hero p{margin-block:2px 0}
  #screen.ss-home-screen>.section-head{margin:3px 0 4px}
- #screen.ss-home-screen .quickgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
- #screen.ss-home-screen .quick-card{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center;min-height:53px;padding:3px 2px}
- #screen.ss-home-screen .quick-card .glyph{width:22px;height:22px;font-size:13px}
- #screen.ss-home-screen .quick-card .glyph svg{width:16px;height:16px}
- #screen.ss-home-screen .quick-card strong{align-self:stretch;text-align:center;margin:0;font-size:10.5px;line-height:1.12;overflow-wrap:anywhere}
- #screen.ss-home-screen .quick-card small{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
  #screen.ss-home-screen .ss53-daily{margin-block:4px}
  #ss53-home-news{padding:2px 6px 4px}
  #ss53-home-news .ss53-refresh{width:44px;min-width:44px;padding:0}
@@ -3939,7 +3932,6 @@ html.ss95-keyboard .shell{height:var(--ss95-vh)!important;min-height:0!important
  #screen.ss-home-screen .ss53-daily #ss53-home-news .ss75-alert{min-height:31px;padding-block:1px;line-height:1.1;gap:1px}
  #screen.ss-home-screen .ss53-daily #ss53-home-news .ae-news-source{line-height:1.05}
  #screen.ss-home-screen .ss50-home-details{margin-block:1px}
- #screen.ss-home-screen .quick-card[data-go="ai"] strong{font-size:9px;overflow-wrap:normal}
  #screen.ss-home-screen .quick-card{padding-block:2px}
  #screen.ss-home-screen .ss53-daily .ss53-meta{font-size:9px;line-height:1.12}
  #screen.ss-home-screen .ss53-tip p{font-size:11px;line-height:1.22}
@@ -3950,42 +3942,43 @@ html.ss95-keyboard .shell{height:var(--ss95-vh)!important;min-height:0!important
  #screen.ss-travel-screen .ss-travel-footer .travel-more summary{padding-block:2px;min-height:18px}
 }
 
-</style><style id="ss-v114-news">#newsMount .ss75-alert small:empty{display:none!important}#newsMount .ss75-alert{align-content:start!important;justify-content:start!important;grid-auto-rows:auto!important} </style><style id="ss-global-swipe-v2">#screen[data-swipe-route]:not([data-swipe-route=""]){touch-action:pan-y pinch-zoom;} @media(prefers-reduced-motion:reduce){#screen{transition:none!important}}</style>
+</style><style id="ss-v114-news">#newsMount .ss75-alert small:empty{display:none!important}#newsMount .ss75-alert{align-content:start!important;justify-content:start!important;grid-auto-rows:auto!important} </style><style id="ss-global-swipe-v2">#screen[data-swipe-route]:not([data-swipe-route=""]),.shell > .topbar,.shell > .bottom-nav{touch-action:pan-y pinch-zoom;} @media(prefers-reduced-motion:reduce){#screen{transition:none!important}}</style>
 <script>
 (()=>{
 'use strict';
-const pane=document.getElementById('screen'),nav=document.querySelector('.bottom-nav');
-if(!pane||!nav)return;
+const pane=document.getElementById('screen'),nav=document.querySelector('.bottom-nav'),surface=pane?.closest('.shell');
+if(!surface||!nav)return;
 const order=[...nav.querySelectorAll('.nav-tab[data-tab]')].map(b=>b.dataset.tab).concat('liveview');
-const blocked='input,select,textarea,button,a,summary,label,form,iframe,video,audio,canvas,[contenteditable],[role="button"],[role="slider"],[role="textbox"],[data-no-swipe],dialog,.leaflet-container,.mapboxgl-map,.maplibregl-map,[id*="map" i],[class*="map-container" i],[id*="camera" i],[class*="camera" i],[class*="webcam" i],[class*="sos" i],[id*="sos" i]';
+const blocked='input,select,textarea,label,form,iframe,a[href^="tel:"],a[href^="sms:"],[data-ss-call],[data-ss-help-open],#ss-light-open,svg.ss-occ-chart,video,audio,canvas,[contenteditable],[role="slider"],[role="textbox"],[data-no-swipe],dialog,.leaflet-container,.mapboxgl-map,.maplibregl-map,[id*="map" i],[class*="map-container" i],[id*="camera" i],[class*="camera" i],[class*="webcam" i],[class*="sos" i],[id*="sos" i]';
 let g=null,busy=false,suppress=0,timer=0;
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const route=()=>pane.dataset.swipeRoute;
 const target=(from,dx)=>order[order.indexOf(from)+(dx<0?1:-1)];
 const reset=()=>{clearTimeout(timer);pane.style.removeProperty('transform');pane.style.removeProperty('transition');busy=false;};
 const draw=(dx)=>{if(!reduced())pane.style.transform='translateX('+dx+'px)';};
-pane.addEventListener('pointerdown',e=>{
+surface.addEventListener('pointerdown',e=>{
  if(!e.isPrimary){if(g)finish(null,true);return;}
  if(busy||e.pointerType==='mouse'||!order.includes(route())||!(e.target instanceof Element)||document.querySelector('dialog[open]'))return;
  const control=e.target.closest(blocked);
- if(control&&control!==pane&&pane.contains(control))return;
+ suppress=0;
+ if(control&&control!==pane&&surface.contains(control))return;
  g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),dx:0,locked:false,from:route()};
 });
-pane.addEventListener('pointermove',e=>{
+surface.addEventListener('pointermove',e=>{
  if(!g||g.id!==e.pointerId)return;
  if(route()!==g.from){finish(null,true);return;}
  const dx=e.clientX-g.x,dy=e.clientY-g.y;
- if(!g.locked){if(Math.max(Math.abs(dx),Math.abs(dy))<12)return;if(Math.abs(dx)<Math.abs(dy)*1.5){g=null;return;}g.locked=true;try{pane.setPointerCapture(e.pointerId);}catch(_){}}
+ if(!g.locked){if(Math.max(Math.abs(dx),Math.abs(dy))<9)return;if(Math.abs(dx)<Math.abs(dy)*1.5){g=null;return;}g.locked=true;try{pane.setPointerCapture(e.pointerId);}catch(_){}}
  g.dx=dx;draw(target(g.from,dx)?dx:dx*.25);
 });
 function finish(e,cancel){
  if(!g||(e&&g.id!==e.pointerId))return;
  const old=g;g=null;if(!old.locked)return;
- suppress=performance.now()+400;
+ suppress=performance.now()+325;
  const dx=old.dx,width=pane.clientWidth,next=target(old.from,dx);
- const accept=!cancel&&route()===old.from&&!!next&&(Math.abs(dx)>=Math.min(140,width*.32)||(Math.abs(dx)>=55&&Math.abs(dx)/Math.max(1,performance.now()-old.t)>.65));
+ const accept=!cancel&&route()===old.from&&!!next&&(Math.abs(dx)>=55||(Math.abs(dx)>=36&&Math.abs(dx)/Math.max(1,performance.now()-old.t)>.8));
  busy=true;
- const duration=reduced()?0:accept?140:240;
+ const duration=reduced()?0:accept?65:155;
  const direction=Math.sign(dx);
  pane.style.transition='transform '+duration+'ms ease-out';
  draw(accept?direction*width:0);
@@ -4005,19 +3998,19 @@ function finish(e,cancel){
   }
   if(reduced()||route()!==next){reset();return;}
   pane.getBoundingClientRect();
-  pane.style.transition='transform 190ms ease-out';
+  pane.style.transition='transform 105ms ease-out';
   draw(0);
-  timer=setTimeout(reset,190);
+  timer=setTimeout(reset,105);
  },duration);
 }
-pane.addEventListener('pointerup',e=>finish(e,false));
-pane.addEventListener('pointercancel',e=>finish(e,true));
-pane.addEventListener('lostpointercapture',e=>{
+surface.addEventListener('pointerup',e=>finish(e,false));
+surface.addEventListener('pointercancel',e=>finish(e,true));
+surface.addEventListener('lostpointercapture',e=>{
  // Touch starts with implicit capture on the touched element. Transferring it
  // to the pane emits a bubbling loss from that element.
  if(e.target===pane)finish(e,true);
 });
-pane.addEventListener('click',e=>{if(e.isTrusted&&performance.now()<suppress){e.preventDefault();e.stopImmediatePropagation();}},true);
+surface.addEventListener('click',e=>{if(e.isTrusted&&e.detail>0&&performance.now()<suppress){e.preventDefault();e.stopImmediatePropagation();}},true);
 new MutationObserver(()=>{if(g&&route()!==g.from)finish(null,true);}).observe(pane,{attributes:true,attributeFilter:['data-swipe-route']});
 })();
 </script>
@@ -4057,6 +4050,9 @@ new MutationObserver(()=>{if(g&&route()!==g.from)finish(null,true);}).observe(pa
 }
 </style>
 <style id="ae-home-emergency-numbers">
+#screen.ss-home-screen .ae-home-partner{justify-content:center;margin-block-start:auto;background:transparent;border:0;color:#445265;padding-block:4px;}
+#screen.ss-home-screen .quickgrid{grid-template-columns:repeat(2,minmax(0,1fr));}
+#screen.ss-home-screen .quick-card[data-go="ai"] .glyph:empty{visibility:hidden;}
 #screen.ss-home-screen .ae-home-numbers {
   display: flex;
   flex-wrap: wrap;

@@ -115,7 +115,7 @@ for (const place of cases) {
                 gap: Math.abs(iconBox.right - labelBox.left)
               };
             }));
-          assert.deepEqual(actions.map(button => button.go), ['emergency', 'ai', 'liveview']);
+          assert.deepEqual(actions.map(button => button.go), ['emergency', 'bot', 'liveview']);
           assert.equal(new Set(actions.map(button => button.y)).size, 1);
           assert.ok(actions[0].right <= actions[1].x && actions[1].right <= actions[2].x);
           assert.ok(actions.every(button => button.height >= 44 && button.height === actions[0].height));

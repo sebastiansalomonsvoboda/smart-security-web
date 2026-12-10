@@ -132,13 +132,13 @@ for (const [lang,heading,missing] of [
         const box=button.getBoundingClientRect();
         return {go:button.dataset.go,top:box.top,left:box.left,right:box.right};
       }));
-      assert.deepEqual(heroActions.map(action=>action.go),['emergency','ai','liveview']);
+      assert.deepEqual(heroActions.map(action=>action.go),['emergency','bot','liveview']);
       assert.equal(new Set(heroActions.map(action=>action.top)).size,1);
       assert.ok(heroActions[0].right<=heroActions[1].left && heroActions[1].right<=heroActions[2].left);
       assert.ok(heroActions[2].right<=page.viewportSize().width);
       assert.equal(await page.locator('[data-ae-header]').evaluate(header=>header.scrollWidth-header.clientWidth),0);
       assert.equal(await page.locator('.quickgrid .quick-card').count(),8);
-      await hero.getByRole('button',{name:'AE INTELLIGENCE'}).click();
+      await page.locator('.quickgrid [data-go="ai"]').click();
       await page.locator('.ss81-form').waitFor({state:'attached'});
       await page.locator('#screen .back[data-go="home"]').click();
       await hero.waitFor();

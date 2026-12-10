@@ -664,6 +664,23 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
           await page.screenshot({path:join(directory,engine.toLowerCase()+'-'+view+'-'+width+'x'+height+'.png')});
         }
         const bottom=(await page.locator('.bottom-nav').boundingBox()).y;
+        if(view==='home'){
+          const tiles=await page.locator('.quickgrid .quick-card').evaluateAll(nodes=>nodes.map(el=>{
+            const box=el.getBoundingClientRect();
+            return [box.x,box.y,getComputedStyle(el.querySelector('small')).position];
+          }));
+          assert.equal(tiles.length,8);
+          assert.equal(new Set(tiles.map(([x])=>x)).size,2);
+          assert.equal(new Set(tiles.map(([,y])=>y)).size,4);
+          assert.ok(tiles.every(([, ,position])=>position!=='absolute'));
+          if(height<844){
+            await page.locator('.ae-home-partner').scrollIntoViewIfNeeded();
+            const ad=await page.locator('.ae-home-partner').boundingBox();
+            assert.ok(ad&&ad.y+ad.height<=bottom+1);
+            await page.locator('#screen').evaluate(el=>{el.scrollTop=0;});
+            continue;
+          }
+        }
         for(const selector of selectors){
           const box=await page.locator(selector).boundingBox();
           assert.ok(box&&box.y+box.height<=bottom+1,view+' '+selector+' overflows at '+width+'×'+height+': '+JSON.stringify({box,bottom}));
