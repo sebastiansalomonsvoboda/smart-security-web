@@ -162,6 +162,18 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
         assert.match(await city.locator('.ss-occ-source').innerText(),/Open Data Zürich.*|Europe\/Zurich/);
         assert.equal(await city.locator('.ss-occ-trend svg').count(),0);
 
+        const cityFilter=page.locator('.ss-occ-place-controls select');
+        await cityFilter.selectOption('Winterthur');
+        assert.equal(await page.locator('.ss-occupancy-card:visible').count(),4);
+        await cityFilter.selectOption('');
+        if(engine===chromium&&lang==='de'){
+          await page.context().grantPermissions(['geolocation'],{origin:'https://app.example.test'});
+          await page.context().setGeolocation({latitude:47.499,longitude:8.729,accuracy:50});
+          await page.locator('.ss-occ-place-controls button').click();
+          await page.waitForFunction(()=>document.querySelector('.ss-occ-place-controls select').value==='Winterthur');
+          assert.equal(await page.locator('.ss-occupancy-card:visible').count(),4);
+          await cityFilter.selectOption('');
+        }
         const search=page.locator('#ss-occ-search');
         const filter=page.locator('.ss-occ-controls select').first();
         await search.fill('Ennetbaden Aargau CH');
@@ -227,9 +239,9 @@ test('directory, refresh, states, fallback and About in four locales',async()=>{
 test('person count takes priority; estimates require a reviewed basis and never invent counts',async()=>{
  const {occupancyPresentation}=await import('../occupancy/data.mjs');
  const location={source:{}};
- assert.deepEqual(occupancyPresentation(location,{method:'sensor_count',visitors:0,percent:12}),{kind:'sensor_count',visitors:0,percent:12});
+ assert.deepEqual(occupancyPresentation(location,{method:'sensor_count',visitors:0,percent:12}),{kind:'sensor_count',visitors:0,percent:undefined});
  assert.deepEqual(occupancyPresentation(location,{method:'validated_model',min:70,max:110}),{kind:'estimate',min:70,max:110,percent:undefined});
- assert.deepEqual(occupancyPresentation(location,{method:'operator',percent:42,capacity:200}),{kind:'none',percent:42});
+ assert.deepEqual(occupancyPresentation(location,{method:'operator',percent:42,capacity:200}),{kind:'none',percent:undefined});
  assert.deepEqual(occupancyPresentation({source:{percentBasis:'concurrent_people',percentTolerancePoints:5}},{method:'operator',percent:42,capacity:200}),{kind:'estimate',min:74,max:94,percent:42});
  assert.deepEqual(occupancyPresentation(location,{method:'sensor_count',closed:true,visitors:100}),{kind:'none'});
  assert.deepEqual(occupancyPresentation(location,null),{kind:'none'});

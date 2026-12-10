@@ -695,6 +695,10 @@ test(engine+' visitor news shows worldwide and compact country coverage, with ho
     assert.equal(await briefing.evaluate(el=>el.open),true);
     await briefing.locator('h3').waitFor();
     assert.match(await briefing.locator('h3').textContent(),/Winterthur/);
+    assert.equal(await briefing.getByRole('heading',{name:'Am gewählten Ort'}).count(),1);
+    assert.equal(await briefing.getByRole('heading',{name:'In der Region'}).count(),1);
+    assert.equal(await briefing.getByRole('heading',{name:'Amtliche Reisehinweise'}).count(),1);
+    assert.ok(await briefing.locator('time[datetime]').count());
     await briefing.locator('[data-ae-briefing-close]').click();
     assert.equal(await briefing.evaluate(el=>el.open),false);
     assert.equal(await briefing.locator('summary').evaluate(el=>el===document.activeElement),true);

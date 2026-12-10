@@ -96,3 +96,13 @@ Nutzungsbedingungen mit. Wir benötigen keine personenbezogenen Daten.
 
 Freundliche Grüsse
 ALPINE EYE SECURITY
+
+## Ortsfilter und Parkdatenkandidaten
+
+Die manuelle Ortsauswahl filtert die Einträge des bestehenden Katalogs. Der GPS-Knopf verwendet nach Browserfreigabe ausschliesslich ungefähre Stadtmittelpunkte für die Katalogsuche. Die Positionsdaten werden weder übertragen noch dauerhaft gespeichert. Wenn der Standort samt Genauigkeitsradius mehr als sechs Kilometer vom nächsten Katalogort entfernt liegt oder die Genauigkeit schlechter als zwei Kilometer ist, bleibt die bisherige Auswahl bestehen.
+
+Prozentwerte für Personen erscheinen nur mit bestätigter Kapazität und einer Quelle, deren Bezugsgrösse gleichzeitig anwesende Personen sind. Eine frei verfügbare Zahl allein belegt weder eine Kapazität noch eine Besucherzahl.
+
+- Winterthur veröffentlicht laut dem Quellenverzeichnis der Home-Assistant-Integration ein Parkleitsystem im städtischen WFS. Abruf, Feldbedeutung, Aktualität, Zeitstempel und Freigabebedingungen sind am städtischen Dienst zu prüfen. [Stadtplan Winterthur](https://stadtplan.winterthur.ch/) · [Quellenverzeichnis](https://github.com/prusuino/ha_swiss_parking/blob/main/NOTICE.md)
+- Zürich und Basel führen separate Parkleitsysteme. Die Abrufe wurden in dieser Umgebung vor dem jeweiligen Anbieter blockiert. [Zürich](https://www.pls-zh.ch/) · [Basel](https://data.bs.ch/explore/dataset/100088/)
+- Der SBB-P+Rail-Datensatz ist ein Kandidat für modellierte Parkplatzbelegung. Er muss bei einer späteren Einbindung als Parkplatzschätzung erkennbar bleiben. [SBB-Datensatz](https://data.opentransportdata.swiss/dataset/bike-and-car-parking)

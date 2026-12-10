@@ -59,7 +59,9 @@ const words={
 const additions=`
 .ss-occupancy .ss-occ-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .ss-occupancy .ss-occ-controls input{grid-column:1/-1}
-.ss-occupancy .ss-occ-controls select{min-width:0;min-height:44px;border:1px solid #a38b58;border-radius:10px;padding:4px;background:#0a1324;color:#ebd7a4}
+.ss-occupancy :is(.ss-occ-controls,.ss-occ-place-controls) select{min-width:0;min-height:44px;border:1px solid #a38b58;border-radius:10px;padding:4px;background:#0a1324;color:#ebd7a4}
+.ss-occupancy .ss-occ-place-controls{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;margin-top:6px}
+.ss-occupancy .ss-occ-place-controls button{min-height:44px;padding:0;font-size:1.25rem}
 .ss-occupancy .ss-occ-controls button{grid-column:1/-1;min-height:44px;margin:0}
 .ss-occupancy .ss-occ-band span{inset-inline-start:0;background:var(--occ-color,#6c7480)}
 .ss-occupancy [data-level=low]{--occ-color:#227942}
@@ -221,6 +223,22 @@ function mount(root, language) {
   chartWindow.value=String(maxHistoryMs);
   const refreshButton=add(controls,'button',refreshLabel,'btn soft');
   refreshButton.type='button';
+  const cityLabels={
+    de:['Alle Orte','Ort in meiner Nähe wählen','Kein erfasster Ort in der Nähe.','Standort nicht verfügbar. Bitte Ort manuell wählen.'],
+    en:['All cities','Select a nearby city','No listed city nearby.','Location unavailable. Select a city manually.'],
+    fr:['Toutes les villes','Choisir une ville proche','Aucune ville recensée à proximité.','Localisation indisponible. Choisissez une ville manuellement.'],
+    it:['Tutte le città','Scegli una città vicina','Nessuna città in elenco nelle vicinanze.','Posizione non disponibile. Scegli una città manualmente.']
+  }[lang];
+  const placeControls=add(directory,'div','','ss-occ-place-controls');
+  const cityFilter=add(placeControls,'select');
+  cityFilter.setAttribute('aria-label',cityLabels[0]);
+  add(cityFilter,'option',cityLabels[0]).value='';
+  const locate=add(placeControls,'button','⌖','btn soft');
+  locate.type='button';
+  locate.setAttribute('aria-label',cityLabels[1]);
+  locate.title=cityLabels[1];
+  const locationStatus=add(directory,'p','','ss-occ-summary-note');
+  locationStatus.setAttribute('role','status');
   const notice=add(directory,'p','','ss-occ-summary-note');
   notice.setAttribute('role','status');
   const resultCount=add(directory,'p');
@@ -241,6 +259,7 @@ function mount(root, language) {
   const categoryName=location=>categories[location.category];
   const ordered=[...locations].sort((a,b)=>collator.compare(countryName(a),countryName(b))||
     collator.compare(a.city,b.city)||collator.compare(a.name,b.name));
+  for (const city of [...new Set(ordered.map(location=>location.city))]) add(cityFilter,'option',city).value=city;
   const cards=ordered.map(location=>{
     if (!countries.has(location.country)) {
       const group=add(directory,'section');
@@ -294,7 +313,7 @@ function mount(root, language) {
       const text=fold([location.name,location.city,location.region,location.country,countryName(location),categoryName(location)].join(' '));
       const view=select.value;
       const member=view==='all' || view==='current' && card.dataset.state==='fresh' || view==='information' && !location.source;
-      card.hidden=!member || !query.every(word=>text.includes(word));
+      card.hidden=!member || !!cityFilter.value&&location.city!==cityFilter.value || !query.every(word=>text.includes(word));
       if (!card.hidden) shown++;
     }
     for (const country of countries.values()) {
@@ -436,6 +455,40 @@ function mount(root, language) {
     if (!feedPaused) timer=setTimeout(refresh,refreshMs);
   }
 
+  cityFilter.addEventListener('change',()=>{
+    locationStatus.textContent='';
+    filter();
+  });
+  locate.addEventListener('click',()=>{
+    const unavailable=()=>{
+      if (!root.isConnected) return;
+      locate.disabled=false;
+      locationStatus.textContent=cityLabels[3];
+    };
+    if (!navigator.geolocation) {unavailable();return;}
+    locate.disabled=true;
+    locationStatus.textContent='';
+    // Approximate city centres for choosing an existing catalogue filter.
+    const centres=[['Baden',47.473,8.306],['Ennetbaden',47.480,8.315],
+      ['Winterthur',47.499,8.729],['Zürich',47.377,8.541]];
+    navigator.geolocation.getCurrentPosition(({coords})=>{
+      if (!root.isConnected) return;
+      locate.disabled=false;
+      const {latitude,longitude,accuracy}=coords;
+      const longitudeScale=Math.cos(latitude*Math.PI/180);
+      const nearest=centres.map(([city,lat,lon])=>({
+        city,distance:111.2*Math.hypot(lat-latitude,(lon-longitude)*longitudeScale)
+      })).sort((a,b)=>a.distance-b.distance)[0];
+      // Coordinates stay in the browser and are discarded after this lookup.
+      if (!Number.isFinite(accuracy)||accuracy>2000||!(nearest.distance+accuracy/1000<=6)) {
+        locationStatus.textContent=cityLabels[2];
+        return;
+      }
+      cityFilter.value=nearest.city;
+      locationStatus.textContent=nearest.city;
+      filter();
+    },unavailable,{timeout:10000,maximumAge:60000});
+  });
   search.addEventListener('input',filter);
   select.addEventListener('change',filter);
   chartWindow.addEventListener('change',render);

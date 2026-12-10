@@ -2500,14 +2500,30 @@ function ss78National(c){const live=riskFeed?.countries?.[c.code];const age=feed
 function regionalRiskBlock(c){if(!ss69Asked&&location.protocol.startsWith('http'))setTimeout(()=>ss69Load(),0);let brief='';try{brief=ss78National(c);}catch(error){console.warn('SMART SECURITY: country advice',error);}return brief+ss75RegionalNews(c);}
 function aeTravelBriefingBody(c){
  const place=state.city?regionLabel(c,state.city)+' · '+countryLabel(c):countryLabel(c);
- const rows=ss108Reports(c);
- const local=rows.find(item=>item.scope==='local'&&!item.stale&&feedAge(item.published)<=48*3600000);
- const localText=local
-  ?`<p>${T('Eine aktuelle Meldung nennt den gewählten Ort:','A recent report names the selected place:')} <a href="${escape(local.url)}" target="_blank" rel="noopener noreferrer">${escape(ss109Title(local))}</a> (${escape(local.source||T('Medienquelle','Media source'))} · ${T('veröffentlicht','published')} ${escape(new Date(local.published).toLocaleString(appLang,{dateStyle:'medium',timeStyle:'short'}))}).</p>`
-  :`<p>${T('Der verfügbare Feed liefert derzeit keine bestätigte aktuelle Meldung für den gewählten Ort. Für Polizeiereignisse, Demonstrationen und lokale Sperrungen die Meldungen der zuständigen Behörden prüfen.','The available feed currently has no confirmed recent report for the selected place. Check the relevant local authorities for police incidents, demonstrations and road closures.')}</p>`;
- return `<h3>${escape(place)}</h3>${localText}
- <p>${T('Vor der Abreise die offiziellen Reisehinweise für das Land und allfällige regionale Einschränkungen prüfen. Bei einer gemeldeten Sperrung oder Veranstaltung die Hinweise der örtlichen Behörden und des Verkehrsbetriebs beachten.','Before travelling, check the official country advice and any regional restrictions. For reported closures or events, follow local authority and transport operator guidance.')}
- <a href="${escape(c.eda)}" rel="noopener noreferrer">${T('EDA-Reisehinweise','Swiss FDFA travel advice')}</a> ${ss122Official(c)}</p>
+ const dateFormat=new Intl.DateTimeFormat(appLang,{dateStyle:'medium',timeStyle:'short'});
+ const rows=ss109Candidates(c);
+ const advisories=ss139OfficialNews(c);
+ const section=(heading,items,isAdvisory=false)=>`<section class="ae-briefing-section"><h4>${heading}</h4>${
+  items.length?`<ul>${items.map(item=>{
+    const date=new Date(item.published);
+    const older=item.stale||feedAge(item.published)>48*3600000;
+    const timing=isAdvisory
+      ?aeCopy('Abgerufen','Checked','Consulté','Consultato')
+      :aeCopy('Veröffentlicht','Published','Publié','Pubblicato');
+    const marker=older?' · '+aeCopy('Älterer Stand','Older information','Information antérieure','Informazione precedente'):'';
+    return `<li><a href="${escape(item.url)}" lang="${escape(ss122TitleLang(item))}" target="_blank" rel="noopener noreferrer">${escape(ss109Title(item))}</a>
+    <small>${escape(item.source||aeCopy('Medienquelle','Media source','Média','Fonte giornalistica'))} · ${timing}
+    <time datetime="${date.toISOString()}">${escape(dateFormat.format(date))}</time>${marker}</small></li>`;
+  }).join('')}</ul>`:`<p>${aeCopy('Der verfügbare Feed enthält keine passende Meldung.','The available feed has no matching report.','Le flux disponible ne contient aucun résultat correspondant.','Il flusso disponibile non contiene segnalazioni pertinenti.')}</p>`
+ }</section>`;
+ const scope=(key,title)=>section(title,rows.filter(item=>item.scope===key).slice(0,4));
+ return `<h3>${escape(place)}</h3>
+ <p>${aeCopy('Das Briefing ordnet veröffentlichte Meldungen nach Ortsbezug. Prüfe bei Sperrungen, Veranstaltungen, Demonstrationen oder Naturgefahren die zuständige Behörde und den Verkehrsbetrieb. Ein leerer Feed lässt keine Rückschlüsse auf die Sicherheitslage zu.','This briefing groups published reports by geographic scope. For closures, events, demonstrations or natural hazards, check the relevant authority and transport operator. An empty feed does not establish local safety.','Ce briefing classe les informations publiées par zone. Pour les fermetures, événements, manifestations ou dangers naturels, consultez les autorités et les opérateurs de transport concernés. Un flux vide ne renseigne pas sur la situation locale.','Il briefing raggruppa le notizie pubblicate per area. Per chiusure, eventi, manifestazioni o rischi naturali, consultare gli enti competenti e i gestori dei trasporti. Un flusso vuoto non descrive la sicurezza locale.')}</p>
+ ${state.city?scope('local',aeCopy('Am gewählten Ort','At the selected place','Sur place','Nel luogo selezionato')):''}
+ ${state.city?scope('regional',aeCopy('In der Region','In the region','Dans la région','Nella regione')):''}
+ ${scope('national',aeCopy('Landesweite Meldungen','National reports','Informations nationales','Notizie nazionali'))}
+ ${section(aeCopy('Amtliche Reisehinweise','Official travel advice','Conseils officiels aux voyageurs','Avvisi di viaggio ufficiali'),advisories,true)}
+ <p><a href="${escape(c.eda)}" rel="noopener noreferrer">${aeCopy('EDA-Reisehinweise','Swiss FDFA travel advice','Conseils aux voyageurs du DFAE','Consigli di viaggio del DFAE')}</a> ${ss122Official(c)}</p>
  <p role="status">${escape(ss122Checked(c))}</p>`;
 }
 function aeTravelBriefing(c){

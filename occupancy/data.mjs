@@ -84,7 +84,8 @@ export function occupancyPresentation(location, reading) {
   const count=nonnegative(reading.visitors) && ['sensor_count','aggregated_count'].includes(method);
   const range=nonnegative(reading.min) && nonnegative(reading.max) && reading.min<=reading.max;
   const cap=nonnegative(reading.capacity) && reading.capacity>0 ? reading.capacity : undefined;
-  const percent=typeof reading.percent==='number' && Number.isFinite(reading.percent) &&
+  const percent=location.source?.percentBasis==='concurrent_people' && cap!==undefined &&
+    typeof reading.percent==='number' && Number.isFinite(reading.percent) &&
     reading.percent>=0 && reading.percent<=100 ? reading.percent : undefined;
   if (count) return {kind:method, visitors:reading.visitors, percent};
   if (method==='validated_model' && range) return {kind:'estimate',min:reading.min,max:reading.max,percent};

@@ -283,3 +283,12 @@ html body { font-family:"Avenir Next", Avenir, system-ui, sans-serif; }
 }
 
 .ss131-camera [data-image-age="stale"] { color: #f2ca8b; font-weight: 600; }
+
+.ae-briefing-section {
+  padding-block: 8px;
+  border-block-start: 1px solid #ffffff32;
+}
+.ae-briefing-section h4 { margin: 0 0 4px; }
+.ae-briefing-section ul { margin: 0; padding-inline-start: 20px; }
+.ae-briefing-section li + li { margin-block-start: 8px; }
+.ae-briefing-section small { display: block; color: #dbe3ee; overflow-wrap: anywhere; }
