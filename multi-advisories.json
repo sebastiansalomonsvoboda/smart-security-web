@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-11T02:12:48.232682+00:00"
+      "checked_at": "2026-12-11T08:25:10.106688+00:00"
     },
     "AU": {
       "generated": null,
@@ -1087,7 +1087,7 @@
         },
         "KE": {
           "level": 1,
-          "updated": "2026-12-08",
+          "updated": "2026-12-11",
           "url": "https://www.smartraveller.gov.au/destinations/africa/kenya"
         },
         "XK": {
@@ -1142,7 +1142,7 @@
         },
         "MV": {
           "level": 1,
-          "updated": "2026-12-10",
+          "updated": "2026-12-11",
           "url": "https://www.smartraveller.gov.au/destinations/asia/maldives"
         },
         "MT": {
@@ -1182,7 +1182,7 @@
         },
         "MA": {
           "level": 1,
-          "updated": "2026-10-15",
+          "updated": "2026-12-11",
           "url": "https://www.smartraveller.gov.au/destinations/africa/morocco"
         },
         "MZ": {
@@ -1342,7 +1342,7 @@
         },
         "KR": {
           "level": 0,
-          "updated": "2026-12-08",
+          "updated": "2026-12-11",
           "url": "https://www.smartraveller.gov.au/destinations/asia/south-korea-republic-korea"
         },
         "ES": {
@@ -1437,7 +1437,7 @@
         },
         "US": {
           "level": 0,
-          "updated": "2026-12-07",
+          "updated": "2026-12-11",
           "url": "https://www.smartraveller.gov.au/destinations/americas/united-states-america"
         },
         "UY": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-11T02:12:48.232682+00:00"
+      "checked_at": "2026-12-11T08:25:10.106688+00:00"
     }
   }
 }
