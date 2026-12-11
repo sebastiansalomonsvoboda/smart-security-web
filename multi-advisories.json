@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-11T14:09:36.262022+00:00"
+      "checked_at": "2026-12-11T19:55:51.955883+00:00"
     },
     "AU": {
       "generated": null,
@@ -1182,7 +1182,7 @@
         },
         "MA": {
           "level": 1,
-          "updated": "2026-12-11",
+          "updated": "2026-12-12",
           "url": "https://www.smartraveller.gov.au/destinations/africa/morocco"
         },
         "MZ": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-11T14:09:36.262022+00:00"
+      "checked_at": "2026-12-11T19:55:51.955883+00:00"
     }
   }
 }
