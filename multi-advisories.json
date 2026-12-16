@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-16T01:38:48.911502+00:00"
+      "checked_at": "2026-12-16T07:31:21.665475+00:00"
     },
     "AU": {
       "generated": null,
@@ -1032,7 +1032,7 @@
         },
         "IN": {
           "level": 1,
-          "updated": "2026-12-03",
+          "updated": "2026-12-16",
           "url": "https://www.smartraveller.gov.au/destinations/asia/india"
         },
         "ID": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-16T01:38:48.911502+00:00"
+      "checked_at": "2026-12-16T07:31:21.665475+00:00"
     }
   }
 }
