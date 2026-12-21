@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-20T21:50:41.470395+00:00"
+      "checked_at": "2026-12-21T06:00:03.749309+00:00"
     },
     "AU": {
       "generated": null,
@@ -1087,7 +1087,7 @@
         },
         "KE": {
           "level": 1,
-          "updated": "2026-12-11",
+          "updated": "2026-12-21",
           "url": "https://www.smartraveller.gov.au/destinations/africa/kenya"
         },
         "XK": {
@@ -1342,7 +1342,7 @@
         },
         "KR": {
           "level": 0,
-          "updated": "2026-12-11",
+          "updated": "2026-12-21",
           "url": "https://www.smartraveller.gov.au/destinations/asia/south-korea-republic-korea"
         },
         "ES": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-20T21:50:41.470395+00:00"
+      "checked_at": "2026-12-21T06:00:03.749309+00:00"
     }
   }
 }
