@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-22T00:55:56.161988+00:00"
+      "checked_at": "2026-12-22T14:27:35.060265+00:00"
     },
     "AU": {
       "generated": null,
@@ -902,7 +902,7 @@
         },
         "CY": {
           "level": 1,
-          "updated": "2026-12-04",
+          "updated": "2026-12-22",
           "url": "https://www.smartraveller.gov.au/destinations/europe/cyprus"
         },
         "CZ": {
@@ -1017,7 +1017,7 @@
         },
         "HK": {
           "level": 1,
-          "updated": "2026-12-18",
+          "updated": "2026-12-22",
           "url": "https://www.smartraveller.gov.au/destinations/asia/hong-kong"
         },
         "HU": {
@@ -1172,7 +1172,7 @@
         },
         "MN": {
           "level": 0,
-          "updated": "2026-12-04",
+          "updated": "2026-12-22",
           "url": "https://www.smartraveller.gov.au/destinations/asia/mongolia"
         },
         "ME": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-22T00:55:56.161988+00:00"
+      "checked_at": "2026-12-22T14:27:35.060265+00:00"
     }
   }
 }
