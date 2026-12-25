@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-24T06:32:11.842016+00:00"
+      "checked_at": "2026-12-25T06:41:46.770512+00:00"
     },
     "AU": {
       "generated": null,
@@ -867,7 +867,7 @@
         },
         "CA": {
           "level": 0,
-          "updated": "2026-12-03",
+          "updated": "2026-12-24",
           "url": "https://www.smartraveller.gov.au/destinations/americas/canada"
         },
         "CL": {
@@ -1057,7 +1057,7 @@
         },
         "IL": {
           "level": 2,
-          "updated": "2026-12-02",
+          "updated": "2026-12-24",
           "url": "https://www.smartraveller.gov.au/destinations/middle-east/israel"
         },
         "IT": {
@@ -1072,7 +1072,7 @@
         },
         "JP": {
           "level": 0,
-          "updated": "2026-12-15",
+          "updated": "2026-12-24",
           "url": "https://www.smartraveller.gov.au/destinations/asia/japan"
         },
         "JO": {
@@ -1142,7 +1142,7 @@
         },
         "MV": {
           "level": 1,
-          "updated": "2026-12-14",
+          "updated": "2026-12-24",
           "url": "https://www.smartraveller.gov.au/destinations/asia/maldives"
         },
         "MT": {
@@ -1307,7 +1307,7 @@
         },
         "RS": {
           "level": 0,
-          "updated": "2026-12-14",
+          "updated": "2026-12-24",
           "url": "https://www.smartraveller.gov.au/destinations/europe/serbia"
         },
         "SC": {
@@ -1367,7 +1367,7 @@
         },
         "TW": {
           "level": 0,
-          "updated": "2026-12-04",
+          "updated": "2026-12-24",
           "url": "https://www.smartraveller.gov.au/destinations/asia/taiwan"
         },
         "TJ": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-23T23:21:59.036356+00:00"
+      "checked_at": "2026-12-25T06:41:46.770512+00:00"
     }
   }
 }
