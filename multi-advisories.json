@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-28T07:10:10.377897+00:00"
+      "checked_at": "2026-12-28T22:50:30.134010+00:00"
     },
     "AU": {
       "generated": null,
@@ -896,8 +896,8 @@
           "url": "https://www.smartraveller.gov.au/destinations/europe/croatia"
         },
         "CU": {
-          "level": 2,
-          "updated": "2026-12-03",
+          "level": 3,
+          "updated": "2026-12-28",
           "url": "https://www.smartraveller.gov.au/destinations/americas/cuba"
         },
         "CY": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-27T22:33:43.926079+00:00"
+      "checked_at": "2026-12-28T22:50:30.134010+00:00"
     }
   }
 }
