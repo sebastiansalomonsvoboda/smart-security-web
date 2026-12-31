@@ -750,7 +750,7 @@
           "url": "https://travel.gc.ca/travelling/advisories"
         }
       },
-      "checked_at": "2026-12-30T06:57:43.642582+00:00"
+      "checked_at": "2026-12-31T07:00:27.873146+00:00"
     },
     "AU": {
       "generated": null,
@@ -1072,7 +1072,7 @@
         },
         "JP": {
           "level": 0,
-          "updated": "2026-12-24",
+          "updated": "2026-12-31",
           "url": "https://www.smartraveller.gov.au/destinations/asia/japan"
         },
         "JO": {
@@ -1257,7 +1257,7 @@
         },
         "PE": {
           "level": 1,
-          "updated": "2026-12-22",
+          "updated": "2026-12-31",
           "url": "https://www.smartraveller.gov.au/destinations/americas/peru"
         },
         "PH": {
@@ -1471,7 +1471,7 @@
           "url": "https://www.smartraveller.gov.au/destinations/africa/zimbabwe"
         }
       },
-      "checked_at": "2026-12-30T06:57:43.642582+00:00"
+      "checked_at": "2026-12-31T07:00:27.873146+00:00"
     }
   }
 }
